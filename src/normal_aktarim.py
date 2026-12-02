@@ -43,13 +43,20 @@ _INSERT = re.compile(r'^\s*INSERT\s+INTO\s+`(\w+)`\s*\(', re.I)
 _UPDATE = re.compile(r'^\s*UPDATE\s+`makaleler`\s+SET\s+[^;]+\s+WHERE\s+`makale_id`\s*=\s*%s\s*$', re.I | re.S)
 _TAMAMLAMA = {'sonuc': {'etki_turu', 'deger', 'ci95', 'p'}, 'hastalik_tedavi': {'doz'}}
 _SONUC_BAGLANTI = {'tedavi_id', 'tani_id'}
+INCELENMIS_NULL_ALANLARI = {
+    'hastalik_tani': {'ajan'},
+    'hastalik_semptom': {'iliski'},
+    'hastalik_tedavi': {'rol', 'yol', 'sure'},
+    'sonuc': {'yon', 'etki_turu', 'deger', 'ci95'},
+}
 _ILISKI_UPDATE = re.compile(
-    r'UPDATE `(sonuc|hastalik_tedavi)` SET (.+) WHERE `makale_id` = %s AND `satir_no` = %s AND (.+)'
+    r'UPDATE `(sonuc|hastalik_tedavi|hastalik_tani|hastalik_semptom)` SET (.+)'
+    r' WHERE `makale_id` = %s AND `satir_no` = %s AND (.+)'
 )
 _YASAK = re.compile(r'\b(?:ON\s+DUPLICATE|REPLACE|DELETE|DROP|ALTER|TRUNCATE|CREATE)\b', re.I)
 
 
-def _tamamlama_sorgusu(sql):
+def _tamamlama_sorgusu(sql, incelenmis=False):
     match = _ILISKI_UPDATE.fullmatch(sql)
     if not match:
         return False
@@ -58,7 +65,9 @@ def _tamamlama_sorgusu(sql):
     if not all(alanlar):
         return False
     adlar = [alan[1] for alan in alanlar]
-    izinli = _TAMAMLAMA[tablo] | (_SONUC_BAGLANTI if tablo == 'sonuc' else set())
+    izinli = _TAMAMLAMA.get(tablo, set()) | (_SONUC_BAGLANTI if tablo == 'sonuc' else set())
+    if incelenmis:
+        izinli = INCELENMIS_NULL_ALANLARI.get(tablo, set())
     return (len(set(adlar)) == len(adlar) and set(adlar) <= izinli
             and where_sql == ' AND '.join(f'`{alan}` IS NULL' for alan in adlar))
 
@@ -71,19 +80,21 @@ class HedefBaglantisi:
     """SELECT / SHOW, düz INSERT, makale metadata ve izinli NULL alanlar için korumalı UPDATE.
     commit() yalnız izinle."""
 
-    def __init__(self, conn, commit_izni=False):
+    def __init__(self, conn, commit_izni=False, incelenmis_null=False):
         self._conn, self._commit_izni = conn, commit_izni
+        self._incelenmis_null = incelenmis_null
 
     def cursor(self, *args, **kwargs):
         inner = self._conn.cursor(*args, **kwargs)
+        incelenmis = self._incelenmis_null
 
         class Imlec:
             def execute(self, sql, params=None):
                 text = str(sql)
                 m = _INSERT.match(text)
-                ok = (_READ.match(text) or (m and m.group(1) in YAZILABILIR) or _UPDATE.match(text)
-                      or _tamamlama_sorgusu(text)) and not (
-                    not _READ.match(text) and _YASAK.search(text))
+                ok = (_READ.match(text) or (not incelenmis and ((m and m.group(1) in YAZILABILIR) or _UPDATE.match(text)))
+                      or _tamamlama_sorgusu(text, incelenmis)) and not (
+                    (incelenmis and ';' in text) or (not _READ.match(text) and _YASAK.search(text)))
                 if not ok:
                     raise AktarimHatasi(f'hedef bağlantısında izin verilmeyen ifade: {text[:70]!r}')
                 return inner.execute(sql, params) if params is not None else inner.execute(sql)
@@ -223,7 +234,8 @@ def kaynak_makaleleri(cur, db):
     return [dict(zip(cols, map(_txt, r))) for r in cur.fetchall()]
 
 
-def aktar(conn, plan, hedef=HEDEF, yaz=False, path=NS.KAYNAK_SQL, yalniz_ekle=False, yalniz_sonuc_bagla=False):
+def aktar(conn, plan, hedef=HEDEF, yaz=False, path=NS.KAYNAK_SQL, yalniz_ekle=False, yalniz_sonuc_bagla=False,
+          null_taban=None):
     """Planı tek transaction'da uygular. conn: hedef veritabanına bağlı ham bağlantı (autocommit kapalı). Dönüş: rapor."""
     if hedef != HEDEF:
         raise AktarimHatasi(f'aktarım yalnız {HEDEF} veritabanına yapılır (verilen: {hedef!r})')
@@ -231,8 +243,13 @@ def aktar(conn, plan, hedef=HEDEF, yaz=False, path=NS.KAYNAK_SQL, yalniz_ekle=Fa
         raise AktarimHatasi('yalnız ekleme planında makale metadata güncellemesi olamaz')
     if yalniz_sonuc_bagla and (yalniz_ekle or plan['makaleler']):
         raise AktarimHatasi('sonuç bağlama planı ekleme ve metadata değişikliği içeremez')
+    incelenmis_null = null_taban is not None
+    if incelenmis_null and (yalniz_ekle or yalniz_sonuc_bagla or plan['makaleler'] or null_taban['makaleler']
+                            or plan['sira'] != null_taban['sira'] or set(plan['sira']) != set(YAZILABILIR)
+                            or len(plan['sira']) != len(YAZILABILIR)):
+        raise AktarimHatasi('incelenmiş NULL planı aynı tabloları içermeli ve diğer aktarım kipleriyle birleştirilemez')
     NS.hedef_denetle(hedef)
-    g = HedefBaglantisi(conn, commit_izni=yaz)
+    g = HedefBaglantisi(conn, commit_izni=yaz, incelenmis_null=incelenmis_null)
     cur = g.cursor()
     sema = NS.beklenen_sema(path)['tablolar']
     rapor = {'hedef': hedef, 'yazildi': False, 'makaleler': {}, 'tablolar': {}}
@@ -250,18 +267,22 @@ def aktar(conn, plan, hedef=HEDEF, yaz=False, path=NS.KAYNAK_SQL, yalniz_ekle=Fa
         eksik = sorted(m for m in gerekli if m not in kurulu)
         if eksik:
             raise AktarimHatasi(f'makaleler tablosunda kurulu olmayan makale: {eksik} (önce normal_sema.kur)')
+        if incelenmis_null:
+            _null_tabani_denetle(cur, sema, null_taban, plan)
         for t in plan['sira']:
             if t == 'makaleler':
                 rapor['makaleler'] = _makale_tamamla(cur, plan['makaleler'], kurulu)
                 continue
-            rapor['tablolar'][t] = _tablo_yaz(cur, t, sema[t], plan['satirlar'][t], yalniz_ekle, yalniz_sonuc_bagla)
+            rapor['tablolar'][t] = _tablo_yaz(cur, t, sema[t], plan['satirlar'][t], yalniz_ekle, yalniz_sonuc_bagla,
+                                              incelenmis_null)
         for t in plan['sira']:                                   # yazım sonrası okuma denetimi
             if t == 'makaleler':
                 continue
             cols = [c['ad'] for c in sema[t]['sutunlar']]
             mevcut = _oku(cur, t, cols)
             r = rapor['tablolar'][t]
-            if len(mevcut) != r['onceki'] + r['eklenen'] or any(row not in mevcut for row in plan['satirlar'][t]):
+            beklenen_sayi = len(plan['satirlar'][t]) if incelenmis_null else r['onceki'] + r['eklenen']
+            if len(mevcut) != beklenen_sayi or any(row not in mevcut for row in plan['satirlar'][t]):
                 raise AktarimHatasi(f'{t}: yazım sonrası denetim tutmadı')
         if yaz:
             g.commit()
@@ -298,14 +319,43 @@ def _makale_tamamla(cur, makaleler, kurulu):
     return out
 
 
-def _tablo_yaz(cur, tablo, spec, rows, yalniz_ekle=False, yalniz_sonuc_bagla=False):
+def _null_tabani_denetle(cur, sema, taban, plan):
+    """İlk UPDATE'ten önce bütün tabanı kilitle ve eski/yeni planı karşılaştır."""
+    for t in plan['sira']:
+        cols = [c['ad'] for c in sema[t]['sutunlar']]
+        pk = sema[t]['pk']
+
+        def indeks(rows):
+            return {tuple(row[c] for c in pk): row for row in rows}
+
+        mevcut = indeks(_oku(cur, t, cols, kilitle=True))
+        eski = indeks(taban['satirlar'][t])
+        yeni = indeks(plan['satirlar'][t])
+        if mevcut != eski or len(eski) != len(taban['satirlar'][t]):
+            raise AktarimHatasi(f'{t}: canlı içerik sabit NULL tabanıyla uyuşmuyor')
+        if eski.keys() != yeni.keys() or len(yeni) != len(plan['satirlar'][t]):
+            raise AktarimHatasi(f'{t}: incelenmiş NULL planında anahtarlar birebir eşleşmeli')
+        for key, row in eski.items():
+            for c in cols:
+                deger = yeni[key][c]
+                if deger != row[c] and (c not in INCELENMIS_NULL_ALANLARI.get(t, ()) or row[c] is not None
+                                         or not isinstance(deger, str) or not deger.strip()):
+                    raise AktarimHatasi(f'{t} {key}: {c} için izinli NULL tamamlama değil')
+            sorun = R.satir_denetle(t, yeni[key], sema) if t in ILISKI_TABLOLARI else None
+            if sorun:
+                raise AktarimHatasi(f'{t} {key}: {sorun}')
+
+
+def _tablo_yaz(cur, tablo, spec, rows, yalniz_ekle=False, yalniz_sonuc_bagla=False, incelenmis_null=False):
     cols = [c['ad'] for c in spec['sutunlar']]
     pk = spec['pk']
     mevcut = _oku(cur, tablo, cols, kilitle=tablo in _TAMAMLAMA)
     by_pk = {tuple(r[c] for c in pk): r for r in mevcut}
-    if yalniz_sonuc_bagla and set(by_pk) != {tuple(r[c] for c in pk) for r in rows}:
-        raise AktarimHatasi(f'{tablo}: sonuç bağlama planında mevcut anahtarlar birebir eşleşmeli')
+    if (yalniz_sonuc_bagla or incelenmis_null) and set(by_pk) != {tuple(r[c] for c in pk) for r in rows}:
+        raise AktarimHatasi(f'{tablo}: mevcut anahtarlar planla birebir eşleşmeli')
     izinli = (_SONUC_BAGLANTI if tablo == 'sonuc' else ()) if yalniz_sonuc_bagla else _TAMAMLAMA.get(tablo, ())
+    if incelenmis_null:
+        izinli = INCELENMIS_NULL_ALANLARI.get(tablo, ())
     icerik = {}
     if tablo in ILISKI_TABLOLARI:                     # aynı içerik başka satir_no ile -> mükerrer
         for r in mevcut:
