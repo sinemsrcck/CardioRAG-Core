@@ -275,8 +275,9 @@ class IliskiTest(unittest.TestCase):
         o = tablo_ozeti(K.iliski_karsilastir(a, b), 'sonuc')
         self.assertEqual(o['ortak'], 1)                                    # olcut farklı ama eşleşme olcut'a bakmaz
         u = {k: next(d for d, n_ in v.items() if n_) for k, v in o['alan_uyumu'].items()}
-        self.assertEqual(u, {'kanit_sayfa': 'ayni', 'baglam': 'ayni', 'hastalik': 'birinde_bos', 'deger': 'ayni',
-                             'ci95': 'ayni', 'p': 'farkli', 'etki_turu': 'ayni', 'yon': 'ayni'})
+        self.assertEqual(u, {'kanit_sayfa': 'ayni', 'baglam': 'ayni', 'hastalik': 'birinde_bos', 'tedavi': 'ayni',
+                             'tani': 'ikisinde_bos', 'deger': 'ayni', 'ci95': 'ayni', 'p': 'farkli', 'etki_turu': 'ayni',
+                             'yon': 'ayni'})
 
     def test_simetri(self):
         a, b = iliski_taraflari()
@@ -300,6 +301,37 @@ class IliskiTest(unittest.TestCase):
         s = K.iliski_karsilastir(a, b)
         self.assertEqual(iliski_ciftleri(s, 'sonuc'), {(1, 8), (2, 9)})
         self.assertEqual(tablo_ozeti(s, 'sonuc')['alan_uyumu']['deger']['ayni'], 2)
+
+    def test_sonuc_ayni_kanit_tedavi_bir_tarafta_bos_ortak(self):
+        a, b = iliski_taraflari()
+        b['sonuc'][0]['tedavi_id'] = None                              # diğer tarafta tedavi bağlantısı yok
+        s = K.iliski_karsilastir(a, b)
+        o = tablo_ozeti(s, 'sonuc')
+        self.assertEqual((o['ortak'], o['yalniz_bizde']), (1, 0))
+        self.assertEqual(o['alan_uyumu']['tedavi'], {'ayni': 0, 'farkli': 0, 'birinde_bos': 1, 'ikisinde_bos': 0})
+        r = next(r for r in s['satirlar']['sonuc'] if r['durum'] == 'ortak')
+        self.assertEqual((r['uyum_tedavi'], r['bizim_tedavi'], r['diger_tedavi']), ('birinde_bos', 'Warfarin', ''))
+        b['sonuc'][0]['tedavi_id'] = 8                                 # farklı tedavi: yine ortak, uyum 'farkli'
+        o = tablo_ozeti(K.iliski_karsilastir(a, b), 'sonuc')
+        self.assertEqual((o['ortak'], o['alan_uyumu']['tedavi']['farkli']), (1, 1))
+
+    def test_sonuc_cift_secimi_once_deger_sonra_tedavi(self):
+        a, b = iliski_taraflari()
+        kanit = 'Warfarin and apixaban gave HR 0.5 and 0.7.'
+        satir = lambda no, tedavi, deger: {
+            'makale_id': 'M3', 'satir_no': no, 'hastalik_id': None, 'tedavi_id': tedavi, 'tani_id': None,
+            'olcut': 'o', 'etki_turu': 'HR', 'deger': deger, 'ci95': None, 'p': None, 'yon': None, 'baglam': None,
+            'kanit_sayfa': '5', 'kanit_cumle': kanit}
+        a['sonuc'] = [satir(1, 1, '0,5'), satir(2, None, '0,7')]
+        b['sonuc'] = [satir(9, 9, '0.7'), satir(8, None, '0.5')]       # tedavi uyumu deger uyumuyla çelişiyor
+        s = K.iliski_karsilastir(a, b)
+        self.assertEqual(iliski_ciftleri(s, 'sonuc'), {(1, 8), (2, 9)})          # deger önce
+        a['sonuc'] = [satir(1, 1, '0,5'), satir(2, None, '0,5')]
+        b['sonuc'] = [satir(8, None, '0.5'), satir(9, 9, '0.5')]
+        s = K.iliski_karsilastir(a, b)
+        self.assertEqual(iliski_ciftleri(s, 'sonuc'), {(1, 9), (2, 8)})          # deger eşitse tedavi uyumu
+        self.assertEqual(iliski_ciftleri(s, 'sonuc'),
+                         iliski_ciftleri(K.iliski_karsilastir(b, a), 'sonuc', ters=True))
 
     def test_makale_tablo_raporu_ve_dil(self):
         a, b = iliski_taraflari()

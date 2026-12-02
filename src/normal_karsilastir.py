@@ -186,7 +186,8 @@ def sozluk_karsilastir(bizim, diger):
 
 VARLIK_SUTUNU = {'hastalik_id': 'hastalik', 'semptom_id': 'semptom', 'tani_id': 'tani', 'tedavi_id': 'tedavi'}
 ANA_VARLIK = {'makale_hastalik': ('hastalik_id',), 'hastalik_semptom': ('semptom_id',), 'hastalik_tani': ('tani_id',),
-              'hastalik_tedavi': ('tedavi_id',), 'sonuc': ('tedavi_id', 'tani_id')}   # eşleşme anahtarındaki varlıklar
+              'hastalik_tedavi': ('tedavi_id',), 'sonuc': ()}   # eşleşme anahtarındaki varlıklar (sonuc: yalnız kanıt)
+SONUC_BAGLANTI = ('tedavi_id', 'tani_id')                      # sonuc'ta alan uyumu + çift seçimi önceliği
 SAYISAL = ('deger', 'ci95', 'p')
 KANIT_ICERME_EN_KISA = 20       # içerme eşleşmesinde kısa olan kanıtın en az uzunluğu (normalize karakter)
 TIRE = re.compile(r'[‐-―−]')
@@ -260,6 +261,8 @@ def alan_uyumu(tablo, b, d):
     if tablo != 'makale_hastalik':
         out['hastalik'] = _durum(b['_v'].get('hastalik_id'), d['_v'].get('hastalik_id'))
     if tablo == 'sonuc':
+        for c in SONUC_BAGLANTI:                             # tedavi / tani bağlantısı: hastalık bağlantısı gibi
+            out[VARLIK_SUTUNU[c]] = _durum(b['_v'].get(c), d['_v'].get(c))
         for k in SAYISAL:
             out[k] = _durum(sayi_normalize(b.get(k)), sayi_normalize(d.get(k)))
         for k in ('etki_turu', 'yon'):
@@ -286,19 +289,24 @@ def _imza(r):
 
 def iliski_eslestir(tablo, bizim, diger):
     """Bir makale × tablo grubunda tek-tek eşleşme: aynı makale + aynı ana varlık anahtarları + kanıt eşit / içerme.
-    Aday çiftler simetrik bir sıra anahtarıyla açgözlü seçilir: eşit kanıt önce, sonra ortak sayfa, sonra (aynı
-    cümleden birden çok satır varsa) alanları daha çok uyan çift. olcut hiçbir aşamada kullanılmaz."""
+    sonuc'ta ana varlık yoktur: anahtar makale + kanıt; tedavi / tanı alan uyumu olarak raporlanır.
+    Aday çiftler simetrik bir sıra anahtarıyla açgözlü seçilir. sonuc'ta önce normalize deger eşitliği, sonra
+    tedavi / tanı uyumu; ardından tüm tablolarda eşit kanıt, ortak sayfa ve (aynı cümleden birden çok satır varsa)
+    alanları daha çok uyan çift. olcut hiçbir aşamada kullanılmaz."""
     adaylar = []
     for i, b in enumerate(bizim):
         for j, d in enumerate(diger):
-            if b['_ana'] != d['_ana']:                       # sonuc: tedavi / tani ikisi de boşsa (None, None) eşit
+            if b['_ana'] != d['_ana']:
                 continue
             uyum = kanit_uyumu(b['_k'], d['_k'])
             if uyum is None:
                 continue
             sb, sd = _sayfalar(b.get('kanit_sayfa')) or frozenset(), _sayfalar(d.get('kanit_sayfa')) or frozenset()
-            uyan = sum(1 for v in alan_uyumu(tablo, b, d).values() if v == 'ayni')   # aynı cümlede birden çok satır
-            sira = (uyum != 'esit', 0 if sb & sd else 1, -uyan, *sorted([_imza(b), _imza(d)]),
+            au = alan_uyumu(tablo, b, d)
+            uyan = sum(1 for v in au.values() if v == 'ayni')                       # aynı cümlede birden çok satır
+            once = ((au['deger'] != 'ayni', -sum(au[VARLIK_SUTUNU[c]] == 'ayni' for c in SONUC_BAGLANTI))
+                    if tablo == 'sonuc' else ())
+            sira = (*once, uyum != 'esit', 0 if sb & sd else 1, -uyan, *sorted([_imza(b), _imza(d)]),
                     *sorted([str(b.get('satir_no')), str(d.get('satir_no'))]))
             adaylar.append((sira, i, j, uyum))
     adaylar.sort(key=lambda x: x[0])
@@ -360,7 +368,9 @@ def iliski_karsilastir(bizim, diger):
 
 
 def _yalniz_varlik(r):
-    return any(v and ':yalniz-' in v for v in r['_ana'])
+    """Ana varlığı (sonuc'ta tedavi / tanı bağlantısı) yalnız kendi sözlüğünde olan satır."""
+    degerler = r['_ana'] or tuple(r['_v'].get(c) for c in SONUC_BAGLANTI)
+    return any(v and ':yalniz-' in v for v in degerler)
 
 
 def _iliski_alanlari(tablo):
@@ -369,6 +379,9 @@ def _iliski_alanlari(tablo):
     if tablo != 'makale_hastalik':
         alanlar += ['bizim_hastalik', 'diger_hastalik', 'uyum_hastalik']
     if tablo == 'sonuc':
+        for c in SONUC_BAGLANTI:
+            k = VARLIK_SUTUNU[c]
+            alanlar += [f'bizim_{k}', f'diger_{k}', f'uyum_{k}']
         for k in ('olcut', *SAYISAL, 'etki_turu', 'yon'):
             alanlar += [f'bizim_{k}', f'diger_{k}'] + ([f'uyum_{k}'] if k != 'olcut' else [])
     return alanlar + ['bizim_kanit_cumle', 'diger_kanit_cumle']
@@ -377,14 +390,15 @@ def _iliski_alanlari(tablo):
 def _iliski_csv(tablo, durum, uyum, b, d, au, adlar):
     ref = b or d
     row = {'durum': durum, 'makale_id': ref.get('makale_id'), 'kanit_eslesmesi': uyum,
-           'varliklar': '; '.join(str(adlar.get(v, v)) for v in ref['_ana'] if v)}
+           'varliklar': '; '.join(str(adlar.get(v, v)) for v in ref['_ana'] if v)}   # sonuc: ayrı tedavi / tani sütunları
     for ad, r in (('bizim', b), ('diger', d)):
         r = r or {}
         row[f'{ad}_satir_no'] = r.get('satir_no', '')
         for k in ('kanit_sayfa', 'baglam', 'kanit_cumle', 'olcut', *SAYISAL, 'etki_turu', 'yon'):
             row[f'{ad}_{k}'] = '' if r.get(k) is None else r.get(k)
-        hv = (r.get('_v') or {}).get('hastalik_id')
-        row[f'{ad}_hastalik'] = adlar.get(hv, '') if hv else ''
+        for c in ('hastalik_id', *SONUC_BAGLANTI):
+            v = (r.get('_v') or {}).get(c)
+            row[f'{ad}_{VARLIK_SUTUNU[c]}'] = adlar.get(v, '') if v else ''
     for alan, durum_ in au.items():
         row[f'uyum_{alan}'] = durum_
     alanlar = _iliski_alanlari(tablo)
