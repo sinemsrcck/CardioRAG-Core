@@ -898,7 +898,7 @@
         "id": 1,
         "anahtar": "140/90 mmhg",
         "ad_en": "Blood pressure ≥140/90 mmHg",
-        "ad_tr": null,
+        "ad_tr": "Kan basıncı ≥140/90 mmHg",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -906,7 +906,7 @@
         "id": 2,
         "anahtar": "99 percantil upper referance limit (99th url)",
         "ad_en": "99th percentile upper reference limit",
-        "ad_tr": null,
+        "ad_tr": "99. persentil üst referans sınırı",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -914,7 +914,7 @@
         "id": 3,
         "anahtar": "absence of distinct repetitive p waves, irregular atrial activity",
         "ad_en": "Absence of distinct repetitive P waves, irregular atrial activity",
-        "ad_tr": null,
+        "ad_tr": "Belirgin tekrarlayan P dalgalarının yokluğu, düzensiz atriyal aktivite",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -922,7 +922,7 @@
         "id": 4,
         "anahtar": "af episode lasting >1 year",
         "ad_en": "AF episode lasting >1 year",
-        "ad_tr": null,
+        "ad_tr": "Bir yıldan uzun süren atriyal fibrilasyon atağı",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -930,7 +930,7 @@
         "id": 5,
         "anahtar": "asymptomatic atrial tachyarrhythmias with atrial rates >190 beats per minute",
         "ad_en": "Asymptomatic atrial tachyarrhythmias with atrial rates >190 beats per minute",
-        "ad_tr": null,
+        "ad_tr": "Atriyal hızları dakikada 190 atımın üzerinde olan asemptomatik atriyal taşiaritmiler",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -938,7 +938,7 @@
         "id": 6,
         "anahtar": "blood oxygen level dependent cmr",
         "ad_en": "Blood-oxygen-level-dependent (BOLD) CMR",
-        "ad_tr": null,
+        "ad_tr": "Kan oksijen düzeyine bağımlı (BOLD) kardiyak manyetik rezonans",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -946,7 +946,7 @@
         "id": 7,
         "anahtar": "blood pressure measurement",
         "ad_en": "Blood pressure measurement",
-        "ad_tr": null,
+        "ad_tr": "Kan basıncı ölçümü",
         "icd10": null,
         "tur": "fizik muayene / klinik skor"
       },
@@ -954,7 +954,7 @@
         "id": 8,
         "anahtar": "cac scoring",
         "ad_en": "Coronary artery calcium (CAC) scoring",
-        "ad_tr": null,
+        "ad_tr": "Koroner arter kalsiyum skorlaması",
         "icd10": null,
         "tur": "risk / prognoz skoru"
       },
@@ -962,7 +962,7 @@
         "id": 9,
         "anahtar": "cardiac biomarker",
         "ad_en": "Cardiac biomarkers",
-        "ad_tr": null,
+        "ad_tr": "Kardiyak biyobelirteçler",
         "icd10": null,
         "tur": "laboratuvar / biyobelirteç"
       },
@@ -970,7 +970,7 @@
         "id": 10,
         "anahtar": "cardiac implanted electronic device interrogation",
         "ad_en": "Cardiac implanted electronic device interrogation",
-        "ad_tr": null,
+        "ad_tr": "İmplante edilebilir kardiyak elektronik cihaz sorgulaması",
         "icd10": null,
         "tur": "EKG / ritim izlemi"
       },
@@ -978,7 +978,7 @@
         "id": 11,
         "anahtar": "cardiac magnetic resonance",
         "ad_en": "Cardiac magnetic resonance",
-        "ad_tr": null,
+        "ad_tr": "Kardiyak manyetik rezonans görüntüleme",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -986,7 +986,7 @@
         "id": 12,
         "anahtar": "carotid doppler ultrasonography",
         "ad_en": "Carotid Doppler ultrasonography",
-        "ad_tr": null,
+        "ad_tr": "Karotis Doppler ultrasonografisi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -994,7 +994,7 @@
         "id": 13,
         "anahtar": "chemiluminescent immunoassay two step immunoenzymatic (sandwich) method",
         "ad_en": "Chemiluminescent immunoassay two step immunoenzymatic (sandwich) method",
-        "ad_tr": null,
+        "ad_tr": "İki aşamalı kemilüminesans immünoenzimatik (sandviç) yöntemi",
         "icd10": null,
         "tur": "laboratuvar / biyobelirteç"
       },
@@ -1002,7 +1002,7 @@
         "id": 14,
         "anahtar": "coronarography",
         "ad_en": "Coronary angiography",
-        "ad_tr": null,
+        "ad_tr": "Koroner anjiyografi",
         "icd10": null,
         "tur": "invaziv tanı işlemi"
       },
@@ -1010,7 +1010,7 @@
         "id": 15,
         "anahtar": "coronary computed tomography angiography",
         "ad_en": "Coronary computed tomography angiography",
-        "ad_tr": null,
+        "ad_tr": "Koroner bilgisayarlı tomografi anjiyografisi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1018,7 +1018,7 @@
         "id": 16,
         "anahtar": "coronary magnetic resonance angiography",
         "ad_en": "Coronary magnetic resonance angiography",
-        "ad_tr": null,
+        "ad_tr": "Koroner manyetik rezonans anjiyografi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1026,7 +1026,7 @@
         "id": 17,
         "anahtar": "ct",
         "ad_en": "Computed tomography",
-        "ad_tr": null,
+        "ad_tr": "Bilgisayarlı tomografi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1034,7 +1034,7 @@
         "id": 18,
         "anahtar": "delta hs troponin i >148.3%",
         "ad_en": "Delta hs-troponin I >148.3%",
-        "ad_tr": null,
+        "ad_tr": "Delta yüksek duyarlıklı troponin I >%148,3",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -1042,7 +1042,7 @@
         "id": 19,
         "anahtar": "delta hs troponin i >47.2%",
         "ad_en": "Delta hs-troponin I >47.2%",
-        "ad_tr": null,
+        "ad_tr": "Delta yüksek duyarlıklı troponin I >%47,2",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -1050,7 +1050,7 @@
         "id": 20,
         "anahtar": "delta hs troponin i >66.7%",
         "ad_en": "Delta hs-troponin I >66.7%",
-        "ad_tr": null,
+        "ad_tr": "Delta yüksek duyarlıklı troponin I >%66,7",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -1058,7 +1058,7 @@
         "id": 21,
         "anahtar": "doppler ultrasonography",
         "ad_en": "Doppler ultrasonography",
-        "ad_tr": null,
+        "ad_tr": "Doppler ultrasonografi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1066,7 +1066,7 @@
         "id": 22,
         "anahtar": "ecg patch monitoring",
         "ad_en": "ECG patch monitoring",
-        "ad_tr": null,
+        "ad_tr": "Yama tipi EKG izlemi",
         "icd10": null,
         "tur": "EKG / ritim izlemi"
       },
@@ -1074,7 +1074,7 @@
         "id": 23,
         "anahtar": "echocardiography",
         "ad_en": "Echocardiography",
-        "ad_tr": null,
+        "ad_tr": "Ekokardiyografi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1082,7 +1082,7 @@
         "id": 24,
         "anahtar": "electrocardiography",
         "ad_en": "Electrocardiography",
-        "ad_tr": null,
+        "ad_tr": "Elektrokardiyografi",
         "icd10": null,
         "tur": "EKG / ritim izlemi"
       },
@@ -1090,7 +1090,7 @@
         "id": 25,
         "anahtar": "exercize ecg",
         "ad_en": "Exercise ECG",
-        "ad_tr": null,
+        "ad_tr": "Egzersiz elektrokardiyografisi",
         "icd10": null,
         "tur": "EKG / ritim izlemi"
       },
@@ -1098,7 +1098,7 @@
         "id": 26,
         "anahtar": "ffr",
         "ad_en": "Fractional flow reserve",
-        "ad_tr": null,
+        "ad_tr": "Fraksiyonel akım rezervi",
         "icd10": null,
         "tur": "invaziv tanı işlemi"
       },
@@ -1106,7 +1106,7 @@
         "id": 27,
         "anahtar": "ffr > 0.80",
         "ad_en": "Fractional flow reserve >0.80",
-        "ad_tr": null,
+        "ad_tr": "Fraksiyonel akım rezervi >0,80",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -1114,7 +1114,7 @@
         "id": 28,
         "anahtar": "ffr ct",
         "ad_en": "CT-derived fractional flow reserve",
-        "ad_tr": null,
+        "ad_tr": "Bilgisayarlı tomografi kaynaklı fraksiyonel akım rezervi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1122,7 +1122,7 @@
         "id": 29,
         "anahtar": "glomerular filtration rate <30 ml/min",
         "ad_en": "Glomerular filtration rate <30 mL/min",
-        "ad_tr": null,
+        "ad_tr": "Glomerüler filtrasyon hızı <30 mL/dk",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -1130,7 +1130,7 @@
         "id": 30,
         "anahtar": "hybrid pet/ctta imaging",
         "ad_en": "Hybrid PET/CTTA imaging",
-        "ad_tr": null,
+        "ad_tr": "Hibrit PET/BT anjiyografi görüntülemesi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1138,7 +1138,7 @@
         "id": 31,
         "anahtar": "implantable loop recorder",
         "ad_en": "Implantable loop recorder",
-        "ad_tr": null,
+        "ad_tr": "İmplante edilebilir loop kaydedici",
         "icd10": null,
         "tur": "EKG / ritim izlemi"
       },
@@ -1146,7 +1146,7 @@
         "id": 32,
         "anahtar": "internal carotid artery psv of ≥ 230 cm/",
         "ad_en": "Internal carotid artery PSV ≥230 cm/s",
-        "ad_tr": null,
+        "ad_tr": "İç karotis arter tepe sistolik hızı ≥230 cm/s",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -1154,7 +1154,7 @@
         "id": 33,
         "anahtar": "intracoronary imaging",
         "ad_en": "Intracoronary imaging",
-        "ad_tr": null,
+        "ad_tr": "İntrakoroner görüntüleme",
         "icd10": null,
         "tur": "invaziv tanı işlemi"
       },
@@ -1162,7 +1162,7 @@
         "id": 34,
         "anahtar": "irregular atrial activity (fibrillatory waves) without discrete p wave",
         "ad_en": "Irregular atrial activity (fibrillatory waves) without discrete P waves",
-        "ad_tr": null,
+        "ad_tr": "Belirgin P dalgaları olmaksızın düzensiz atriyal aktivite (fibrilasyon dalgaları)",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -1170,7 +1170,7 @@
         "id": 35,
         "anahtar": "lasting for longer than 30 seconds on rhythm strip",
         "ad_en": "Episode lasting >30 seconds on rhythm strip",
-        "ad_tr": null,
+        "ad_tr": "Ritim şeridinde 30 saniyeden uzun süren atak",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -1178,7 +1178,7 @@
         "id": 36,
         "anahtar": "ligh densisity lipoproteine value was determined to be higher than 130 mg/dl",
         "ad_en": "LDL cholesterol >130 mg/dL",
-        "ad_tr": null,
+        "ad_tr": "LDL kolesterol >130 mg/dL",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -1186,7 +1186,7 @@
         "id": 37,
         "anahtar": "lipid panel",
         "ad_en": "Lipid panel",
-        "ad_tr": null,
+        "ad_tr": "Lipit profili",
         "icd10": null,
         "tur": "laboratuvar / biyobelirteç"
       },
@@ -1194,7 +1194,7 @@
         "id": 38,
         "anahtar": "modified simpsons method",
         "ad_en": "Modified Simpson's method",
-        "ad_tr": null,
+        "ad_tr": "Modifiye Simpson yöntemi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1202,7 +1202,7 @@
         "id": 39,
         "anahtar": "myocardial perfusion imaging with spect",
         "ad_en": "Myocardial perfusion imaging with SPECT",
-        "ad_tr": null,
+        "ad_tr": "SPECT ile miyokart perfüzyon görüntülemesi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1210,7 +1210,7 @@
         "id": 40,
         "anahtar": "optical coherence tomography",
         "ad_en": "Optical coherence tomography",
-        "ad_tr": null,
+        "ad_tr": "Optik koherens tomografi",
         "icd10": null,
         "tur": "invaziv tanı işlemi"
       },
@@ -1218,7 +1218,7 @@
         "id": 41,
         "anahtar": "paroxysmal",
         "ad_en": "Paroxysmal AF",
-        "ad_tr": null,
+        "ad_tr": "Paroksismal atriyal fibrilasyon",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -1226,7 +1226,7 @@
         "id": 42,
         "anahtar": "perfusion ccta",
         "ad_en": "Perfusion CCTA",
-        "ad_tr": null,
+        "ad_tr": "Perfüzyon koroner bilgisayarlı tomografi anjiyografisi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1234,7 +1234,7 @@
         "id": 43,
         "anahtar": "perfusion cmr",
         "ad_en": "Perfusion CMR",
-        "ad_tr": null,
+        "ad_tr": "Perfüzyon kardiyak manyetik rezonans görüntüleme",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1242,7 +1242,7 @@
         "id": 44,
         "anahtar": "persistent af",
         "ad_en": "Persistent AF",
-        "ad_tr": null,
+        "ad_tr": "Persistan atriyal fibrilasyon",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -1250,7 +1250,7 @@
         "id": 45,
         "anahtar": "physiology test",
         "ad_en": "Coronary physiology tests",
-        "ad_tr": null,
+        "ad_tr": "Koroner fizyoloji testleri",
         "icd10": null,
         "tur": "invaziv tanı işlemi"
       },
@@ -1258,7 +1258,7 @@
         "id": 46,
         "anahtar": "positron emission tomography",
         "ad_en": "Positron emission tomography",
-        "ad_tr": null,
+        "ad_tr": "Pozitron emisyon tomografisi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1266,7 +1266,7 @@
         "id": 47,
         "anahtar": "rhythm strip",
         "ad_en": "Rhythm strip",
-        "ad_tr": null,
+        "ad_tr": "Ritim şeridi",
         "icd10": null,
         "tur": "EKG / ritim izlemi"
       },
@@ -1274,7 +1274,7 @@
         "id": 48,
         "anahtar": "speckle tracking echocardiography",
         "ad_en": "Speckle-tracking echocardiography",
-        "ad_tr": null,
+        "ad_tr": "Benek izleme ekokardiyografisi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1282,7 +1282,7 @@
         "id": 49,
         "anahtar": "stage 1 at risk for af",
         "ad_en": "AF stage 1 (at risk)",
-        "ad_tr": null,
+        "ad_tr": "Atriyal fibrilasyon evre 1 (risk altında)",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -1290,7 +1290,7 @@
         "id": 50,
         "anahtar": "stage 2, pre af",
         "ad_en": "AF stage 2 (pre-AF)",
-        "ad_tr": null,
+        "ad_tr": "Atriyal fibrilasyon evre 2 (AF öncesi)",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -1298,7 +1298,7 @@
         "id": 51,
         "anahtar": "stage 3 af",
         "ad_en": "AF stage 3",
-        "ad_tr": null,
+        "ad_tr": "Atriyal fibrilasyon evre 3",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -1306,7 +1306,7 @@
         "id": 52,
         "anahtar": "stage 4 af",
         "ad_en": "AF stage 4 (permanent AF)",
-        "ad_tr": null,
+        "ad_tr": "Atriyal fibrilasyon evre 4 (kalıcı atriyal fibrilasyon)",
         "icd10": null,
         "tur": "tanı ölçütü / eşik"
       },
@@ -1314,7 +1314,7 @@
         "id": 53,
         "anahtar": "stress cmr",
         "ad_en": "Stress cardiac magnetic resonance",
-        "ad_tr": null,
+        "ad_tr": "Stres kardiyak manyetik rezonans görüntüleme",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1322,7 +1322,7 @@
         "id": 54,
         "anahtar": "stress echocardiography",
         "ad_en": "Stress echocardiography",
-        "ad_tr": null,
+        "ad_tr": "Stres ekokardiyografi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1330,7 +1330,7 @@
         "id": 55,
         "anahtar": "stress test",
         "ad_en": "Stress test",
-        "ad_tr": null,
+        "ad_tr": "Efor testi",
         "icd10": null,
         "tur": "diğer"
       },
@@ -1338,7 +1338,7 @@
         "id": 56,
         "anahtar": "transthoracic echocardiogram",
         "ad_en": "Transthoracic echocardiography",
-        "ad_tr": null,
+        "ad_tr": "Transtorasik ekokardiyografi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1346,7 +1346,7 @@
         "id": 57,
         "anahtar": "ultrasound",
         "ad_en": "Ultrasound",
-        "ad_tr": null,
+        "ad_tr": "Ultrasonografi",
         "icd10": null,
         "tur": "görüntüleme"
       },
@@ -1354,7 +1354,7 @@
         "id": 58,
         "anahtar": "wearable device",
         "ad_en": "Wearable devices",
-        "ad_tr": null,
+        "ad_tr": "Giyilebilir cihazlar",
         "icd10": null,
         "tur": "EKG / ritim izlemi"
       }
@@ -1393,7 +1393,7 @@
         "id": 1,
         "anahtar": "alirocumab",
         "ad_en": "Alirocumab",
-        "ad_tr": null,
+        "ad_tr": "Alirokumab",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1401,7 +1401,7 @@
         "id": 2,
         "anahtar": "anti inflammatory treatment",
         "ad_en": "Anti-inflammatory treatment",
-        "ad_tr": null,
+        "ad_tr": "Antiinflamatuvar tedavi",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1409,7 +1409,7 @@
         "id": 3,
         "anahtar": "antiarrhythmic drug",
         "ad_en": "Antiarrhythmic drugs",
-        "ad_tr": null,
+        "ad_tr": "Antiaritmik ilaçlar",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1417,7 +1417,7 @@
         "id": 4,
         "anahtar": "anticoagulation",
         "ad_en": "Anticoagulation",
-        "ad_tr": null,
+        "ad_tr": "Antikoagülasyon",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1425,7 +1425,7 @@
         "id": 5,
         "anahtar": "antiplatelet drug",
         "ad_en": "Antiplatelet drugs",
-        "ad_tr": null,
+        "ad_tr": "Antiplatelet ilaçlar",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1433,7 +1433,7 @@
         "id": 6,
         "anahtar": "apixaban",
         "ad_en": "Apixaban",
-        "ad_tr": null,
+        "ad_tr": "Apiksaban",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1441,7 +1441,7 @@
         "id": 7,
         "anahtar": "aspirin",
         "ad_en": "Aspirin",
-        "ad_tr": null,
+        "ad_tr": "Aspirin",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1449,7 +1449,7 @@
         "id": 8,
         "anahtar": "beta bloker",
         "ad_en": "Beta blockers",
-        "ad_tr": null,
+        "ad_tr": "Beta blokerler",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1457,7 +1457,7 @@
         "id": 9,
         "anahtar": "bioresorbable vascular scaffold",
         "ad_en": "Bioresorbable vascular scaffolds",
-        "ad_tr": null,
+        "ad_tr": "Biyoemilebilir vasküler iskeleler",
         "icd10": null,
         "tur": "cihaz"
       },
@@ -1465,7 +1465,7 @@
         "id": 10,
         "anahtar": "bivalirudin",
         "ad_en": "Bivalirudin",
-        "ad_tr": null,
+        "ad_tr": "Bivalirudin",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1473,7 +1473,7 @@
         "id": 11,
         "anahtar": "cabg",
         "ad_en": "Coronary artery bypass grafting",
-        "ad_tr": null,
+        "ad_tr": "Koroner arter baypas greftleme",
         "icd10": null,
         "tur": "cerrahi"
       },
@@ -1481,7 +1481,7 @@
         "id": 12,
         "anahtar": "calcium channel bloker",
         "ad_en": "Calcium channel blockers",
-        "ad_tr": null,
+        "ad_tr": "Kalsiyum kanal blokerleri",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1489,7 +1489,7 @@
         "id": 13,
         "anahtar": "cangrelor",
         "ad_en": "Cangrelor",
-        "ad_tr": null,
+        "ad_tr": "Kangrelor",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1497,7 +1497,7 @@
         "id": 14,
         "anahtar": "cardioversion",
         "ad_en": "Cardioversion",
-        "ad_tr": null,
+        "ad_tr": "Kardiyoversiyon",
         "icd10": null,
         "tur": "girişimsel işlem"
       },
@@ -1505,7 +1505,7 @@
         "id": 15,
         "anahtar": "carotid endarterectomy",
         "ad_en": "Carotid endarterectomy",
-        "ad_tr": null,
+        "ad_tr": "Karotis endarterektomisi",
         "icd10": null,
         "tur": "cerrahi"
       },
@@ -1513,7 +1513,7 @@
         "id": 16,
         "anahtar": "catheter ablation",
         "ad_en": "Catheter ablation",
-        "ad_tr": null,
+        "ad_tr": "Kateter ablasyonu",
         "icd10": null,
         "tur": "girişimsel işlem"
       },
@@ -1521,7 +1521,7 @@
         "id": 17,
         "anahtar": "clopidogrel",
         "ad_en": "Clopidogrel",
-        "ad_tr": null,
+        "ad_tr": "Klopidogrel",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1529,7 +1529,7 @@
         "id": 18,
         "anahtar": "colchicine",
         "ad_en": "Colchicine",
-        "ad_tr": null,
+        "ad_tr": "Kolşisin",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1537,7 +1537,7 @@
         "id": 19,
         "anahtar": "community response model",
         "ad_en": "Community response models",
-        "ad_tr": null,
+        "ad_tr": "Toplum temelli müdahale modelleri",
         "icd10": null,
         "tur": "diğer"
       },
@@ -1545,7 +1545,7 @@
         "id": 20,
         "anahtar": "complete revascularization strategy",
         "ad_en": "Complete revascularization strategy",
-        "ad_tr": null,
+        "ad_tr": "Tam revaskülarizasyon stratejisi",
         "icd10": null,
         "tur": "girişimsel işlem"
       },
@@ -1553,7 +1553,7 @@
         "id": 21,
         "anahtar": "comprehensive care",
         "ad_en": "Comprehensive care",
-        "ad_tr": null,
+        "ad_tr": "Kapsamlı bakım",
         "icd10": null,
         "tur": "diğer"
       },
@@ -1561,7 +1561,7 @@
         "id": 22,
         "anahtar": "conservative management",
         "ad_en": "Conservative management",
-        "ad_tr": null,
+        "ad_tr": "Konservatif tedavi",
         "icd10": null,
         "tur": "diğer"
       },
@@ -1569,7 +1569,7 @@
         "id": 23,
         "anahtar": "dabigatran",
         "ad_en": "Dabigatran",
-        "ad_tr": null,
+        "ad_tr": "Dabigatran",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1577,7 +1577,7 @@
         "id": 24,
         "anahtar": "dapt with clopidogrel",
         "ad_en": "DAPT with clopidogrel",
-        "ad_tr": null,
+        "ad_tr": "Klopidogrel ile ikili antiplatelet tedavi",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1585,7 +1585,7 @@
         "id": 25,
         "anahtar": "digitalis",
         "ad_en": "Digitalis",
-        "ad_tr": null,
+        "ad_tr": "Dijitalis",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1593,7 +1593,7 @@
         "id": 26,
         "anahtar": "digoxin",
         "ad_en": "Digoxin",
-        "ad_tr": null,
+        "ad_tr": "Digoksin",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1601,7 +1601,7 @@
         "id": 27,
         "anahtar": "dihydropyridine",
         "ad_en": "Dihydropyridine",
-        "ad_tr": null,
+        "ad_tr": "Dihidropiridin",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1609,7 +1609,7 @@
         "id": 28,
         "anahtar": "doacs",
         "ad_en": "Direct oral anticoagulants",
-        "ad_tr": null,
+        "ad_tr": "Doğrudan etkili oral antikoagülanlar",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1617,7 +1617,7 @@
         "id": 29,
         "anahtar": "drug coating balloon",
         "ad_en": "Drug-coated balloon",
-        "ad_tr": null,
+        "ad_tr": "İlaç kaplı balon",
         "icd10": null,
         "tur": "cihaz"
       },
@@ -1625,7 +1625,7 @@
         "id": 30,
         "anahtar": "dual antiplatelet therapy",
         "ad_en": "Dual antiplatelet therapy",
-        "ad_tr": null,
+        "ad_tr": "İkili antiplatelet tedavi",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1633,7 +1633,7 @@
         "id": 31,
         "anahtar": "dual antithrombotic therapy",
         "ad_en": "Dual antithrombotic therapy",
-        "ad_tr": null,
+        "ad_tr": "İkili antitrombotik tedavi",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1641,7 +1641,7 @@
         "id": 32,
         "anahtar": "dynamx bioadaptor",
         "ad_en": "DynamX Bioadaptor",
-        "ad_tr": null,
+        "ad_tr": "DynamX Bioadaptor",
         "icd10": null,
         "tur": "cihaz"
       },
@@ -1649,7 +1649,7 @@
         "id": 33,
         "anahtar": "edoxaban",
         "ad_en": "Edoxaban",
-        "ad_tr": null,
+        "ad_tr": "Edoksaban",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1657,7 +1657,7 @@
         "id": 34,
         "anahtar": "empaglifozin",
         "ad_en": "Empagliflozin",
-        "ad_tr": null,
+        "ad_tr": "Empagliflozin",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1665,7 +1665,7 @@
         "id": 35,
         "anahtar": "enoxaparin",
         "ad_en": "Enoxaparin",
-        "ad_tr": null,
+        "ad_tr": "Enoksaparin",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1673,7 +1673,7 @@
         "id": 36,
         "anahtar": "evolocumab",
         "ad_en": "Evolocumab",
-        "ad_tr": null,
+        "ad_tr": "Evolokumab",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1681,7 +1681,7 @@
         "id": 37,
         "anahtar": "exercize training",
         "ad_en": "Exercise training",
-        "ad_tr": null,
+        "ad_tr": "Egzersiz eğitimi",
         "icd10": null,
         "tur": "yaşam tarzı / rehabilitasyon"
       },
@@ -1689,7 +1689,7 @@
         "id": 38,
         "anahtar": "ezetimibe",
         "ad_en": "Ezetimibe",
-        "ad_tr": null,
+        "ad_tr": "Ezetimib",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1697,7 +1697,7 @@
         "id": 39,
         "anahtar": "fibrinolytic agent",
         "ad_en": "Fibrinolytic agents",
-        "ad_tr": null,
+        "ad_tr": "Fibrinolitik ajanlar",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1705,7 +1705,7 @@
         "id": 40,
         "anahtar": "inclisiran",
         "ad_en": "Inclisiran",
-        "ad_tr": null,
+        "ad_tr": "İnklisiran",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1713,7 +1713,7 @@
         "id": 41,
         "anahtar": "inhibition of sglt2",
         "ad_en": "SGLT2 inhibition",
-        "ad_tr": null,
+        "ad_tr": "SGLT2 inhibisyonu",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1721,7 +1721,7 @@
         "id": 42,
         "anahtar": "invasive revascularization",
         "ad_en": "Invasive revascularization",
-        "ad_tr": null,
+        "ad_tr": "İnvaziv revaskülarizasyon",
         "icd10": null,
         "tur": "girişimsel işlem"
       },
@@ -1729,7 +1729,7 @@
         "id": 43,
         "anahtar": "invasive strategy",
         "ad_en": "Invasive strategy",
-        "ad_tr": null,
+        "ad_tr": "İnvaziv strateji",
         "icd10": null,
         "tur": "girişimsel işlem"
       },
@@ -1737,7 +1737,7 @@
         "id": 44,
         "anahtar": "lifestyle and risk factor modification",
         "ad_en": "Lifestyle and risk factor modification",
-        "ad_tr": null,
+        "ad_tr": "Yaşam tarzı değişiklikleri ve risk faktörlerinin kontrolü",
         "icd10": null,
         "tur": "yaşam tarzı / rehabilitasyon"
       },
@@ -1745,7 +1745,7 @@
         "id": 45,
         "anahtar": "low lipid therapy",
         "ad_en": "Lipid-lowering therapy",
-        "ad_tr": null,
+        "ad_tr": "Lipit düşürücü tedavi",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1753,7 +1753,7 @@
         "id": 46,
         "anahtar": "medical therapy",
         "ad_en": "Medical therapy",
-        "ad_tr": null,
+        "ad_tr": "Medikal tedavi",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1761,7 +1761,7 @@
         "id": 47,
         "anahtar": "monoclonal antibodie",
         "ad_en": "Monoclonal antibodies",
-        "ad_tr": null,
+        "ad_tr": "Monoklonal antikorlar",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1769,7 +1769,7 @@
         "id": 48,
         "anahtar": "nondihydropyridine",
         "ad_en": "Nondihydropyridine",
-        "ad_tr": null,
+        "ad_tr": "Dihidropiridin dışı",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1777,7 +1777,7 @@
         "id": 49,
         "anahtar": "oac monotherapy",
         "ad_en": "OAC monotherapy",
-        "ad_tr": null,
+        "ad_tr": "Oral antikoagülan monoterapisi",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1785,7 +1785,7 @@
         "id": 50,
         "anahtar": "off pump cabg",
         "ad_en": "Off-pump CABG",
-        "ad_tr": null,
+        "ad_tr": "Pompasız koroner arter baypas greftleme",
         "icd10": null,
         "tur": "cerrahi"
       },
@@ -1793,7 +1793,7 @@
         "id": 51,
         "anahtar": "open heart surgery",
         "ad_en": "Open-heart surgery",
-        "ad_tr": null,
+        "ad_tr": "Açık kalp ameliyatı",
         "icd10": null,
         "tur": "cerrahi"
       },
@@ -1801,7 +1801,7 @@
         "id": 52,
         "anahtar": "optimal medical therapy",
         "ad_en": "Optimal medical therapy",
-        "ad_tr": null,
+        "ad_tr": "Optimal medikal tedavi",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1809,7 +1809,7 @@
         "id": 53,
         "anahtar": "oral anticoagulant",
         "ad_en": "Oral anticoagulants",
-        "ad_tr": null,
+        "ad_tr": "Oral antikoagülanlar",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1817,7 +1817,7 @@
         "id": 54,
         "anahtar": "parenteral anticoagulation",
         "ad_en": "Parenteral anticoagulation",
-        "ad_tr": null,
+        "ad_tr": "Parenteral antikoagülasyon",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1825,7 +1825,7 @@
         "id": 55,
         "anahtar": "percutaneous coronary intervention",
         "ad_en": "Percutaneous coronary intervention",
-        "ad_tr": null,
+        "ad_tr": "Perkütan koroner girişim",
         "icd10": null,
         "tur": "girişimsel işlem"
       },
@@ -1833,7 +1833,7 @@
         "id": 56,
         "anahtar": "pill in thepocket treatment",
         "ad_en": "Pill-in-the-pocket treatment",
-        "ad_tr": null,
+        "ad_tr": "Cepte hap tedavisi",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1841,7 +1841,7 @@
         "id": 57,
         "anahtar": "prasugrel",
         "ad_en": "Prasugrel",
-        "ad_tr": null,
+        "ad_tr": "Prasugrel",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1849,7 +1849,7 @@
         "id": 58,
         "anahtar": "primary pci",
         "ad_en": "Primary PCI",
-        "ad_tr": null,
+        "ad_tr": "Primer perkütan koroner girişim",
         "icd10": null,
         "tur": "girişimsel işlem"
       },
@@ -1857,7 +1857,7 @@
         "id": 59,
         "anahtar": "proprotein convertase subtilisin kexin type 9",
         "ad_en": "PCSK9 inhibitors",
-        "ad_tr": null,
+        "ad_tr": "PCSK9 inhibitörleri",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1865,7 +1865,7 @@
         "id": 60,
         "anahtar": "rate control",
         "ad_en": "Rate control",
-        "ad_tr": null,
+        "ad_tr": "Hız kontrolü",
         "icd10": null,
         "tur": "diğer"
       },
@@ -1873,7 +1873,7 @@
         "id": 61,
         "anahtar": "revascularization strategy",
         "ad_en": "Revascularization strategy",
-        "ad_tr": null,
+        "ad_tr": "Revaskülarizasyon stratejisi",
         "icd10": null,
         "tur": "girişimsel işlem"
       },
@@ -1881,7 +1881,7 @@
         "id": 62,
         "anahtar": "rhythm control",
         "ad_en": "Rhythm control",
-        "ad_tr": null,
+        "ad_tr": "Ritim kontrolü",
         "icd10": null,
         "tur": "diğer"
       },
@@ -1889,7 +1889,7 @@
         "id": 63,
         "anahtar": "rivaroxaban",
         "ad_en": "Rivaroxaban",
-        "ad_tr": null,
+        "ad_tr": "Rivaroksaban",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1897,7 +1897,7 @@
         "id": 64,
         "anahtar": "robotic assisted pci",
         "ad_en": "Robotic-assisted PCI",
-        "ad_tr": null,
+        "ad_tr": "Robot yardımlı perkütan koroner girişim",
         "icd10": null,
         "tur": "girişimsel işlem"
       },
@@ -1905,7 +1905,7 @@
         "id": 65,
         "anahtar": "statin",
         "ad_en": "Statins",
-        "ad_tr": null,
+        "ad_tr": "Statinler",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1913,7 +1913,7 @@
         "id": 66,
         "anahtar": "surgical revascularization",
         "ad_en": "Surgical revascularization",
-        "ad_tr": null,
+        "ad_tr": "Cerrahi revaskülarizasyon",
         "icd10": null,
         "tur": "cerrahi"
       },
@@ -1921,7 +1921,7 @@
         "id": 67,
         "anahtar": "ticagrelor",
         "ad_en": "Ticagrelor",
-        "ad_tr": null,
+        "ad_tr": "Tikagrelor",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1929,7 +1929,7 @@
         "id": 68,
         "anahtar": "totally endoscopic coronary artery bypass",
         "ad_en": "Totally endoscopic coronary artery bypass",
-        "ad_tr": null,
+        "ad_tr": "Tam endoskopik koroner arter baypası",
         "icd10": null,
         "tur": "cerrahi"
       },
@@ -1937,7 +1937,7 @@
         "id": 69,
         "anahtar": "unfractioned heparin",
         "ad_en": "Unfractionated heparin",
-        "ad_tr": null,
+        "ad_tr": "Fraksiyone olmayan heparin",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1945,7 +1945,7 @@
         "id": 70,
         "anahtar": "warfarin",
         "ad_en": "Warfarin",
-        "ad_tr": null,
+        "ad_tr": "Varfarin",
         "icd10": null,
         "tur": "ilaç"
       },
@@ -1953,7 +1953,7 @@
         "id": 71,
         "anahtar": "weight loss",
         "ad_en": "Weight loss",
-        "ad_tr": null,
+        "ad_tr": "Kilo verme",
         "icd10": null,
         "tur": "yaşam tarzı / rehabilitasyon"
       }
