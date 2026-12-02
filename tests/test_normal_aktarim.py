@@ -144,7 +144,7 @@ class FakeCur:
                 if r['makale_id'] == params[-1]:
                     r.update(zip(cols, params[:-1]))
             self.r = []
-        elif T._tamamlama_sorgusu(sql):
+        elif T._tamamlama_sorgusu(sql) or T._tamamlama_sorgusu(sql, incelenmis=True):
             d._begin()
             tablo, set_sql, _ = T._ILISKI_UPDATE.fullmatch(sql).groups()
             cols = re.findall(r'`(\w+)` = %s', set_sql)
@@ -241,6 +241,59 @@ class PlanCheckTests(unittest.TestCase):
 
 
 class TransferTests(unittest.TestCase):
+    def test_reviewed_null_updates_both_fields_and_rolls_back(self):
+        db = FakeDB()
+        base = plan(kaynak=None)
+        T.aktar(db, base, yaz=True)
+        yeni = copy.deepcopy(base)
+        yeni['satirlar']['hastalik_tedavi'][0].update(rol='incelenen', yol='oral')
+        before = copy.deepcopy(db.tables)
+        report = T.aktar(db, yeni, null_taban=base)
+        self.assertEqual(report['tablolar']['hastalik_tedavi']['guncellenen'], 1)
+        self.assertEqual(db.tables, before)
+        self.assertIn('AND `rol` IS NULL AND `yol` IS NULL', next(s for s in db.log if s.startswith('UPDATE')))
+
+    def test_reviewed_null_rejects_stale_target_and_unlisted_changes_before_writing(self):
+        db = FakeDB()
+        base = plan(kaynak=None)
+        T.aktar(db, base, yaz=True)
+        yeni = copy.deepcopy(base)
+        yeni['satirlar']['hastalik_tedavi'][0]['rol'] = 'incelenen'
+        db.tables['sonuc'][0]['yon'] = 'olumlu'
+        db.log.clear()
+        with self.assertRaisesRegex(T.AktarimHatasi, 'canlı içerik'):
+            T.aktar(db, yeni, null_taban=base)
+        self.assertFalse(any(s.startswith('UPDATE') for s in db.log))
+        db.tables['sonuc'][0]['yon'] = None
+        yeni['satirlar']['sonuc'][0]['p'] = '0.05'
+        with self.assertRaisesRegex(T.AktarimHatasi, 'izinli NULL'):
+            T.aktar(db, yeni, null_taban=base)
+        self.assertFalse(any(s.startswith('UPDATE') for s in db.log))
+
+    def test_reviewed_null_keeps_pk_set_and_rolls_back_partial_failure(self):
+        db = FakeDB()
+        base = plan(kaynak=None)
+        T.aktar(db, base, yaz=True)
+        yeni = copy.deepcopy(base)
+        yeni['satirlar']['hastalik_tani'][0]['ajan'] = 'Contrast agent'
+        yeni['satirlar']['sonuc'][0]['yon'] = 'olumlu'
+        before = copy.deepcopy(db.tables)
+        execute = FakeCur.execute
+
+        def fail(cur, sql, params=None):
+            if sql.startswith('UPDATE `sonuc`'):
+                self.assertEqual(db.tables['hastalik_tani'][0]['ajan'], 'Contrast agent')
+                raise RuntimeError('synthetic SQL failure')
+            return execute(cur, sql, params)
+
+        with mock.patch.object(FakeCur, 'execute', fail), self.assertRaisesRegex(RuntimeError, 'synthetic SQL failure'):
+            T.aktar(db, yeni, null_taban=base, yaz=True)
+        self.assertEqual(db.tables, before)
+        self.assertEqual(db.commits, 1)
+        yeni['satirlar']['sonuc'].pop()
+        with self.assertRaisesRegex(T.AktarimHatasi, 'anahtarlar birebir'):
+            T.aktar(db, yeni, null_taban=base)
+
     def test_result_link_mode_only_completes_missing_links(self):
         db = FakeDB()
         eski = iliski()
