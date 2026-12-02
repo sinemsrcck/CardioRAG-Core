@@ -313,6 +313,14 @@ class SonucBaglamaTest(unittest.TestCase):
         self.assertIn(r['satir_hash'], self.kaynak(s, 'Warfarin'))
         self.assertEqual((s['ozet']['sonuc_bagli'], s['sonuc_inceleme']), ({'tani': 0, 'tedavi': 1}, []))
 
+    def test_uygun_degil_eki_ve_donem_ifadesi_baglanmaz(self):
+        uygun_degil = sonuc('benefits of LAAO are unknown', 'Benefits of LAAO are unknown in Warfarin-ineligible patients.')
+        donem = sonuc('cardiogenic shock is the leading cause of death', 'Cardiogenic shock is the leading cause of death in the Warfarin era.')
+        mesru = sonuc('stroke risk was lower', 'Stroke risk was lower in Warfarin-treated patients.')
+        s = self.kur([uygun_degil, donem, mesru])
+        self.assertEqual(self.kaynak(s, 'Warfarin'), sorted([self.warf['satir_hash'], mesru['satir_hash']]))
+        self.assertEqual(s['ozet']['sonuc_bagli'], {'tani': 0, 'tedavi': 1})
+
     def test_karsilastirma_olumsuz_farkli_yan_cumle_baglanmaz(self):
         kars = sonuc('reduced stroke risk by 40%', 'Warfarin versus placebo reduced stroke risk by 40%.')
         olum = sonuc('higher stroke risk', 'Patients not receiving warfarin had higher stroke risk.')

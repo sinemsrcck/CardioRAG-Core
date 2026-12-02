@@ -375,6 +375,151 @@ class ValidationGateTests(unittest.TestCase):
         self.assertEqual(out['satirlar']['sonuc'][0]['olcut'], 'Composite outcome')       # mevcut kısa ölçüt adı
 
 
+class ClauseAndAbbreviationContextTests(unittest.TestCase):
+    """Yerel yan cümle sınırı (ondalık / kısaltma noktası), parantez içi karşılaştırma ve kısaltma bağlamı."""
+
+    def olumsuz(self, metin, forms):
+        return [b[3] for b in R.bahisler(metin, {1: forms})]
+
+    def test_abbreviation_suffix_and_era_do_not_support_relation(self):
+        for metin, form in (('Benefits of pLAAO in OAC-ineligible patients are unknown.', 'OAC'),
+                            ('OAC-intolerant patients were referred.', 'OAC'),
+                            ('CS is the leading cause of death in patients with MI in the PCI era.', 'PCI'),
+                            ('Outcomes improved during the PCI period.', 'PCI')):
+            self.assertEqual(self.olumsuz(metin, [form]), [True], metin)
+
+    def test_legitimate_hyphenated_abbreviations_are_kept(self):
+        for metin, form in (('Revascularization was lower in the FFR-guided group.', 'FFR'),
+                            ('Even CMR-derived coronary flow reserve has a prognostic role.', 'CMR'),
+                            ('Enzyme release in the 1S-PCI group was lower.', 'PCI'),
+                            ('Stage 2, pre-AF, is defined by risk factors.', 'AF'),
+                            ('The post-PCI medical treatment approach matters.', 'PCI'),
+                            ('OAC-treated patients had fewer strokes.', 'OAC')):
+            self.assertEqual(self.olumsuz(metin, [form]), [False], metin)
+
+    def test_absent_after_disease_is_negation_present_is_not(self):
+        self.assertEqual(self.olumsuz('||Delta hs TropI (0-1)h ±20%|75.4%|AMI Absent|94|0|100.0%|', ['AMI']), [True])
+        self.assertEqual(self.olumsuz('|1|Delta hs TropI (0-3)h ±20%|72.1%|AMI Present|20|0|0.0%|', ['AMI']), [False])
+        self.assertEqual(self.olumsuz('Atrial fibrillation was absent at baseline.', AF_FORMS), [True])
+
+    def test_decimal_point_is_not_a_clause_boundary(self):
+        self.assertEqual(self.olumsuz('There was no reduction in mortality with HR 0.36 in heart failure patients.',
+                                      HF_FORMS), [True])
+        text = 'Atrial fibrillation (HR 0.36, 95% CI 0.2-0.6) was associated with stroke.'
+        self.assertEqual(R._yan_cumle(text, 0), (0, len(text) - 1))
+        self.assertEqual(R._yan_cumle('Statins were given; AF was rare.', 0), (0, 18))    # diğer sınırlar aynı
+
+    def test_outcome_after_decimal_and_abbreviation_dot_links_disease(self):
+        for kanit in ('Statins reduced events (HR 0.75, 95% CI 0.61-0.92) in coronary artery disease.',
+                      'Smith et al. reported that statins reduce events in coronary artery disease.'):
+            c, out = DiseaseLinkTests.tedavi(self, 'statins', kanit)
+            self.assertEqual(out['satirlar']['hastalik_tedavi'][0]['hastalik_id'], 3, kanit)
+
+    def test_parenthetical_comparison_without_disease_arm_does_not_block(self):
+        kanit = ('In the PRECOMBAT (Premier of Randomized Comparison of Bypass Surgery vs. Angioplasty Using '
+                 'Sirolimus-Eluting Stent in Patients with Left Main Coronary Artery Disease) trial, statins were '
+                 'non-inferior (cumulative event rate, 8.7% vs. 6.7%).')
+        c, out = DiseaseLinkTests.tedavi(self, 'statins', kanit)
+        self.assertEqual(out['satirlar']['hastalik_tedavi'][0]['hastalik_id'], 3)
+        kanit = ('Even though anticoagulation was initiated in patients with atrial fibrillation, there was no '
+                 'difference in stroke (0.88 events [95% CI, 0.68-1.12] vs the control group, 1.09 events).')
+        c, out = DiseaseLinkTests.tedavi(self, 'anticoagulation', kanit)
+        self.assertEqual(out['satirlar']['hastalik_tedavi'][0]['hastalik_id'], 1)
+
+    def test_comparisons_with_entity_arm_still_block(self):
+        c, out = DiseaseLinkTests.tedavi(self, 'anticoagulation',
+                                         'Anticoagulation reduced stroke (with versus without atrial fibrillation).')
+        self.assertIn('karsilastirma', neden(out, c))
+        c, out = DiseaseLinkTests.tedavi(self, 'statins',
+                                         'Statins vs. placebo reduced events in coronary artery disease.')
+        self.assertIn('karsilastirma', neden(out, c))                  # parantez dışı: önceki kural
+        r = aday('klinik_sonuc', 'Stroke was similar in patients randomized to warfarin',
+                 'Stroke was similar in patients randomized to warfarin (0.9 events vs the control group, 1.1 events).')
+        out = kur([r], {'hastalik': hastaliklar(), 'tedavi': [(30, 'Warfarin', ['warfarin'], [r])]})
+        self.assertIsNone(out['satirlar']['sonuc'][0]['tedavi_id'])    # parantez warfarin'e bağlı: kol
+        self.assertIn('karsilastirma', neden(out, r))
+
+    def test_outcome_treatment_link_removed_for_ineligible_and_era(self):
+        for kanit in ('Evidence on pLAAO is limited in OAC-ineligible patients.',
+                      'Cardiogenic shock is the leading cause of death in the OAC era.'):
+            r = aday('klinik_sonuc', kanit.rstrip('.'), kanit)
+            out = kur([r], {'hastalik': hastaliklar(), 'tedavi': [(53, 'Oral anticoagulants', ['OAC'], [r])]})
+            self.assertIsNone(out['satirlar']['sonuc'][0]['tedavi_id'], kanit)
+            self.assertIn('kendi_varlik_olumsuz', neden(out, r))
+        ok = aday('klinik_sonuc', 'Stroke was lower in OAC-treated patients', 'Stroke was lower in OAC-treated patients.')
+        out = kur([ok], {'hastalik': hastaliklar(), 'tedavi': [(53, 'Oral anticoagulants', ['OAC'], [ok])]})
+        self.assertEqual(out['satirlar']['sonuc'][0]['tedavi_id'], 53)
+
+    def test_negative_evaluation_for_disease_is_negation(self):
+        self.assertEqual(self.olumsuz('Testing after a negative or inconclusive evaluation for atrial fibrillation, '
+                                      'CCTA is useful.', AF_FORMS), [True])
+        self.assertEqual(self.olumsuz('Patients had a negative work-up for AFib.', AF_FORMS), [True])
+        self.assertEqual(self.olumsuz('Evaluation for atrial fibrillation was performed.', AF_FORMS), [False])
+
+    def test_comparing_treatment_with_comparator_does_not_link_comparator(self):
+        r = aday('klinik_sonuc', 'pLAAO was approved based on trials comparing pLAAO with warfarin',
+                 'pLAAO was approved based on trials comparing pLAAO with warfarin in eligible patients.')
+        out = kur([r], {'hastalik': hastaliklar(), 'tedavi': [(70, 'Warfarin', ['warfarin'], [r])]})
+        self.assertIsNone(out['satirlar']['sonuc'][0]['tedavi_id'])
+        self.assertIn('karsilastirma', neden(out, r))
+
+    def test_composite_outcome_component_is_not_patient_disease(self):
+        r = aday('klinik_sonuc', 'no difference occurred in the primary outcome',
+                 'In the TRIAL, no difference occurred in the primary outcome (composite of death and nonfatal atrial '
+                 'fibrillation) as well as in event rates.')
+        out = kur([r], {'hastalik': hastaliklar()})
+        self.assertIsNone(out['satirlar']['sonuc'][0]['hastalik_id'])
+        self.assertIn('bilesik_sonlanim_bileseni', neden(out, r))
+        c, out = DiseaseLinkTests.tedavi(self, 'statins', 'Statins reduced the composite of death, hypertension or stroke '
+                                                          'in patients with coronary artery disease.')
+        self.assertEqual(out['satirlar']['hastalik_tedavi'][0]['hastalik_id'], 3)   # bileşen ayrılır, hasta grubu kalır
+
+    def test_absent_patient_group_and_cell_not_linked_present_linked(self):
+        absent = aday('olcum', 'Troponin', '|Troponin|46.3|22.5|<0.001|', kanit_turu='tablo',
+                      hasta_grubu='Atrial fibrillation Absent (n=94)', deger='22.5', unit='ng/L')
+        present = aday('olcum', 'Troponin', '|Troponin|46.3|22.5|<0.001|', kanit_turu='tablo',
+                       hasta_grubu='Atrial fibrillation Present (n=20)', deger='46.3', unit='ng/L')
+        cell = aday('olcum', 'Delta troponin ±20%', '||Delta troponin ±20%|75.4%|AFib Absent|94|0|100.0%|',
+                    kanit_turu='tablo', deger='94')
+        out = kur([absent, present, cell], {'hastalik': hastaliklar()})
+        rows = {r['deger']: r['hastalik_id'] for r in out['satirlar']['sonuc']}
+        self.assertEqual(rows, {'22.5': None, '46.3': 1, '94': None})
+        self.assertIn('karsilastirma_grubu_olumsuz', neden(out, absent))
+        self.assertIn('olumsuz_ifade', neden(out, cell))
+
+
+class ReviewListTests(unittest.TestCase):
+    def setUp(self):
+        self.r = aday('klinik_sonuc', 'Warfarin reduced stroke in atrial fibrillation',
+                      'Warfarin reduced stroke in atrial fibrillation.')
+        self.voc = {'hastalik': hastaliklar(), 'tedavi': [(30, 'Warfarin', ['warfarin'], [self.r])]}
+        self.out = kur([self.r], self.voc)
+        self.belge = {h(self.r): DOC}
+
+    def liste(self, **kw):
+        k = {'satir_hash': h(self.r), 'tablo': 'sonuc', 'alan': 'tedavi_id', 'mevcut': 30, 'gerekce': 'test'}
+        k.update(kw)
+        return {'bicim': R.INCELEME_BICIMI, 'kayitlar': [k]}
+
+    def test_listed_field_becomes_null_with_review_record(self):
+        row = self.out['satirlar']['sonuc'][0]
+        self.assertEqual((row['hastalik_id'], row['tedavi_id']), (1, 30))
+        R.inceleme_uygula(self.out, self.liste(), self.belge, 'liste.json')
+        self.assertEqual((row['hastalik_id'], row['tedavi_id']), (1, None))          # yalnız listedeki alan
+        self.assertEqual(self.out['eslesme'][0]['baglantilar']['tedavi'], 'insan_incelemesi')
+        self.assertEqual(neden(self.out, self.r), ['insan_incelemesi'])
+        self.assertEqual(self.out['ozet']['inceleme_listesi'], {'dosya': 'liste.json', 'uygulanan': 1})
+        self.assertEqual(len(self.out['satirlar']['sonuc']), 1)
+
+    def test_unknown_hash_wrong_value_or_format_applies_nothing(self):
+        for liste in (self.liste(satir_hash='f' * 64), self.liste(mevcut=31), self.liste(alan='deger', mevcut=None),
+                      {**self.liste(), 'bicim': 'baska'}):
+            out = copy.deepcopy(self.out)
+            with self.assertRaises(R.IliskiHatasi):
+                R.inceleme_uygula(out, liste, self.belge)
+            self.assertEqual(out, self.out)
+
+
 class SharedValueSetTests(unittest.TestCase):
     def test_mappings_produce_only_shared_values(self):
         self.assertEqual(set(R.BAGLAM.values()), set(NS.BAGLAM))
