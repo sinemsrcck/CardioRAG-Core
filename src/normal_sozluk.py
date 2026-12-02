@@ -15,7 +15,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from src.normal_iliski import ABBR
+from src.normal_iliski import ABBR, bahisler, varlik_iliskisi
 from src import normal_sema as NS
 from src.normal_sema import ARAYUZ_SURUMU, SOZLUK_TABLOLARI, referans_icd10, sozluk_dogrula
 
@@ -27,6 +27,8 @@ TERIM_YOLU = ROOT / 'data' / 'clinical' / 'normal_terim_sonuclari.json'
 TERIM_BICIMI = 'normal-terim-v1'
 ISLENEN = ('hastalik', 'semptom', 'tani', 'tedavi')
 TERIM_TURLERI = ('tani', 'tedavi')                    # adı LLM terim seçiminden gelen türler
+SONUC_BILGI_TURLERI = ('klinik_sonuc', 'olcum')       # tani / tedavi varlıklarına sonuç bağlama
+SONUC_ALANLARI = ('kanit_cumle', 'klinik_bilgi_en', 'mudahale_en', 'sonuc_olcutu_tr')
 EK_SUTUNLAR = {'hastalik': ('icd10',), 'semptom': (), 'tani': ('tur',), 'tedavi': ('tur',)}   # kayıt defterinden; yoksa NULL
 TUR_DEGERLERI = {'tani': NS.TANI_TUR, 'tedavi': NS.TEDAVI_TUR}
 
@@ -50,7 +52,8 @@ GENEL = {'symptom', 'disease', 'disorder', 'condition', 'illness', 'sign', 'como
 
 def adaylari_oku(path):
     """Adayların tek giriş noktası; okuma ve denetim ortak okuyucuda (normal_sema.aday_kumesi_oku).
-    Dönüş: [{satir_hash, document_id, sozluk_turu, klinik_bilgi_en, kanit_cumle, kanit_parcalari: [metin]}]."""
+    Dönüş: [{satir_hash, document_id, sozluk_turu, bilgi_turu, klinik_bilgi_en, kanit_cumle, kanit_parcalari: [metin],
+             aday: {kaynaktaki aday kaydının tamamı}, dogrulama}]."""
     kume = NS.aday_kumesi_oku([path])
     for dosya, bicim in kume['bicimler'].items():
         if bicim != ADAY_BICIMI:
@@ -61,7 +64,9 @@ def adaylari_oku(path):
         out.append({'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'sozluk_turu': a.get('sozluk_turu'),
                     'klinik_bilgi_en': aday.get('klinik_bilgi_en') or '', 'kanit_cumle': aday.get('kanit_cumle') or '',
                     'kanit_parcalari': [p['metin'] for p in aday.get('kanit_parcalari') or []
-                                        if isinstance(p, dict) and isinstance(p.get('metin'), str) and p['metin']]})
+                                        if isinstance(p, dict) and isinstance(p.get('metin'), str) and p['metin']],
+                    'bilgi_turu': aday.get('bilgi_turu') or a.get('bilgi_turu'), 'aday': aday,
+                    'dogrulama': a.get('dogrulama')})
     return out
 
 
@@ -398,9 +403,49 @@ def sozluk_kur(adaylar, kayit, terimler=None):
             'ad_tr_eksik': sum(1 for v in varliklar if not v['ad_tr']),
             'icd10_dolu': sum(1 for v in varliklar if v['ek'].get('icd10') is not None),
             'inceleme': dict(sorted(Counter(i['gerekce'] for i in turun_incelemesi).items()))}
+    sonuc_bagli, sonuc_inceleme = sonuclari_bagla(adaylar, sozluk)
     ozet['inceleme'] = len(inceleme)
     ozet['cevrilecek'] = len(cevrilecek)
-    return {'sozluk': sozluk, 'inceleme': inceleme, 'cevrilecek': cevrilecek, 'ozet': ozet, 'kayit': yeni_kayit}
+    ozet['sonuc_bagli'] = sonuc_bagli
+    ozet['sonuc_inceleme'] = len(sonuc_inceleme)
+    return {'sozluk': sozluk, 'inceleme': inceleme, 'cevrilecek': cevrilecek, 'ozet': ozet, 'kayit': yeni_kayit,
+            'sonuc_inceleme': sonuc_inceleme}
+
+
+def sonuclari_bagla(adaylar, sozluk):
+    """bilgi_turu klinik_sonuc / olcum adaylarını kurulmuş tani / tedavi varlıklarına bağlar (yerinde: kaynak_adaylar).
+    Yeni varlık oluşmaz; id, ad, yuzey_bicimleri değişmez. Bir aday bir türde en çok bir varlığa.
+    Dönüş: ({tani: n, tedavi: n}, sonuc_inceleme kayıtları)."""
+    bagli, inceleme = {t: 0 for t in TERIM_TURLERI}, []
+    for a in sorted(adaylar, key=lambda a: a['satir_hash']):
+        if a.get('bilgi_turu') not in SONUC_BILGI_TURLERI:
+            continue
+        cand = a.get('aday') or {'klinik_bilgi_en': a['klinik_bilgi_en'], 'kanit_cumle': a['kanit_cumle']}
+        kontroller = (a.get('dogrulama') or {}).get('kontroller') or {}
+        for tur in TERIM_TURLERI:
+            idcol = SOZLUK_TABLOLARI[tur]
+            varliklar = {v[idcol]: v for v in sozluk[tur]}
+            if any(a['satir_hash'] in v['kaynak_adaylar'] for v in varliklar.values()):
+                continue                                     # zaten bu türde bir varlığa bağlı
+            bicimler = {vid: v['yuzey_bicimleri'] for vid, v in varliklar.items()}
+            bulunan = sorted({vid for f in SONUC_ALANLARI
+                              for vid, _, _, olumsuz in bahisler(cand.get(f) or '', bicimler) if not olumsuz})
+            if not bulunan:
+                continue
+            kayit = {'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'bilgi_turu': a.get('bilgi_turu'),
+                     'tur': tur, 'klinik_bilgi_en': a['klinik_bilgi_en'], 'varliklar': bulunan}
+            if len(bulunan) > 1:
+                inceleme.append({**kayit, 'gerekce': f'birden_fazla_{tur}'})
+                continue
+            vid = bulunan[0]
+            destek, neden = varlik_iliskisi(cand, tur, vid, {tur: bicimler}, kontroller)
+            if not destek:
+                inceleme.append({**kayit, 'gerekce': f'{tur}_{neden}'})
+                continue
+            v = varliklar[vid]
+            v['kaynak_adaylar'] = sorted(v['kaynak_adaylar'] + [a['satir_hash']])
+            bagli[tur] += 1
+    return bagli, inceleme
 
 
 # ---------------------------------------------------------------------------
@@ -434,6 +479,7 @@ def kur(adaylar_yolu, cikti_dizini, kayit_yolu=KAYIT_YOLU, kayit_guncelle=False,
     _yaz(d / 'sozluk_taslak.json', s['sozluk'])
     _yaz(d / 'inceleme.json', {'bicim': 'normal-sozluk-inceleme-v1', 'kayitlar': s['inceleme']})
     _yaz(d / 'cevrilecek_terimler.json', {'bicim': 'normal-sozluk-cevrilecek-v1', 'terimler': s['cevrilecek']})
+    _yaz(d / 'sonuc_inceleme.json', {'bicim': 'normal-sozluk-sonuc-inceleme-v1', 'kayitlar': s['sonuc_inceleme']})
     _yaz(d / 'ozet.json', s['ozet'])
     if kayit_guncelle:
         _yaz(kayit_yolu, s['kayit'])

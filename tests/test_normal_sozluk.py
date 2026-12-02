@@ -8,13 +8,13 @@ from src.rag_aktarim import satir_hash
 from src.normal_sema import referans_icd10, sozluk_dogrula
 
 
-def aday(ad, kanit, tur='hastalik', doc='d1', no=None, parcalar=None):
-    icerik = {'bilgi_turu': 'tani', 'baglam': 'literature_background', 'klinik_bilgi_en': ad, 'kanit_cumle': kanit,
-              'sayfa': no}
+def aday(ad, kanit, tur='hastalik', doc='d1', no=None, parcalar=None, bilgi_turu='tani', kontroller=None, **ek):
+    icerik = {'bilgi_turu': bilgi_turu, 'baglam': 'literature_background', 'klinik_bilgi_en': ad, 'kanit_cumle': kanit,
+              'sayfa': no, **ek}
     if parcalar:
         icerik['kanit_parcalari'] = [{'metin': m, 'sayfa': no} for m in parcalar]
     return {'satir_hash': satir_hash(doc, icerik), 'document_id': doc, 'makale_id': f'M-{doc}', 'sozluk_turu': tur,
-            'dogrulama': {'deterministik': 'gecti'}, 'aday': icerik}
+            'dogrulama': {'deterministik': 'gecti', 'kontroller': kontroller or {}}, 'aday': icerik}
 
 
 def aday_dosyasi(adaylar):
@@ -29,7 +29,8 @@ def aday_dosyasi(adaylar):
 def satir(a):
     return {'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'sozluk_turu': a['sozluk_turu'],
             'klinik_bilgi_en': a['aday']['klinik_bilgi_en'], 'kanit_cumle': a['aday']['kanit_cumle'],
-            'kanit_parcalari': [p['metin'] for p in a['aday'].get('kanit_parcalari') or []]}
+            'kanit_parcalari': [p['metin'] for p in a['aday'].get('kanit_parcalari') or []],
+            'bilgi_turu': a['aday']['bilgi_turu'], 'aday': a['aday'], 'dogrulama': a['dogrulama']}
 
 
 def kur_saf(adaylar, kayit=None, terimler=None):
@@ -282,6 +283,100 @@ class TaniTedaviTest(unittest.TestCase):
             self.assertEqual(once['sozluk'][tur], sonra['sozluk'][tur])
             self.assertEqual(once['ozet']['turler'][tur], sonra['ozet']['turler'][tur])
         self.assertEqual([v['ad_en'] for v in sonra['sozluk']['tedavi']], ['Warfarin'])
+
+
+ILISKI_GECTI = {'klinik_iliski': 'gecti'}
+
+
+def sonuc(ad, kanit, **kw):
+    kw.setdefault('kontroller', ILISKI_GECTI)
+    return aday(ad, kanit, tur=None, bilgi_turu='klinik_sonuc', **kw)
+
+
+class SonucBaglamaTest(unittest.TestCase):
+    def setUp(self):
+        self.warf = aday('Warfarin was given', 'Warfarin was given.', tur='tedavi')
+        self.apix = aday('Apixaban was given', 'Apixaban was given.', tur='tedavi')
+        self.temel = [self.warf, self.apix, aday('atrial fibrillation', 'atrial fibrillation'),
+                      aday('dyspnea', 'dyspnea', tur='semptom')]
+        self.terimler = terimler(terim(self.warf, t='Warfarin'), terim(self.apix, t='Apixaban'))
+
+    def kur(self, ekler):
+        return kur_saf(self.temel + ekler, terimler=self.terimler)
+
+    def kaynak(self, s, ad_en):
+        return next(v for v in s['sozluk']['tedavi'] if v['ad_en'] == ad_en)['kaynak_adaylar']
+
+    def test_acik_iliski_baglanir(self):
+        r = sonuc('reduced stroke risk by 40%', 'Warfarin reduced stroke risk by 40%.')
+        s = self.kur([r])
+        self.assertIn(r['satir_hash'], self.kaynak(s, 'Warfarin'))
+        self.assertEqual((s['ozet']['sonuc_bagli'], s['sonuc_inceleme']), ({'tani': 0, 'tedavi': 1}, []))
+
+    def test_karsilastirma_olumsuz_farkli_yan_cumle_baglanmaz(self):
+        kars = sonuc('reduced stroke risk by 40%', 'Warfarin versus placebo reduced stroke risk by 40%.')
+        olum = sonuc('higher stroke risk', 'Patients not receiving warfarin had higher stroke risk.')
+        yan = sonuc('stroke risk decreased at one year', 'Warfarin was started at discharge; stroke risk decreased at one year.')
+        iliski = sonuc('reduced stroke risk', 'Warfarin reduced stroke risk.', kontroller={'klinik_iliski': 'belirsiz'})
+        s = self.kur([kars, olum, yan, iliski])
+        self.assertEqual(self.kaynak(s, 'Warfarin'), [self.warf['satir_hash']])
+        self.assertEqual(s['ozet']['sonuc_bagli'], {'tani': 0, 'tedavi': 0})
+        self.assertEqual({i['satir_hash']: i['gerekce'] for i in s['sonuc_inceleme']},
+                         {kars['satir_hash']: 'tedavi_karsilastirma', yan['satir_hash']: 'tedavi_farkli_yan_cumle',
+                          iliski['satir_hash']: 'tedavi_klinik_iliski belirsiz'})     # olumsuz bahis aday sayılmaz
+
+    def test_ayni_turde_iki_varlik_baglanmaz(self):
+        r = sonuc('reduced stroke risk', 'Warfarin and apixaban reduced stroke risk.')
+        s = self.kur([r])
+        self.assertEqual((self.kaynak(s, 'Warfarin'), self.kaynak(s, 'Apixaban')),
+                         ([self.warf['satir_hash']], [self.apix['satir_hash']]))
+        self.assertEqual([(i['gerekce'], i['varliklar']) for i in s['sonuc_inceleme']], [('birden_fazla_tedavi', [1, 2])])
+
+    def test_tablo_kaydi(self):
+        ok = sonuc('Stroke rate', 'Stroke | 2.1 | 3.4', kanit_turu='tablo', mudahale_en='Warfarin',
+                   kontroller={'tablo_hucre': 'gecti'})
+        dogrulanmamis = sonuc('Bleeding rate', 'Bleeding | 1.0 | 2.0', kanit_turu='tablo', mudahale_en='Warfarin',
+                              kontroller={'tablo_hucre': 'basarisiz'})
+        s = self.kur([ok, dogrulanmamis])
+        self.assertIn(ok['satir_hash'], self.kaynak(s, 'Warfarin'))
+        self.assertNotIn(dogrulanmamis['satir_hash'], self.kaynak(s, 'Warfarin'))
+        self.assertEqual([i['gerekce'] for i in s['sonuc_inceleme']], ['tedavi_tablo_hucre_dogrulanmadi'])
+
+    def test_varlik_ve_diger_turler_degismez_sozluk_dogrula_hatasiz(self):
+        ekler = [sonuc('reduced stroke risk by 40%', 'Warfarin reduced stroke risk by 40%.'),
+                 sonuc('reduced stroke risk', 'Warfarin and apixaban reduced stroke risk.'),
+                 sonuc('Stroke rate', 'Stroke | 2.1', kanit_turu='tablo', mudahale_en='Apixaban',
+                       kontroller={'tablo_hucre': 'gecti'})]
+        once, sonra = self.kur([]), self.kur(ekler)
+        for tur in ('hastalik', 'semptom'):
+            self.assertEqual(once['sozluk'][tur], sonra['sozluk'][tur])
+        for tur in ns.TERIM_TURLERI:
+            alanlar = lambda s: [{k: v for k, v in x.items() if k != 'kaynak_adaylar'} for x in s['sozluk'][tur]]
+            self.assertEqual(alanlar(once), alanlar(sonra))
+        self.assertEqual(once['ozet']['turler'], sonra['ozet']['turler'])
+        self.assertEqual(sonra['ozet']['sonuc_bagli'], {'tani': 0, 'tedavi': 2})
+        self.assertEqual(sonra['inceleme'], once['inceleme'])                      # inceleme.json'a karışmaz
+        sozluk = sonra['sozluk']
+        for tur in ns.SOZLUK_TABLOLARI:
+            for v in sozluk[tur]:
+                v['ad_tr'] = 'Türkçe ' + v['ad_en']
+        hashler = {a['satir_hash'] for a in self.temel + ekler}
+        self.assertEqual(sozluk_dogrula(sozluk, referans_icd10(), hashler), [])
+
+    def test_sonuc_inceleme_ayri_dosya(self):
+        r = sonuc('reduced stroke risk', 'Warfarin and apixaban reduced stroke risk.')
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / 'a.json').write_text(json.dumps(aday_dosyasi(self.temel + [r])), encoding='utf-8')
+            (d / 't.json').write_text(json.dumps({'bicim': 'normal-terim-v1', 'sonuclar': list(self.terimler.values())}),
+                                      encoding='utf-8')
+            ns.kur(d / 'a.json', d / 'c', d / 'k.json', log=lambda *_: None, terimler_yolu=d / 't.json')
+            si = json.loads((d / 'c' / 'sonuc_inceleme.json').read_text(encoding='utf-8'))['kayitlar']
+            inc = json.loads((d / 'c' / 'inceleme.json').read_text(encoding='utf-8'))['kayitlar']
+            ozet = json.loads((d / 'c' / 'ozet.json').read_text(encoding='utf-8'))
+        self.assertEqual([i['gerekce'] for i in si], ['birden_fazla_tedavi'])
+        self.assertNotIn(r['satir_hash'], {i['satir_hash'] for i in inc})
+        self.assertEqual(ozet['sonuc_inceleme'], 1)
 
 
 class OkumaTest(unittest.TestCase):
