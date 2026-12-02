@@ -6,7 +6,7 @@ Hedef tablolar (sql/kardiyo_tam_metin_6_normal.sql; sütunlar src.normal_sema.be
     hastalik_tani     <- 'teshis_yontemi', 'tani_kriteri'
     hastalik_tedavi   <- 'tedavi', 'ilac', 'doz'
     sonuc             <- 'klinik_sonuc', 'olcum'
-    ('hasta_grubu', 'diger': hedef tablo yok -> inceleme kaydı)
+    ('tani', 'ilac', 'hasta_grubu', 'diger': hücre ve grup denetimli sayısal sonuçlar da sonuc'a yazılabilir)
 
 Kimlikler:
   - makale_id: YALNIZ doğrulanmış PDF SHA-256 eşleşmesinden (normal_sema.dogrulanan_makaleler; aday belgesi = PDF SHA-256).
@@ -21,7 +21,7 @@ Kimlikler:
     belirsiz durumda bağlantı kurulmaz (NULL) ve gerekçesi inceleme kaydına yazılır.
 
 Değerler: deger, ci95, p kaynaktaki gibi aynen; birim (şemada sütunu yok) olcut'a ' (birim)' olarak eklenir, deger
-değişmez. doz yalnız sözlükte bir tedaviye eşlenen 'doz' adayının kendi bilgi metninden; ajan / yol / sure / yon / rol /
+değişmez. doz, 'doz' adayının kendi metninden veya 'ilac' adayındaki tek ve kanıtlı dozdan gelir; ajan / yol / sure / yon / rol /
 iliski / tur kanıtsız doldurulmaz (ortak değer kümeleri henüz yok -> NULL). baglam ve etki_turu yalnız mevcut değerlerin
 şemadaki karşılıklarına eşlenir (baglam 1:1; etki_turu yalnız Türkçe karakter farkı); karşılığı olmayan değer satırı
 durdurmaz, olduğu gibi kalır ve inceleme kaydı alır.
@@ -34,7 +34,8 @@ Doğrulama kapısı (aday ile doğrulanmış klinik kayıt ayrımı korunur; bu 
 Sonuç-tedavi / sonuç-tanı: varlık adının kanıtta geçmesi yetmez; tablo kaydında hücre bağı (tablo_hucre 'gecti') ve
 varlığın kaydın test / satır adında olması, metin kaydında varlığın bilgi metniyle AYNI yan cümlede, karşılaştırmasız ve
 mevcut klinik_iliski kontrolünün 'belirsiz' / 'basarisiz' olmaması gerekir.
-Aktarım denetimi: sonuc satırında deger, ci95, p aynen; birim ve hasta grubu olcut'ta; kanıt ve sayfa adayınki.
+Aktarım denetimi: sonuc satırında deger, ci95, p kaynaktaki gösterimle; birim ve hasta grubu olcut'ta; kanıt ve sayfa adayınki.
+Kaynakta açıkça bulunan istatistiklerle doldurulan alanlar eşleşmede 'turetilen' olarak kaydedilir.
 
 İzlenebilirlik (şema dışı; yeni sütun yok): 'eslesme' (tablo, makale_id, satir_no -> adayın satir_hash'i, doğrulama
 durumları ve bağlantı gerekçeleri; karar 'kabul') ve 'inceleme' (satir_hash, asama, neden, karar: 'ret' / 'belirsiz' /
@@ -82,6 +83,13 @@ BAGLAM_DISI = re.compile(r'^-(?:ineligible|intolerant|contraindicated|naive|naï
                          re.I)
 # Varlığın yokluğunu bildiren ardıl niteleyici: 'AMI absent', 'AF was absent'.
 YOK_SONRA = re.compile(r'^\W{0,3}(?:(?:is|are|was|were)\s+)?absent\b', re.I)
+KOSULLU_DISLAMA = re.compile(r'^\s*(?:\w+,\s*)?(?:when|if)\b[^,]*\bexcluded\s*,', re.I)
+ISIM_OLUMSUZLUGU = re.compile(r'\b(?:without|no|absence\s+of|lack\s+of)\b', re.I)
+YENI_OBEK = re.compile(r'\b(?:on|by|using|via)\b', re.I)
+OZNE_SONU = re.compile(
+    r'^(?:\s*\([^)]*\))?(?:\s+(?:testing|imaging|levels?|findings?|assessment|measurements?))?'
+    r'\s+(?:is|are|was|were|has|have|had|showed|revealed|demonstrated|identified|confirmed|detected)\b', re.I
+)
 # Varlığın dışlandığı / doğrulanmadığı değerlendirme: 'after a negative or inconclusive evaluation for ACS'.
 NEGATIF_DEGERLENDIRME = re.compile(r'\bnegative(?:\s+or\s+\w+)?\s+(?:evaluation|work-?up|testing|tests?|results?)\s+for\s*$',
                                    re.I)
@@ -206,8 +214,24 @@ def _olumsuz(text, s, e):
     before = text[:s]
     breaks = _sinirlar(before)
     clause = before[breaks[-1][1]:] if breaks else before
-    window = ' '.join(clause.split()[-8:])
     after = text[e:]
+    dislama = KOSULLU_DISLAMA.match(clause + text[s:])
+    if dislama and dislama.end() > len(clause):
+        return True
+    # Markdown tablosunda önceki satır ve baştaki sınıflandırma hücreleri bağlam dışıdır.
+    clause = re.split(r'\|[^\n]*\n\|(?:[^|\n]*\|){2}', clause)[-1]
+    clause = re.sub(r'^\s*\|(?:[^|\n]*\|){2}', '', clause)
+    clause = KOSULLU_DISLAMA.sub('', clause)
+    clause = re.sub(r'<br\s*/?>', ' ', clause, flags=re.I)
+    onceki, virgul, ozne = clause.rpartition(',')
+    if virgul and re.fullmatch(r'\s*(?:the\s+)?', ozne, re.I) and OZNE_SONU.match(after):
+        clause = ozne
+    for neg in reversed(list(ISIM_OLUMSUZLUGU.finditer(clause))):
+        obek = YENI_OBEK.search(clause, neg.end())
+        if obek and clause[neg.end():obek.start()].strip():
+            clause = clause[:neg.start()] + clause[obek.start():]
+            break
+    window = ' '.join(clause.split()[-8:])
     if NON_PREFIX.search(clause.rstrip('(').rstrip()) or NON_PREFIX.search(before[-5:]):
         return True
     if BAGLAM_DISI.match(after) or YOK_SONRA.match(after) or NEGATIF_DEGERLENDIRME.search(clause):
@@ -406,6 +430,63 @@ def _olcut(cand):
     return text
 
 
+_SAYI = r'[+−-]?(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?|\.\d+)'
+_ETKI = re.compile(rf'\b(aHR|HR|RR|(?-i:OR)|IRR|AUC|odds ratio|relative risk|hazard ratio|incidence rate ratio)\b'
+                   rf'(?:\s*\[\w+\])?(?:\s*\))?(?:\s+with\s+\w+)?\s*[,=:]?\s*({_SAYI})(?!\w|[.,]\d)', re.I)
+_P = re.compile(r'(?<!\w)_?p_?\s*([=<>≤≥]\s*(?:0(?:[.,]\d+)?|1(?:[.,]0+)?|\.\d+))(?!\w|[.,]\d)', re.I)
+_CI = re.compile(rf'\b95\s*%\s*CI\s*[,=:]?\s*({_SAYI}\s*(?:[–−-]|\bto\b)\s*{_SAYI})', re.I)
+_DOZ = re.compile(r'(?P<miktar>\b\d+(?:[.,]\d+)?\s+(?:mg|mcg|µg|g))'
+                  r'(?:(?:\s+(?!once\b|twice\b|daily\b)[a-z][a-z-]*)?'
+                  r'\s+(?P<siklik>(?:(?:once|twice)\s+)?daily))?', re.I)
+_ETKI_ADI = {'AHR': 'HR', 'AUC': 'AUC / C-istatistigi', 'ODDS RATIO': 'OR',
+             'RELATIVE RISK': 'RR', 'HAZARD RATIO': 'HR', 'INCIDENCE RATE RATIO': 'IRR'}
+
+
+def _tek_kanitli(desen, metin, kanit):
+    matches = list(desen.finditer(metin))
+    if len(matches) == 1 and matches[0][0] in kanit:
+        return matches[0]
+    return None
+
+
+def _doz(c):
+    es = _tek_kanitli(_DOZ, c['klinik_bilgi_en'], c['kanit_cumle'])
+    if es:
+        return ' '.join(parca for parca in (es['miktar'], es['siklik']) if parca)
+    return None
+
+
+def _istatistik(c, kontroller):
+    if c.get('kanit_turu') != 'metin' and kontroller.get('tablo_hucre') != 'gecti':
+        return {}
+    metin = ' '.join(c['klinik_bilgi_en'].split())
+    kanit = ' '.join(c['kanit_cumle'].split())
+    if metin.rstrip('.').rstrip() not in kanit:
+        return {}
+    if any(len(list(desen.finditer(metin))) > 1 for desen in (_ETKI, _P, _CI)):
+        return {}
+    sonuc = {}
+    etki = _tek_kanitli(_ETKI, metin, kanit)
+    if etki and c.get('etki_turu') is None and c.get('deger') is None:
+        tur = etki[1].upper()
+        if tur != 'AHR' or re.search(r'\b(?:aHR|adjusted)\b', _olcut(c), re.I):
+            sonuc.update(etki_turu=_ETKI_ADI.get(tur, tur), deger=etki[2])
+    for alan, desen in (('p', _P), ('ci95', _CI)):
+        es = _tek_kanitli(desen, metin, kanit)
+        if es and c.get(alan) is None:
+            sonuc[alan] = es[1]
+    return sonuc
+
+
+def _ek_sonuc(c, kontroller):
+    if (c.get('kanit_turu') != 'tablo' or not c.get('hasta_grubu') or not c.get('deger')
+            or any(kontroller.get(k) != 'gecti' for k in ('tablo_hucre', 'dq_grup'))):
+        return False
+    tur = c.get('bilgi_turu')
+    return (tur in ('tani', 'ilac') or
+            (tur in ('diger', 'hasta_grubu') and c.get('baglam') == 'study_finding' and bool(c.get('p'))))
+
+
 def _varlik_indeksi(sozluk):
     """{tür: {satir_hash: id}}, {tür: {id: yüzey biçimleri}}."""
     by_hash, forms = {}, {}
@@ -463,6 +544,9 @@ def aktarim_denetle(cand, row):
     for k in ('deger', 'ci95', 'p'):
         if row.get(k) != cand.get(k):
             return f'{k} değişti: {row.get(k)!r} != {cand.get(k)!r}'
+    etki = cand.get('etki_turu')
+    if row.get('etki_turu') != ETKI_TURU.get(etki, etki):
+        return 'etki_turu değişti'
     olcut = row.get('olcut') or ''
     if cand.get('unit') and cand['unit'] not in olcut and cand['unit'] not in str(cand.get('deger') or ''):
         return 'birim kayboldu'
@@ -508,93 +592,102 @@ def iliski_kur(adaylar, sozluk, makale_eslesme, dogrulama, sayfalar=None):
                 hastaliklar[vid].append(abbr)
         for idx, (c, h) in enumerate(zip(cands, hashes)):
             tablo = HEDEF.get(c.get('bilgi_turu'))
-            if tablo is None:
-                kayit(h, doc, 'hedef_tablo_yok', f"bilgi_turu {c.get('bilgi_turu')!r} için hedef tablo yok")
-                continue
             durum = dogrulama.get(h)
+            kontroller = (durum or {}).get('kontroller') or {}
+            hedefler = [(tablo, False)] if tablo else []
+            if _ek_sonuc(c, kontroller):
+                hedefler.append(('sonuc', True))
+            if not hedefler:
+                kayit(h, doc, 'hedef_tablo_yok', f"bilgi_turu {c.get('bilgi_turu')!r} i?in hedef tablo yok")
+                continue
             karar, gerekce = dogrulama_karari(durum)
             if karar != 'kabul':
                 kayit(h, doc, 'dogrulama_ret' if karar == 'ret' else ('dogrulama_yok' if durum is None else 'dogrulama_belirsiz'),
                       gerekce, tablo)
                 continue
-            kontroller = durum.get('kontroller') or {}
-            baglantilar = {}
-            if sayfalar is not None:
-                problem = source_check({**c, 'taslak_notu': _note(c)}, sayfalar[doc])
-                if problem:
-                    kayit(h, doc, 'kaynak_dogrulamasi', problem, tablo)
+            for tablo, ek_sonuc in hedefler:
+                baglantilar, turetilen = {}, {}
+                if sayfalar is not None:
+                    problem = source_check({**c, 'taslak_notu': _note(c)}, sayfalar[doc])
+                    if problem:
+                        kayit(h, doc, 'kaynak_dogrulamasi', problem, tablo)
+                        continue
+                baglam = BAGLAM.get(c.get('baglam'))
+                if baglam is None:
+                    kayit(h, doc, 'baglam', f"baglam {c.get('baglam')!r} şema karşılığı yok", tablo)
                     continue
-            baglam = BAGLAM.get(c.get('baglam'))
-            if baglam is None:
-                kayit(h, doc, 'baglam', f"baglam {c.get('baglam')!r} şema karşılığı yok", tablo)
-                continue
-            row = {'makale_id': makale}
-            own_kind = KENDI_VARLIK.get(tablo)
-            own_span = None
-            if own_kind:
-                vid = by_hash[own_kind].get(h)
-                if vid is None:
-                    kayit(h, doc, 'sozluk_id_yok', f'{own_kind} sözlüğünde bu adaya eşlenen varlık yok', tablo)
-                    continue
-                own_span, sorun = _kendi_varlik(c, own_kind, vid, forms)
-                if sorun and not (tablo == 'makale_hastalik' and sorun == 'kendi_varlik_olumsuz'
-                                  and c.get('baglam') == 'exclusion_criterion'):
-                    kayit(h, doc, sorun, f'{own_kind} varlığı {vid} adayın metninde kanıtla desteklenmiyor', tablo)
-                    continue
-                row[NS.SOZLUK_TABLOLARI[own_kind]] = vid
-            if tablo != 'makale_hastalik':
-                hid, neden = hastalik_bagla(c, hastaliklar, own_span, kontroller,
-                                            sayfalar[doc] if sayfalar is not None else None)
-                row['hastalik_id'] = hid
-                baglantilar['hastalik'] = neden
-                if hid is None:
-                    kayit(h, doc, 'hastalik_null', neden, tablo)
-            if tablo == 'hastalik_semptom':
-                row['iliski'] = None
-            elif tablo == 'hastalik_tani':
-                row.update({'olcut': c.get('klinik_bilgi_en') if c.get('bilgi_turu') == 'tani_kriteri' else None,
-                            'ajan': None})
-            elif tablo == 'hastalik_tedavi':
-                row.update({'rol': None, 'doz': c.get('klinik_bilgi_en') if c.get('bilgi_turu') == 'doz' else None,
-                            'yol': None, 'sure': None})
-            elif tablo == 'sonuc':
-                for kind in ('tedavi', 'tani'):
-                    vid = by_hash[kind].get(h)
-                    if vid is not None:
-                        destek, neden = varlik_iliskisi(c, kind, vid, forms, kontroller)
-                        baglantilar[kind] = neden
-                        if not destek:
-                            kayit(h, doc, f'{kind}_null', neden, tablo)
-                            vid = None
-                    row[f'{kind}_id'] = vid
-                et = c.get('etki_turu')
-                if et is not None and et not in ETKI_TURU and et not in ETKI_AYNI:
-                    kayit(h, doc, 'etki_turu', f'etki_turu {et!r} için şema karşılığı yok; olduğu gibi bırakıldı', tablo)
-                row.update({'olcut': _olcut(c), 'etki_turu': ETKI_TURU.get(et, et), 'deger': c.get('deger'),
-                            'ci95': c.get('ci95'), 'p': c.get('p'), 'yon': None})
-            row.update({'baglam': baglam, 'kanit_sayfa': _kanit_sayfa(c), 'kanit_cumle': c.get('kanit_cumle')})
-            cols = [x['ad'] for x in sema[tablo]['sutunlar']]
-            ordered = {k: (None if k == 'satir_no' else row.get(k)) for k in cols}
-            sorun = satir_denetle(tablo, ordered, sema)
-            if sorun:
-                if tablo == 'sonuc' and sorun.startswith('olcut') and not c.get('sonuc_olcutu_tr'):
-                    sorun += ('; sonuc_olcutu_tr yok ve kaynakla doğrulanmış daha kısa ölçüt adı bulunmuyor '
-                              '(kırpma yapılmaz)')
-                kayit(h, doc, 'sema', sorun, tablo)
-                continue
-            if tablo == 'sonuc':
-                sorun = aktarim_denetle(c, ordered)
+                row = {'makale_id': makale}
+                own_kind = KENDI_VARLIK.get(tablo)
+                own_span = None
+                if own_kind:
+                    vid = by_hash[own_kind].get(h)
+                    if vid is None:
+                        kayit(h, doc, 'sozluk_id_yok', f'{own_kind} sözlüğünde bu adaya eşlenen varlık yok', tablo)
+                        continue
+                    own_span, sorun = _kendi_varlik(c, own_kind, vid, forms)
+                    if sorun and not (tablo == 'makale_hastalik' and sorun == 'kendi_varlik_olumsuz'
+                                      and c.get('baglam') == 'exclusion_criterion'):
+                        kayit(h, doc, sorun, f'{own_kind} varlığı {vid} adayın metninde kanıtla desteklenmiyor', tablo)
+                        continue
+                    row[NS.SOZLUK_TABLOLARI[own_kind]] = vid
+                if tablo != 'makale_hastalik' and not ek_sonuc:
+                    hid, neden = hastalik_bagla(c, hastaliklar, own_span, kontroller,
+                                                sayfalar[doc] if sayfalar is not None else None)
+                    row['hastalik_id'] = hid
+                    baglantilar['hastalik'] = neden
+                    if hid is None:
+                        kayit(h, doc, 'hastalik_null', neden, tablo)
+                if tablo == 'hastalik_semptom':
+                    row['iliski'] = None
+                elif tablo == 'hastalik_tani':
+                    row.update({'olcut': c.get('klinik_bilgi_en') if c.get('bilgi_turu') == 'tani_kriteri' else None,
+                                'ajan': None})
+                elif tablo == 'hastalik_tedavi':
+                    row.update({'rol': None, 'doz': c.get('klinik_bilgi_en') if c.get('bilgi_turu') == 'doz' else None,
+                                'yol': None, 'sure': None})
+                    if c.get('bilgi_turu') == 'ilac' and (doz := _doz(c)):
+                        row['doz'] = turetilen['doz'] = doz
+                elif tablo == 'sonuc':
+                    for kind in (() if ek_sonuc else ('tedavi', 'tani')):
+                        vid = by_hash[kind].get(h)
+                        if vid is not None:
+                            destek, neden = varlik_iliskisi(c, kind, vid, forms, kontroller)
+                            baglantilar[kind] = neden
+                            if not destek:
+                                kayit(h, doc, f'{kind}_null', neden, tablo)
+                                vid = None
+                        row[f'{kind}_id'] = vid
+                    if not ek_sonuc:
+                        turetilen = _istatistik(c, kontroller)
+                    olcum = {**c, **turetilen}
+                    et = olcum.get('etki_turu')
+                    if et is not None and et not in ETKI_TURU and et not in ETKI_AYNI:
+                        kayit(h, doc, 'etki_turu', f'etki_turu {et!r} için şema karşılığı yok; olduğu gibi bırakıldı', tablo)
+                    row.update({'olcut': _olcut(c), 'etki_turu': ETKI_TURU.get(et, et), 'deger': olcum.get('deger'),
+                                'ci95': olcum.get('ci95'), 'p': olcum.get('p'), 'yon': None})
+                row.update({'baglam': baglam, 'kanit_sayfa': _kanit_sayfa(c), 'kanit_cumle': c.get('kanit_cumle')})
+                cols = [x['ad'] for x in sema[tablo]['sutunlar']]
+                ordered = {k: (None if k == 'satir_no' else row.get(k)) for k in cols}
+                sorun = satir_denetle(tablo, ordered, sema)
                 if sorun:
-                    kayit(h, doc, 'aktarim_denetimi', sorun, tablo)
+                    if tablo == 'sonuc' and sorun.startswith('olcut') and not c.get('sonuc_olcutu_tr'):
+                        sorun += ('; sonuc_olcutu_tr yok ve kaynakla doğrulanmış daha kısa ölçüt adı bulunmuyor '
+                                  '(kırpma yapılmaz)')
+                    kayit(h, doc, 'sema', sorun, tablo)
                     continue
-            key = (tablo,) + tuple(v for k, v in ordered.items() if k != 'satir_no')
-            if key in gorulen:
-                kayit(h, doc, 'tekrar', f'aynı satır {gorulen[key][:12]} adayından üretildi', tablo)
-                continue
-            gorulen[key] = h
-            satirlar[tablo].append((makale, int(c['sayfa']), idx, ordered))
-            kaynaklar[tablo].append((h, {'deterministik': durum.get('deterministik'), 'semantik': durum.get('semantik'),
-                                         'insan': durum.get('insan')}, baglantilar))
+                if tablo == 'sonuc':
+                    sorun = aktarim_denetle(olcum, ordered)
+                    if sorun:
+                        kayit(h, doc, 'aktarim_denetimi', sorun, tablo)
+                        continue
+                key = (tablo,) + tuple(v for k, v in ordered.items() if k != 'satir_no')
+                if key in gorulen:
+                    kayit(h, doc, 'tekrar', f'aynı satır {gorulen[key][:12]} adayından üretildi', tablo)
+                    continue
+                gorulen[key] = h
+                satirlar[tablo].append((makale, int(c['sayfa']), idx, ordered))
+                kaynaklar[tablo].append((h, {'deterministik': durum.get('deterministik'), 'semantik': durum.get('semantik'),
+                                             'insan': durum.get('insan')}, baglantilar, turetilen))
     eslesme = []
     for tablo in ILISKI_TABLOLARI:
         order = sorted(range(len(satirlar[tablo])), key=lambda i: satirlar[tablo][i][:3])
@@ -604,9 +697,11 @@ def iliski_kur(adaylar, sozluk, makale_eslesme, dogrulama, sayfalar=None):
             sayac[makale] += 1
             row['satir_no'] = sayac[makale]
             out.append(row)
-            h, durum, baglantilar = kaynaklar[tablo][i]
+            h, durum, baglantilar, turetilen = kaynaklar[tablo][i]
             eslesme.append({'tablo': tablo, 'makale_id': makale, 'satir_no': row['satir_no'], 'satir_hash': h,
                             'karar': 'kabul', 'dogrulama': durum, 'baglantilar': baglantilar})
+            if turetilen:
+                eslesme[-1]['turetilen'] = {alan: row[alan] for alan in turetilen}
         satirlar[tablo] = out
     ozet = {'satir': {t: len(v) for t, v in satirlar.items()},
             'inceleme': dict(Counter(r['asama'] for r in inceleme)),
@@ -619,6 +714,43 @@ def iliski_kur(adaylar, sozluk, makale_eslesme, dogrulama, sayfalar=None):
 INCELEME_BICIMI = 'normal-iliski-inceleme-v1'
 
 
+def onceki_aktarimi_koru(out, onceki):
+    """Önceki aktarım anahtarlarını ve alanlarını korur, kanıtlı tamamlamaları ekler."""
+    def indeks(aktarim):
+        rows = {(t, r['makale_id'], r['satir_no']): r for t, rs in aktarim['satirlar'].items() for r in rs}
+        return {(e['tablo'], e['makale_id'], e['satir_hash']): (rows[e['tablo'], e['makale_id'], e['satir_no']], e)
+                for e in aktarim['eslesme']}
+
+    eski, yeni = indeks(onceki), indeks(out)
+    sayac = Counter()
+    for (tablo, makale, _), (row, _) in eski.items():
+        sayac[tablo, makale] = max(sayac[tablo, makale], row['satir_no'])
+    satirlar = {t: [] for t in ILISKI_TABLOLARI}
+    eslesme = []
+    for kimlik, (row, e) in (eski | yeni).items():
+        tablo, makale, _ = kimlik
+        if kimlik in eski:
+            onceki_row, onceki_e = eski[kimlik]
+            tamamlanan = {alan: deger for alan, deger in e.get('turetilen', {}).items()
+                          if onceki_row[alan] is None}
+            row = {**onceki_row, **tamamlanan}
+            e = dict(onceki_e)
+            if tamamlanan:
+                e['turetilen'] = tamamlanan
+        else:
+            sayac[tablo, makale] += 1
+            row = {**row, 'satir_no': sayac[tablo, makale]}
+        satirlar[tablo].append(row)
+        eslesme.append({**e, 'satir_no': row['satir_no']})
+    for rows in satirlar.values():
+        rows.sort(key=lambda r: (r['makale_id'], r['satir_no']))
+    out.update(satirlar=satirlar, eslesme=eslesme)
+    out['ozet']['satir'] = {t: len(rows) for t, rows in satirlar.items()}
+    out['ozet']['hastalik_bagli'] = {t: sum(r['hastalik_id'] is not None for r in rows)
+                                    for t, rows in satirlar.items() if t != 'makale_hastalik'}
+    return out
+
+
 def inceleme_uygula(out, liste, belge, dosya_adi=None):
     """İnsan incelemesi listesini iliski_kur çıktısına yerinde uygular: listedeki her (satir_hash, tablo, alan) satırda
     NULL yazılır, bağlantı gerekçesi 'insan_incelemesi' olur ve 'insan_incelemesi' inceleme kaydı eklenir. Satır sayısı
@@ -627,14 +759,14 @@ def inceleme_uygula(out, liste, belge, dosya_adi=None):
     if liste.get('bicim') != INCELEME_BICIMI:
         raise IliskiHatasi(f"inceleme listesi biçimi {liste.get('bicim')!r}, beklenen {INCELEME_BICIMI!r}")
     rows = {(t, r['makale_id'], r['satir_no']): r for t, rs in out['satirlar'].items() for r in rs}
-    es = {e['satir_hash']: e for e in out['eslesme']}
+    es = {(e['tablo'], e['satir_hash']): e for e in out['eslesme']}
     plan = []
     for k in liste['kayitlar']:
         h, alan = k['satir_hash'], k['alan']
         if h not in belge:
             raise IliskiHatasi(f'{h[:12]}: inceleme kaydı kaynak adaylarda yok')
-        e = es.get(h)
-        if e is None or e['tablo'] != k['tablo']:
+        e = es.get((k['tablo'], h))
+        if e is None:
             raise IliskiHatasi(f"{h[:12]}: {k['tablo']} satırı yok")
         r = rows[(e['tablo'], e['makale_id'], e['satir_no'])]
         if not alan.endswith('_id') or alan not in r or r[alan] != k['mevcut']:
@@ -728,6 +860,7 @@ def main(argv=None):
     k.add_argument('--pdf-klasoru', default=str(NS.ROOT / 'data' / 'pdfs'))
     k.add_argument('--kaynak-dogrulama', action='store_true', help='kanıtı PDF sayfalarında yeniden denetle')
     k.add_argument('--inceleme', help='insan incelemesi listesi (normal-iliski-inceleme-v1): listedeki alanlar NULL yazılır')
+    k.add_argument('--onceki-aktarim', help='satır anahtarları ve alanları korunacak önceki ilişki çıktısı')
     k.add_argument('--cikti', required=True)
     args = p.parse_args(argv)
     pdfs = NS.pdf_kimlikleri(args.pdf_klasoru)
@@ -748,6 +881,8 @@ def main(argv=None):
         from src.rag_aktarim import satir_hash
         belge = {satir_hash(doc, c): doc for doc, cands in adaylar.items() for c in cands}
         inceleme_uygula(out, json.loads(Path(args.inceleme).read_text(encoding='utf-8')), belge, Path(args.inceleme).name)
+    if args.onceki_aktarim:
+        onceki_aktarimi_koru(out, json.loads(Path(args.onceki_aktarim).read_text(encoding='utf-8')))
     with open(args.cikti, 'x', encoding='utf-8') as handle:
         json.dump(out, handle, ensure_ascii=False, indent=1)
     print(json.dumps(out['ozet'], ensure_ascii=False, indent=1))

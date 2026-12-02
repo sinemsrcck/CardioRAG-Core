@@ -16,8 +16,8 @@ konular, ana_bulgu_tr: bizde kaynaklı değer yok -> NULL. Diğer sistemin makal
 alan / uzunluk / ortak değer kümesi uyumu (normal_iliski.satir_denetle), satir_no, PRIMARY KEY ve UNIQUE tekilliği,
 FOREIGN KEY bütünlüğü (sözlük ID'leri, doğrulanmış makale kimlikleri, referans icd10_who), metadata uzunlukları.
 Aktarım (aktar): hedef adı ve bağlantının veritabanı, canlı şema = kaynak şema (sema_farklari boş), makale satırları kurulu;
-tek transaction; mevcut satır aynıysa atlanır (tekrar çalıştırma mükerrer kayıt üretmez), farklıysa ya da aynı içerik
-başka satir_no ile varsa / UNIQUE çakışırsa hata; makale metadata'sı yalnız NULL alanlara yazılır (farklı dolu değer ->
+tek transaction; mevcut satır aynıysa atlanır. İzinli sonuç istatistikleri ve tedavi dozu yalnız NULL ise tamamlanır.
+Diğer farklar, aynı içeriğin başka satir_no ile bulunması ve UNIQUE çakışmaları hata verir; makale metadata'sı yalnız NULL alanlara yazılır (farklı dolu değer ->
 hata); yazım sonrası okuma denetimi. Varsayılan prova: sonda ROLLBACK; commit yalnız yaz=True. Hata -> ROLLBACK.
 
     python -m src.normal_aktarim denetle --sozluk <sozluk.json> --iliski <iliski.json>          # veritabanı yok
@@ -41,7 +41,24 @@ TAMSAYI = ('yil', 'pdf_sayfa')
 _READ = re.compile(r'^\s*(?:SELECT|SHOW)\b', re.I)
 _INSERT = re.compile(r'^\s*INSERT\s+INTO\s+`(\w+)`\s*\(', re.I)
 _UPDATE = re.compile(r'^\s*UPDATE\s+`makaleler`\s+SET\s+[^;]+\s+WHERE\s+`makale_id`\s*=\s*%s\s*$', re.I | re.S)
+_TAMAMLAMA = {'sonuc': {'etki_turu', 'deger', 'ci95', 'p'}, 'hastalik_tedavi': {'doz'}}
+_ILISKI_UPDATE = re.compile(
+    r'UPDATE `(sonuc|hastalik_tedavi)` SET (.+) WHERE `makale_id` = %s AND `satir_no` = %s AND (.+)'
+)
 _YASAK = re.compile(r'\b(?:ON\s+DUPLICATE|REPLACE|DELETE|DROP|ALTER|TRUNCATE|CREATE)\b', re.I)
+
+
+def _tamamlama_sorgusu(sql):
+    match = _ILISKI_UPDATE.fullmatch(sql)
+    if not match:
+        return False
+    tablo, set_sql, where_sql = match.groups()
+    alanlar = [re.fullmatch(r'`(\w+)` = %s', parca) for parca in set_sql.split(', ')]
+    if not all(alanlar):
+        return False
+    adlar = [alan[1] for alan in alanlar]
+    return (len(set(adlar)) == len(adlar) and set(adlar) <= _TAMAMLAMA[tablo]
+            and where_sql == ' AND '.join(f'`{alan}` IS NULL' for alan in adlar))
 
 
 class AktarimHatasi(RuntimeError):
@@ -49,7 +66,7 @@ class AktarimHatasi(RuntimeError):
 
 
 class HedefBaglantisi:
-    """Yalnız SELECT / SHOW, sözlük ve ilişki tablolarına düz INSERT, makaleler metadata UPDATE'i (makale_id ile).
+    """SELECT / SHOW, düz INSERT, makale metadata ve izinli NULL alanlar için korumalı UPDATE.
     commit() yalnız izinle."""
 
     def __init__(self, conn, commit_izni=False):
@@ -62,7 +79,8 @@ class HedefBaglantisi:
             def execute(self, sql, params=None):
                 text = str(sql)
                 m = _INSERT.match(text)
-                ok = (_READ.match(text) or (m and m.group(1) in YAZILABILIR) or _UPDATE.match(text)) and not (
+                ok = (_READ.match(text) or (m and m.group(1) in YAZILABILIR) or _UPDATE.match(text)
+                      or _tamamlama_sorgusu(text)) and not (
                     not _READ.match(text) and _YASAK.search(text))
                 if not ok:
                     raise AktarimHatasi(f'hedef bağlantısında izin verilmeyen ifade: {text[:70]!r}')
@@ -188,8 +206,9 @@ def _txt(v):
     return v.decode('utf-8') if isinstance(v, (bytes, bytearray)) else v
 
 
-def _oku(cur, tablo, cols):
-    cur.execute(f"SELECT {', '.join(f'`{c}`' for c in cols)} FROM `{tablo}`")
+def _oku(cur, tablo, cols, kilitle=False):
+    kilit = ' FOR UPDATE' if kilitle else ''
+    cur.execute(f"SELECT {', '.join(f'`{c}`' for c in cols)} FROM `{tablo}`{kilit}")
     return [dict(zip(cols, map(_txt, r))) for r in cur.fetchall()]
 
 
@@ -276,20 +295,38 @@ def _makale_tamamla(cur, makaleler, kurulu):
 def _tablo_yaz(cur, tablo, spec, rows):
     cols = [c['ad'] for c in spec['sutunlar']]
     pk = spec['pk']
-    mevcut = _oku(cur, tablo, cols)
+    mevcut = _oku(cur, tablo, cols, kilitle=tablo in _TAMAMLAMA)
     by_pk = {tuple(r[c] for c in pk): r for r in mevcut}
     icerik = {}
     if tablo in ILISKI_TABLOLARI:                     # aynı içerik başka satir_no ile -> mükerrer
         for r in mevcut:
             icerik[tuple(v for k, v in r.items() if k != 'satir_no')] = r['satir_no']
     uniq = {uq: {tuple(r[c] for c in uq): tuple(r[c] for c in pk) for r in mevcut} for uq in spec['unique']}
-    eklenen = atlanan = 0
+    eklenen = atlanan = guncellenen = 0
     for row in rows:
         k = tuple(row[c] for c in pk)
         if k in by_pk:
-            if by_pk[k] != row:
+            onceki = by_pk[k]
+            fark = [c for c in cols if onceki[c] != row[c]]
+            if not fark:
+                atlanan += 1
+                continue
+            if any(c not in _TAMAMLAMA.get(tablo, ()) or onceki[c] is not None or row[c] is None for c in fark):
                 raise AktarimHatasi(f'{tablo} {k}: hedefte aynı anahtarlı farklı satır var (güncellenmez)')
-            atlanan += 1
+            ck = tuple(row[c] for c in cols if c != 'satir_no')
+            if ck in icerik:
+                raise AktarimHatasi(f'{tablo} {k}: güncelleme mükerrer içerik üretiyor')
+            set_sql = ', '.join(f'`{c}` = %s' for c in fark)
+            where_sql = ' AND '.join(f'`{c}` = %s' for c in pk)
+            null_sql = ' AND '.join(f'`{c}` IS NULL' for c in fark)
+            cur.execute(f'UPDATE `{tablo}` SET {set_sql} WHERE {where_sql} AND {null_sql}',
+                        tuple(row[c] for c in fark) + k)
+            if cur.rowcount != 1:
+                raise AktarimHatasi(f'{tablo} {k}: bir satır güncellenmesi bekleniyordu, bulunan {cur.rowcount}')
+            icerik.pop(tuple(onceki[c] for c in cols if c != 'satir_no'), None)
+            icerik[ck] = row['satir_no']
+            by_pk[k] = row
+            guncellenen += 1
             continue
         if tablo in ILISKI_TABLOLARI:
             ck = tuple(v for c, v in row.items() if c != 'satir_no')
@@ -302,7 +339,12 @@ def _tablo_yaz(cur, tablo, spec, rows):
         cur.execute(f"INSERT INTO `{tablo}` ({', '.join(f'`{c}`' for c in cols)}) VALUES ({', '.join(['%s'] * len(cols))})",
                     tuple(row[c] for c in cols))
         eklenen += 1
-    return {'onceki': len(mevcut), 'eklenen': eklenen, 'atlanan': atlanan}
+        if tablo in ILISKI_TABLOLARI:
+            icerik[ck] = row['satir_no']
+    rapor = {'onceki': len(mevcut), 'eklenen': eklenen, 'atlanan': atlanan}
+    if guncellenen:
+        rapor['guncellenen'] = guncellenen
+    return rapor
 
 
 # ---------------------------------------------------------------------------
