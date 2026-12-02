@@ -43,6 +43,8 @@ durumları ve bağlantı gerekçeleri; karar 'kabul') ve 'inceleme' (satir_hash,
     python -m src.normal_iliski kur --adaylar <aday klasörü|*.taslak.json …> --sozluk <sozluk.json>
         --rapor <deterministik rapor klasörü> [--semantik sonuclar.json [--hash-esleme hash_esleme.json]]
         [--pdf-klasoru data/pdfs] [--kaynak-dogrulama] --cikti <yeni.json>      # veritabanı yok, yalnız JSON
+    python -m src.normal_iliski kur --adaylar data/normal/rag_kabul_adaylar.json --sozluk <sozluk.json> --cikti <yeni.json>
+        # normal-aday-v1: doğrulama durumları ve makale_id dosyadan (makale_id PDF doğrulamasıyla karşılaştırılır)
 """
 import json
 import re
@@ -568,17 +570,32 @@ def satir_denetle(tablo, row, sema):
     return None
 
 
+def aday_kumesi(paths):
+    """normal_sema.aday_kumesi_oku (ortak okuyucu; belge bazlı taslak ve normal-aday-v1); hatası IliskiHatasi olur."""
+    try:
+        return NS.aday_kumesi_oku(paths)
+    except NS.NormalSemaHatasi as exc:
+        raise IliskiHatasi(str(exc)) from exc
+
+
 def aday_dosyalari(paths):
-    """Aday dosyaları (rag_aktarim taslağı / aday dosyası: document_id + adaylar) -> {document_id: [aday]}."""
-    out = {}
-    for p in paths:
-        path = Path(p)
-        for f in (sorted(path.glob('*.taslak.json')) if path.is_dir() else [path]):
-            d = json.loads(f.read_text(encoding='utf-8'))
-            if d['document_id'] in out:
-                raise IliskiHatasi(f"aynı belge iki aday dosyasında: {d['document_id'][:12]}")
-            out[d['document_id']] = d['adaylar']
-    return out
+    """Aday dosyaları (belge bazlı taslak: document_id + adaylar, ya da normal-aday-v1 birleşik JSON)
+    -> {document_id: [aday]}."""
+    return aday_kumesi(paths)['adaylar']
+
+
+def cli_dogrulama(kume, rapor=None, semantik=None, hash_esleme=None):
+    """CLI doğrulama durumları: normal-aday-v1 kayıtlarının dosyadaki durumları; taslak adayları için raporlar
+    (dogrulama_durumlari). İkisi aynı adayda farklıysa hata (kurallar değişmez, yalnız kaynak birleştirilir)."""
+    taslak = [k['satir_hash'] for k in kume['kayitlar'] if k['satir_hash'] not in kume['dogrulama']]
+    if taslak and not rapor:
+        raise IliskiHatasi(f'{len(taslak)} taslak adayı için --rapor gerekli (doğrulama durumları dosyada yok)')
+    durumlar = dogrulama_durumlari(rapor, semantik, hash_esleme) if rapor else {}
+    for h, d in kume['dogrulama'].items():
+        if h in durumlar and durumlar[h] != d:
+            raise IliskiHatasi(f'{h[:12]}: dosyadaki doğrulama durumu raporlarla uyuşmuyor')
+        durumlar[h] = d
+    return durumlar
 
 
 def main(argv=None):
@@ -594,7 +611,8 @@ def main(argv=None):
     k = sub.add_parser('kur', help='ilişki tablolarının satırlarını JSON olarak üretir (veritabanı yok)')
     k.add_argument('--adaylar', required=True, nargs='+')
     k.add_argument('--sozluk', required=True)
-    k.add_argument('--rapor', required=True, nargs='+', help='deterministik doğrulama raporları (*.dogrulama.json ya da klasör)')
+    k.add_argument('--rapor', nargs='+', help='deterministik doğrulama raporları (*.dogrulama.json ya da klasör); '
+                   'normal-aday-v1 dosyasında durumlar dosyadan okunur, taslak adayları için gerekli')
     k.add_argument('--semantik', help='semantik doğrulama sonuçları (sonuclar.json)')
     k.add_argument('--hash-esleme', help='semantik sonuçlar için metaveri hash eşlemesi')
     k.add_argument('--pdf-klasoru', default=str(NS.ROOT / 'data' / 'pdfs'))
@@ -603,14 +621,18 @@ def main(argv=None):
     args = p.parse_args(argv)
     pdfs = NS.pdf_kimlikleri(args.pdf_klasoru)
     ok, _ = NS.dogrulanan_makaleler(NS.kaynak_oku(), set(pdfs))
-    adaylar = aday_dosyalari(args.adaylar)
+    kume = aday_kumesi(args.adaylar)
+    adaylar = kume['adaylar']
+    makale = {s: m for m, s in ok}
+    for doc, mid in kume['makale'].items():       # dosyadaki makale_id yalnız PDF doğrulamasıyla aynıysa geçerli
+        if makale.get(doc) != mid:
+            raise IliskiHatasi(f'{doc[:12]}: dosyadaki makale_id {mid!r} PDF SHA-256 doğrulamasıyla eşleşmiyor')
     sayfalar = None
     if args.kaynak_dogrulama:
         from src.pilot_clinical import pdf_pages
         sayfalar = {doc: pdf_pages(str(Path(args.pdf_klasoru) / pdfs[doc]))[1] for doc in adaylar if doc in pdfs}
-    durumlar = dogrulama_durumlari(args.rapor, args.semantik, args.hash_esleme)
-    out = iliski_kur(adaylar, json.loads(Path(args.sozluk).read_text(encoding='utf-8')), {s: m for m, s in ok}, durumlar,
-                     sayfalar)
+    durumlar = cli_dogrulama(kume, args.rapor, args.semantik, args.hash_esleme)
+    out = iliski_kur(adaylar, json.loads(Path(args.sozluk).read_text(encoding='utf-8')), makale, durumlar, sayfalar)
     with open(args.cikti, 'x', encoding='utf-8') as handle:
         json.dump(out, handle, ensure_ascii=False, indent=1)
     print(json.dumps(out['ozet'], ensure_ascii=False, indent=1))
