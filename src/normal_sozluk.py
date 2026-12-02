@@ -1,10 +1,12 @@
-"""Doğrulanmış RAG adaylarından (normal-aday-v1) hastalık / semptom sözlüğü kurar.
+"""Doğrulanmış RAG adaylarından (normal-aday-v1) hastalık / semptom / tanı / tedavi sözlüğü kurar.
 
-Deterministiktir: LLM, veritabanı ve bulanık eşleme yoktur. Aynı anahtar = aynı varlık.
+Deterministiktir: bu modül LLM çağırmaz, veritabanına bağlanmaz, bulanık eşleme yapmaz. Aynı anahtar = aynı varlık.
+tani / tedavi adaylarında ad, normal_llm terim-calistir çıktısındaki (normal-terim-v1) kabul edilmiş terimdir.
 Kimlikler kayıt defterinde (data/clinical/normal_sozluk_kayit.json) tutulur; yalnız --kayit-guncelle ile yazılır.
 
 Kullanım:
-    python -m src.normal_sozluk kur --adaylar <dosya> --cikti-dizini data/review/normal [--kayit-guncelle] [--nihai]
+    python -m src.normal_sozluk kur --adaylar <dosya> --cikti-dizini data/review/normal [--terimler <json>]
+                                    [--kayit-guncelle] [--nihai]
 """
 import copy
 import json
@@ -21,7 +23,10 @@ ROOT = Path(__file__).resolve().parents[1]
 KAYIT_YOLU = ROOT / 'data' / 'clinical' / 'normal_sozluk_kayit.json'
 ADAY_BICIMI = NS.ADAY_BICIMI
 KAYIT_BICIMI = 'normal-sozluk-kayit-v1'
-ISLENEN = ('hastalik', 'semptom')                     # bu sürümde tani / tedavi boş liste
+TERIM_YOLU = ROOT / 'data' / 'clinical' / 'normal_terim_sonuclari.json'
+TERIM_BICIMI = 'normal-terim-v1'
+ISLENEN = ('hastalik', 'semptom', 'tani', 'tedavi')
+TERIM_TURLERI = ('tani', 'tedavi')                    # adı LLM terim seçiminden gelen türler
 EK_SUTUNLAR = {'hastalik': ('icd10',), 'semptom': (), 'tani': ('tur',), 'tedavi': ('tur',)}   # kayıt defterinden; yoksa NULL
 TUR_DEGERLERI = {'tani': NS.TANI_TUR, 'tedavi': NS.TEDAVI_TUR}
 
@@ -57,6 +62,22 @@ def adaylari_oku(path):
                     'klinik_bilgi_en': aday.get('klinik_bilgi_en') or '', 'kanit_cumle': aday.get('kanit_cumle') or '',
                     'kanit_parcalari': [p['metin'] for p in aday.get('kanit_parcalari') or []
                                         if isinstance(p, dict) and isinstance(p.get('metin'), str) and p['metin']]})
+    return out
+
+
+def terimleri_oku(path):
+    """normal-terim-v1 sonuçları -> {satir_hash: sonuç}. Dosya yoksa None."""
+    p = Path(path)
+    if not p.exists():
+        return None
+    data = json.loads(p.read_text(encoding='utf-8'))
+    if data.get('bicim') != TERIM_BICIMI:
+        raise SozlukHatasi(f"{p}: terim biçimi {data.get('bicim')!r}, beklenen {TERIM_BICIMI!r}")
+    out = {}
+    for s in data.get('sonuclar') or []:
+        if s['satir_hash'] in out:
+            raise SozlukHatasi(f"{p}: satir_hash tekrar ediyor ({s['satir_hash'][:12]})")
+        out[s['satir_hash']] = s
     return out
 
 
@@ -174,11 +195,11 @@ def en_sik(sayac):
     return sorted(sayac.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
 
 
-def elek(uzun, olumsuz_degil=frozenset()):
+def elek(uzun, olumsuz_degil=frozenset(), liste=True):
     k = anahtar(uzun)
     if OLUMSUZ.match(k) and k not in olumsuz_degil:
         return 'olumsuz'
-    if LISTE.search(k):
+    if liste and LISTE.search(k):
         return 'liste'
     if k in GENEL or k.startswith(('all other ', 'other ')):
         return 'genel_ifade'
@@ -204,15 +225,37 @@ def hedef_anahtar(k, birlestir):
 # Kurulum (saf)
 # ---------------------------------------------------------------------------
 
-def baglanti(a, tanimlar, birlestir=None, olumsuz_degil=frozenset(), kendi_adi=frozenset()):
+def tekil_abbr(abbr):
+    """'ECGs' / 'DOACs' -> 'ECG' / 'DOAC'; çoğul değilse None."""
+    return abbr[:-1] if abbr.endswith('s') and ABBR.match(abbr[:-1]) else None
+
+
+def tanim_bul(abbr, doc, tanimlar):
+    """Kısaltmanın tanımları {anahtar: Counter(uzun)}: önce adayın belgesinde, yoksa bütün belgelerde.
+    Çoğul kısaltma ('ECGs') tekil biçimiyle ('ECG') de aranır."""
+    adlar = [abbr] + [t for t in [tekil_abbr(abbr)] if t]
+
+    def topla(belgeler):
+        out = defaultdict(Counter)
+        for d in belgeler:
+            for x in adlar:
+                for k, c in tanimlar.get(d, {}).get(x, {}).items():
+                    out[k].update(c)
+        return out
+
+    return topla([doc]) or topla(sorted(tanimlar))
+
+
+def baglanti(a, tanimlar, birlestir=None, olumsuz_degil=frozenset(), kendi_adi=frozenset(), ad=None, liste=True):
     """Dönüş: ('bagli', anahtar, uzun, aranacak_bicimler) ya da ('inceleme', gerekce, detay).
-    kendi_adi: kısaltma kalıbına uysa da tanım aranmayan biçimler (ör. COVID-19)."""
-    ad = temizle(a['klinik_bilgi_en'])
+    kendi_adi: kısaltma kalıbına uysa da tanım aranmayan biçimler (ör. COVID-19).
+    ad: verilirse klinik_bilgi_en yerine kullanılır (tani/tedavi: LLM terimi); liste=False: liste elemesi yok."""
+    ad = temizle(a['klinik_bilgi_en'] if ad is None else ad)
     if not ad:
         return 'inceleme', 'bos_ad', None
     uzun, abbr = (ad, None) if ad in kendi_adi else ayir(ad)
     if uzun is None:
-        tanim = tanimlar.get(a['document_id'], {}).get(abbr, {})
+        tanim = tanim_bul(abbr, a['document_id'], tanimlar)
         if not tanim:
             return 'inceleme', 'abbr_tanim_yok', None
         varliga = defaultdict(Counter)                   # birden çok tanım birlestir sonrası tek varlığa gidiyorsa çok anlamlı değil
@@ -221,12 +264,12 @@ def baglanti(a, tanimlar, birlestir=None, olumsuz_degil=frozenset(), kendi_adi=f
         if len(varliga) > 1:
             return 'inceleme', 'abbr_cok_anlamli', sorted(en_sik(c) for c in tanim.values())
         uzun = en_sik(next(iter(varliga.values())))
-    aranacak = {uzun} | ({abbr} if abbr else set())
+    aranacak = {uzun} | ({abbr} if abbr else set()) | ({tekil_abbr(abbr)} if abbr and tekil_abbr(abbr) else set())
     sade = ortadaki_abbr_sil(uzun)
     if sade != uzun:                                     # ad_en / anahtar sade; yüzey kanıttaki hâliyle (parantezli) aranır
         uzun = sade
         aranacak.add(uzun)
-    gerekce = elek(uzun, olumsuz_degil)
+    gerekce = elek(uzun, olumsuz_degil, liste)
     if gerekce:
         return 'inceleme', gerekce, uzun
     return 'bagli', anahtar(uzun), uzun, aranacak
@@ -245,8 +288,25 @@ def kayit_denetle(kayit, icd10_kodlari):
     return hatalar
 
 
-def sozluk_kur(adaylar, kayit):
-    """Saf kurulum. Dönüş: {sozluk, inceleme, cevrilecek, ozet, kayit}."""
+def terim_adi(a, terimler):
+    """tani/tedavi adayı için ad: ('ad', terim) ya da ('inceleme', gerekce)."""
+    s = (terimler or {}).get(a['satir_hash'])
+    if s is None:
+        return 'inceleme', 'terim_yok_dosyada'
+    if s.get('tur') != a['sozluk_turu']:
+        return 'inceleme', 'terim_tur_uyusmuyor'
+    if s.get('durum') != 'kabul':
+        return 'inceleme', f"terim_{s.get('neden') or s.get('durum')}"
+    if s.get('karar') in ('yok', 'belirsiz'):
+        return 'inceleme', f"terim_{s['karar']}"
+    if s.get('karar') != 'terim' or not isinstance(s.get('terim'), str) or not s['terim'].strip():
+        return 'inceleme', 'terim_gecersiz'
+    return 'ad', s['terim']
+
+
+def sozluk_kur(adaylar, kayit, terimler=None):
+    """Saf kurulum. terimler: {satir_hash: normal-terim-v1 sonucu} (tani/tedavi adları).
+    Dönüş: {sozluk, inceleme, cevrilecek, ozet, kayit}."""
     tanimlar = belge_tanimlari(adaylar)
     yeni_kayit = copy.deepcopy(kayit)
     sozluk = {'arayuz_surumu': ARAYUZ_SURUMU, **{t: [] for t in SOZLUK_TABLOLARI}}
@@ -267,7 +327,14 @@ def sozluk_kur(adaylar, kayit):
         turun = sorted((a for a in adaylar if a['sozluk_turu'] == tur), key=lambda a: a['satir_hash'])
         n_inceleme = len(inceleme)
         for a in turun:
-            r = baglanti(a, tanimlar, birlestir, olumsuz_degil, kendi_adi)
+            ad = None
+            if tur in TERIM_TURLERI:
+                t = terim_adi(a, terimler)
+                if t[0] == 'inceleme':
+                    incele(a, tur, t[1])
+                    continue
+                ad = t[1]
+            r = baglanti(a, tanimlar, birlestir, olumsuz_degil, kendi_adi, ad=ad, liste=tur not in TERIM_TURLERI)
             if r[0] == 'inceleme':
                 incele(a, tur, r[1], r[2])
                 continue
@@ -348,15 +415,21 @@ def _yaz(path, data):
         f.write('\n')
 
 
-def kur(adaylar_yolu, cikti_dizini, kayit_yolu=KAYIT_YOLU, kayit_guncelle=False, nihai=False, log=print):
+def kur(adaylar_yolu, cikti_dizini, kayit_yolu=KAYIT_YOLU, kayit_guncelle=False, nihai=False, log=print,
+        terimler_yolu=None):
     """Dönüş kodu: 0 başarı, 2 ad_tr eksik (--nihai), 3 sozluk_dogrula hatası (--nihai).
-    Kayıt defterinde geçersiz icd10 / tur varsa hiçbir dosya yazılmadan SozlukHatasi."""
+    Kayıt defterinde geçersiz icd10 / tur varsa hiçbir dosya yazılmadan SozlukHatasi.
+    terimler_yolu yoksa ya da dosya bulunmazsa tani/tedavi adayları terim_yok_dosyada ile incelemeye gider."""
     adaylar = adaylari_oku(adaylar_yolu)
+    terimler = terimleri_oku(terimler_yolu) if terimler_yolu else None
     kayit, icd10_kodlari = kayit_oku(kayit_yolu), referans_icd10()
     hatalar = kayit_denetle(kayit, icd10_kodlari)
     if hatalar:
         raise SozlukHatasi('kayıt defteri geçersiz:\n' + '\n'.join(hatalar))
-    s = sozluk_kur(adaylar, kayit)
+    if terimler is None:
+        log(f'uyarı: terim dosyası yok ({terimler_yolu}); tani/tedavi adayları incelemeye gider')
+    s = sozluk_kur(adaylar, kayit, terimler)
+    s['ozet']['terim_dosyasi'] = str(terimler_yolu) if terimler is not None else None
     d = Path(cikti_dizini)
     _yaz(d / 'sozluk_taslak.json', s['sozluk'])
     _yaz(d / 'inceleme.json', {'bicim': 'normal-sozluk-inceleme-v1', 'kayitlar': s['inceleme']})
@@ -389,15 +462,17 @@ def main(argv=None):
             pass
     p = argparse.ArgumentParser(prog='python -m src.normal_sozluk')
     sub = p.add_subparsers(dest='komut', required=True)
-    k = sub.add_parser('kur', help='hastalık / semptom sözlüğü taslağını kur')
+    k = sub.add_parser('kur', help='hastalık / semptom / tanı / tedavi sözlüğü taslağını kur')
     k.add_argument('--adaylar', required=True)
+    k.add_argument('--terimler', default=str(TERIM_YOLU), help='tani/tedavi terimleri (normal-terim-v1)')
     k.add_argument('--cikti-dizini', default=str(ROOT / 'data' / 'review' / 'normal'))
     k.add_argument('--kayit', default=str(KAYIT_YOLU), help='kayıt defteri yolu')
     k.add_argument('--kayit-guncelle', action='store_true')
     k.add_argument('--nihai', action='store_true')
     args = p.parse_args(argv)
     try:
-        return kur(args.adaylar, args.cikti_dizini, args.kayit, args.kayit_guncelle, args.nihai)
+        return kur(args.adaylar, args.cikti_dizini, args.kayit, args.kayit_guncelle, args.nihai,
+                   terimler_yolu=args.terimler)
     except SozlukHatasi as exc:
         print(exc, file=sys.stderr)
         return 4

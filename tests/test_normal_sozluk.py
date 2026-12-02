@@ -32,8 +32,8 @@ def satir(a):
             'kanit_parcalari': [p['metin'] for p in a['aday'].get('kanit_parcalari') or []]}
 
 
-def kur_saf(adaylar, kayit=None):
-    return ns.sozluk_kur([satir(a) for a in adaylar], kayit or ns.bos_kayit())
+def kur_saf(adaylar, kayit=None, terimler=None):
+    return ns.sozluk_kur([satir(a) for a in adaylar], kayit or ns.bos_kayit(), terimler)
 
 
 def ad_en_ler(s, tur='hastalik'):
@@ -67,7 +67,7 @@ class KurulumTest(unittest.TestCase):
         s = kur_saf([
             aday('Atrial fibrillation (AF)', 'Adults have atrial fibrillation (AF) often.'),
             aday('AF', 'AF increases stroke risk.'),
-            aday('AF', 'AF is common.', doc='d2'),                                   # d2'de tanım yok
+            aday('XYZ', 'XYZ is common.', doc='d2'),                                 # hiçbir belgede tanım yok
             aday('HF', 'acute heart failure (HF) and hepatic fibrosis (HF)'),          # çok anlamlı
         ])
         af = ad_en_ler(s)['Atrial fibrillation']
@@ -208,6 +208,82 @@ class DuzeltmeTest(unittest.TestCase):
                          {'hypertension': 'Hypertension', 'obesity': 'Obesity'})
 
 
+def terim(a, karar='terim', t=None, durum='kabul', neden=None):
+    return {'satir_hash': a['satir_hash'], 'tur': a['sozluk_turu'], 'karar': karar, 'terim': t, 'gerekce': 'g',
+            'durum': durum, 'neden': neden}
+
+
+def terimler(*sonuclar):
+    return {s['satir_hash']: s for s in sonuclar}
+
+
+class TaniTedaviTest(unittest.TestCase):
+    def test_terim_dosyasindan_varlik(self):
+        a1 = aday('Catheter ablation was performed in AF', 'Catheter ablation was performed in AF patients.', tur='tedavi')
+        a2 = aday('ablation of the PV', 'catheter ablation remains first-line', tur='tedavi')
+        s = kur_saf([a1, a2], terimler=terimler(terim(a1, t='Catheter ablation'), terim(a2, t='ablation')))
+        self.assertEqual([(v['tedavi_id'], v['ad_en'], v['tur']) for v in s['sozluk']['tedavi']],
+                         [(1, 'Ablation', None), (2, 'Catheter ablation', None)])
+        self.assertEqual(s['sozluk']['tedavi'][1]['yuzey_bicimleri'], ['Catheter ablation'])
+        self.assertEqual(s['ozet']['turler']['tedavi']['varlik'], 2)
+        self.assertNotIn('tedavi', s['ozet']['islenmeyen_tur'])
+
+    def test_yok_belirsiz_inceleme_ayrimi(self):
+        a = [aday(f'metin {i}', f'metin {i}', tur='tani') for i in range(5)]
+        s = kur_saf(a, terimler=terimler(terim(a[0], 'yok'), terim(a[1], 'belirsiz'),
+                                         terim(a[2], t='metin', durum='inceleme', neden='kanitta_yok'),
+                                         terim(a[3], t='metin 3')))
+        self.assertEqual([v['ad_en'] for v in s['sozluk']['tani']], ['Metin 3'])
+        self.assertEqual(gerekceler(s), {'metin 0': 'terim_yok', 'metin 1': 'terim_belirsiz',
+                                         'metin 2': 'terim_kanitta_yok', 'metin 4': 'terim_yok_dosyada'})
+
+    def test_terimde_liste_elemesi_yok(self):
+        a = aday('Pulmonary vein isolation and ablation', 'Pulmonary vein isolation and ablation was done.', tur='tedavi')
+        b = aday('No anticoagulation', 'No anticoagulation was given.', tur='tedavi')
+        s = kur_saf([a, b], terimler=terimler(terim(a, t='Pulmonary vein isolation and ablation'),
+                                              terim(b, t='No anticoagulation')))
+        self.assertEqual([v['ad_en'] for v in s['sozluk']['tedavi']], ['Pulmonary vein isolation and ablation'])
+        self.assertEqual(gerekceler(s), {'No anticoagulation': 'olumsuz'})
+        h = kur_saf([aday('acute and chronic coronary syndromes', 'acute and chronic coronary syndromes')])
+        self.assertEqual(gerekceler(h), {'acute and chronic coronary syndromes': 'liste'})   # hastalıkta eleme sürer
+
+    def test_cogul_kisaltma_tekil_tanim(self):
+        a = aday('Serial ECGs', 'Serial ECGs were recorded.', tur='tani')
+        tanim = aday('electrocardiogram', 'A 12-lead electrocardiogram (ECG) was obtained.', tur='tani')
+        s = kur_saf([a, tanim], terimler=terimler(terim(a, t='ECGs'), terim(tanim, t='electrocardiogram')))
+        self.assertEqual(len(s['sozluk']['tani']), 1)
+        v = s['sozluk']['tani'][0]
+        self.assertEqual(v['ad_en'], 'Electrocardiogram')
+        self.assertEqual(len(v['kaynak_adaylar']), 2)
+        self.assertEqual(v['yuzey_bicimleri'], ['ECG', 'ECGs', 'electrocardiogram'])
+
+    def test_belge_disi_tanim(self):
+        tek = kur_saf([aday('Atrial fibrillation', 'Patients with atrial fibrillation (AF).', doc='d1'),
+                       aday('AF', 'AF was common.', doc='d2')])
+        self.assertEqual(tek['inceleme'], [])
+        self.assertEqual([len(v['kaynak_adaylar']) for v in tek['sozluk']['hastalik']], [2])
+        adaylar = [aday('heart failure', 'heart failure (HF) admissions', doc='d1'),
+                   aday('hepatic fibrosis', 'hepatic fibrosis (HF) grade', doc='d2'),
+                   aday('HF', 'HF was common.', doc='d3')]
+        self.assertEqual(gerekceler(kur_saf(adaylar)), {'HF': 'abbr_cok_anlamli'})
+        kayit = ns.bos_kayit()
+        kayit['hastalik']['birlestir'] = {'hepatic fibrosis': 'heart failure'}       # birlestir sonrası tek varlık
+        s = kur_saf(adaylar, kayit)
+        self.assertEqual(s['inceleme'], [])
+        self.assertEqual([len(v['kaynak_adaylar']) for v in s['sozluk']['hastalik']], [3])
+
+    def test_hastalik_sonucu_degismez(self):
+        hastalik = [aday('Atrial fibrillation (AF)', 'Adults have atrial fibrillation (AF) often.'),
+                    aday('AF', 'AF increases stroke risk.'), aday('dyspnea', 'dyspnea', tur='semptom')]
+        t = aday('Warfarin was given (AF)', 'Warfarin was given for atrial fibrillation (AF).', tur='tedavi')
+        once = kur_saf(hastalik)
+        sonra = kur_saf(hastalik + [t], terimler=terimler(terim(t, t='Warfarin')))
+        for tur in ('hastalik', 'semptom'):
+            self.assertEqual(once['sozluk'][tur], sonra['sozluk'][tur])
+            self.assertEqual(once['ozet']['turler'][tur], sonra['ozet']['turler'][tur])
+        self.assertEqual([v['ad_en'] for v in sonra['sozluk']['tedavi']], ['Warfarin'])
+
+
 class OkumaTest(unittest.TestCase):
     def test_ortak_okuyucu_ile_ayni_kayitlar(self):
         adaylar = [aday('hypertension', 'hypertension'), aday('AF', 'AF', doc='d2')]
@@ -283,7 +359,8 @@ class KayitTest(unittest.TestCase):
         self.assertEqual(len(v['kaynak_adaylar']), 3)
         self.assertEqual(v['yuzey_bicimleri'], ['Hypertension', 'high blood pressure', 'hypertension'])
         inc = json.loads((self.cikti / 'inceleme.json').read_text(encoding='utf-8'))['kayitlar']
-        self.assertEqual([(i['klinik_bilgi_en'], i['gerekce']) for i in inc], [('obesity', 'elle_reddedildi')])
+        self.assertEqual([(i['klinik_bilgi_en'], i['gerekce']) for i in inc if i['sozluk_turu'] == 'hastalik'],
+                         [('obesity', 'elle_reddedildi')])
 
     def icd10_yaz(self, kod):
         k = json.loads(self.kayit.read_text(encoding='utf-8'))
@@ -323,6 +400,20 @@ class KayitTest(unittest.TestCase):
         k = json.loads(self.kayit.read_text(encoding='utf-8'))
         self.assertEqual({e['anahtar']: e['icd10'] for e in k['hastalik']['varliklar']},
                          {'hypertension': kod, 'obesity': None, 'anemia': None})
+
+    def test_terim_dosyasi_okunur(self):
+        cabg = self.adaylar[3]
+        p = self.d / 'terimler.json'
+        p.write_text(json.dumps({'bicim': 'normal-terim-v1', 'sonuclar': [terim(cabg, t='CABG')]}), encoding='utf-8')
+        kucuk = [cabg, aday('coronary artery bypass grafting', 'coronary artery bypass grafting (CABG)', tur='tani')]
+        _, t = self.kos(self.adaylar + kucuk[1:], terimler_yolu=p)
+        self.assertEqual([(v['ad_en'], v['yuzey_bicimleri']) for v in t['tedavi']],
+                         [('Coronary artery bypass grafting', ['CABG'])])
+        ozet = json.loads((self.cikti / 'ozet.json').read_text(encoding='utf-8'))
+        self.assertEqual(ozet['terim_dosyasi'], str(p))
+        self.assertEqual(ozet['turler']['tani']['inceleme'], {'terim_yok_dosyada': 1})
+        _, t = self.kos(self.adaylar, terimler_yolu=self.d / 'yok.json')
+        self.assertEqual(t['tedavi'], [])
 
     def test_nihai_eksik_ad_tr_ile_durur(self):
         kod, _ = self.kos(self.adaylar, nihai=True)
