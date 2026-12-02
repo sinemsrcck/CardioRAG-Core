@@ -104,7 +104,7 @@ class FakeCur:
         d = self.d
         d.log.append(sql)
         tables, columns, cons = d.info
-        sel = re.match(r'^SELECT (.+?) FROM `(\w+)`(?:\.`(\w+)`)?(?: WHERE `(\w+)` (= %s|IS NOT NULL))?$', sql)
+        sel = re.match(r'^SELECT (.+?) FROM `(\w+)`(?:\.`(\w+)`)?(?: WHERE `(\w+)` (= %s|IS NOT NULL))?(?: FOR UPDATE)?$', sql)
         if sql == 'SELECT DATABASE()':
             self.r = [(d.db,)]
         elif 'FROM information_schema.TABLES' in sql:
@@ -144,6 +144,15 @@ class FakeCur:
                 if r['makale_id'] == params[-1]:
                     r.update(zip(cols, params[:-1]))
             self.r = []
+        elif T._tamamlama_sorgusu(sql):
+            d._begin()
+            tablo, set_sql, _ = T._ILISKI_UPDATE.fullmatch(sql).groups()
+            cols = re.findall(r'`(\w+)` = %s', set_sql)
+            self.rowcount = 0
+            for r in d.tables[tablo]:
+                if (r['makale_id'], r['satir_no']) == params[-2:] and all(r[c] is None for c in cols):
+                    r.update(zip(cols, params[:-2]))
+                    self.rowcount += 1
         else:
             raise AssertionError(f'beklenmeyen SQL: {sql[:80]}')
 
@@ -232,6 +241,24 @@ class PlanCheckTests(unittest.TestCase):
 
 
 class TransferTests(unittest.TestCase):
+    def test_relationship_completion_rollback_and_filled_value_conflict(self):
+        db = FakeDB()
+        eski = iliski()
+        eski['satirlar']['sonuc'][0].update(p=None, ci95=None)
+        T.aktar(db, plan(ili=eski), yaz=True)
+        snapshot = copy.deepcopy(db.tables)
+        yeni = copy.deepcopy(eski)
+        yeni['satirlar']['sonuc'][0].update(p='<0.05', ci95='1.2–1.7')
+        report = T.aktar(db, plan(ili=yeni))
+        self.assertEqual(report['tablolar']['sonuc']['guncellenen'], 1)
+        self.assertIn('AND `ci95` IS NULL AND `p` IS NULL', next(s for s in db.log if s.startswith('UPDATE `sonuc`')))
+        self.assertEqual(db.tables, snapshot)
+        T.aktar(db, plan(ili=yeni), yaz=True)
+        self.assertEqual(T.aktar(db, plan(ili=yeni))['tablolar']['sonuc']['atlanan'], 2)
+        yeni['satirlar']['sonuc'][0]['p'] = '<0.01'
+        with self.assertRaisesRegex(T.AktarimHatasi, 'aynı anahtarlı farklı satır'):
+            T.aktar(db, plan(ili=yeni))
+
     def test_dry_run_rolls_back(self):
         db = FakeDB()
         before = copy.deepcopy(db.tables)

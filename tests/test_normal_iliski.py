@@ -488,6 +488,31 @@ class ClauseAndAbbreviationContextTests(unittest.TestCase):
         self.assertIn('olumsuz_ifade', neden(out, cell))
 
 
+class RecoveryTests(unittest.TestCase):
+    def test_negation_boundaries(self):
+        for text, term, negated in (
+            ('When CAD was excluded, imaging detected fibrosis', 'fibrosis', False),
+            ('In patients with no known CAD, CCTA is effective', 'CCTA', False),
+            ('In patients without CAD, no fibrosis was detected', 'fibrosis', True),
+            ('Patients without CAD on anticoagulation were followed', 'anticoagulation', False),
+            ('The patient has not been on anticoagulation', 'anticoagulation', True),
+            ('When CAD was excluded, imaging detected fibrosis', 'CAD', True),
+        ):
+            with self.subTest(text=text, term=term):
+                start = text.index(term)
+                self.assertEqual(R._olumsuz(text, start, start + len(term)), negated)
+
+    def test_statistics_require_single_local_evidence(self):
+        metin = 'mortality was lower (aHR, 0.84; 95% CI, 0.61–0.95; p<0.05)'
+        c = dict(klinik_bilgi_en=metin, kanit_cumle=metin, kanit_turu='metin')
+        self.assertEqual(R._istatistik(c, {}), dict(etki_turu='HR', deger='0.84', ci95='0.61–0.95', p='<0.05'))
+        for text in ('survival score 1 or 2', 'p=0.02 for mortality and p=0.05 for stroke', 'AUC=0.72, p<001'):
+            c.update(klinik_bilgi_en=text, kanit_cumle=text)
+            self.assertNotIn('p', R._istatistik(c, {}))
+        self.assertEqual(R._istatistik(dict(c, kanit_turu='tablo'), {}), {})
+        self.assertEqual(R._istatistik(dict(c, kanit_cumle='other finding AUC=0.72'), {}), {})
+
+
 class ReviewListTests(unittest.TestCase):
     def setUp(self):
         self.r = aday('klinik_sonuc', 'Warfarin reduced stroke in atrial fibrillation',
