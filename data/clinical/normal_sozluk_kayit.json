@@ -1,0 +1,911 @@
+{
+  "bicim": "normal-sozluk-kayit-v1",
+  "hastalik": {
+    "varliklar": [
+      {
+        "id": 1,
+        "anahtar": "acute coronary syndrome",
+        "ad_en": "Acute coronary syndromes",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 2,
+        "anahtar": "acute heart failure",
+        "ad_en": "Acute heart failure",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 3,
+        "anahtar": "acute infection",
+        "ad_en": "Acute infection",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 4,
+        "anahtar": "acute kidney disease",
+        "ad_en": "Acute kidney disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 5,
+        "anahtar": "acute myocardial infarction",
+        "ad_en": "Acute myocardial infarction",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 6,
+        "anahtar": "allergic reaction",
+        "ad_en": "Allergic reactions",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 7,
+        "anahtar": "amyloid cardiomyopathy",
+        "ad_en": "Amyloid cardiomyopathy",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 8,
+        "anahtar": "angina pectoris",
+        "ad_en": "Angina pectoris",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 9,
+        "anahtar": "angina with non obstructive cad",
+        "ad_en": "Angina with non-obstructive CAD",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 10,
+        "anahtar": "asthma",
+        "ad_en": "Asthma",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 11,
+        "anahtar": "atherosclerosis",
+        "ad_en": "Atherosclerosis",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 12,
+        "anahtar": "atherosclerotic cardiovascular disease",
+        "ad_en": "Atherosclerotic cardiovascular disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 13,
+        "anahtar": "atherosclerotic disease",
+        "ad_en": "Atherosclerotic diseases",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 14,
+        "anahtar": "atrial fibrillation",
+        "ad_en": "Atrial fibrillation",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 15,
+        "anahtar": "atrial flutter",
+        "ad_en": "Atrial flutter",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 16,
+        "anahtar": "autoimmune disease",
+        "ad_en": "Autoimmune disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 17,
+        "anahtar": "bleeding dyscrasia",
+        "ad_en": "Bleeding dyscrasias",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 18,
+        "anahtar": "cardiomyopathy",
+        "ad_en": "Cardiomyopathy",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 19,
+        "anahtar": "cardiovascular disease",
+        "ad_en": "Cardiovascular disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 20,
+        "anahtar": "carotid artery stenosis",
+        "ad_en": "Carotid artery stenosis",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 21,
+        "anahtar": "cerebrovascular disease",
+        "ad_en": "Cerebrovascular disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 22,
+        "anahtar": "chronic coronary syndrome",
+        "ad_en": "Chronic coronary syndromes",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 23,
+        "anahtar": "chronic hepatitis",
+        "ad_en": "Chronic hepatitis",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 24,
+        "anahtar": "chronic kidney disease",
+        "ad_en": "Chronic kidney disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 25,
+        "anahtar": "chronic renal failure",
+        "ad_en": "Chronic renal failure",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 26,
+        "anahtar": "cirrhosis",
+        "ad_en": "Cirrhosis",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 27,
+        "anahtar": "coagulation disorder",
+        "ad_en": "Coagulation disorders",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 28,
+        "anahtar": "conduction disease",
+        "ad_en": "Conduction disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 29,
+        "anahtar": "congestive heart failure",
+        "ad_en": "Congestive heart failure",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 30,
+        "anahtar": "cor pulmonale",
+        "ad_en": "Cor pulmonale",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 31,
+        "anahtar": "coronary artery disease",
+        "ad_en": "Coronary artery disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 32,
+        "anahtar": "coronary microvascular dysfunction",
+        "ad_en": "Coronary microvascular dysfunction",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 33,
+        "anahtar": "coronary stenosis",
+        "ad_en": "Coronary stenosis",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 34,
+        "anahtar": "covid 19",
+        "ad_en": "COVID-19",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 35,
+        "anahtar": "critical cas",
+        "ad_en": "Critical CAS",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 36,
+        "anahtar": "critical left main stenosis",
+        "ad_en": "Critical left main stenosis",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 37,
+        "anahtar": "diabetes mellitus",
+        "ad_en": "Diabetes mellitus",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 38,
+        "anahtar": "dyslipidemia",
+        "ad_en": "Dyslipidemia",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 39,
+        "anahtar": "end stage renal disease",
+        "ad_en": "End-stage renal disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 40,
+        "anahtar": "eosinophilic asthma",
+        "ad_en": "Eosinophilic asthma",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 41,
+        "anahtar": "extensive aortic atherosclerotic disease",
+        "ad_en": "Extensive aortic atherosclerotic disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 42,
+        "anahtar": "heart failure",
+        "ad_en": "Heart failure",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 43,
+        "anahtar": "heart failure with reduced ejection fraction",
+        "ad_en": "Heart failure with reduced ejection fraction",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 44,
+        "anahtar": "heterozygous familial hypercholesterolemia",
+        "ad_en": "Heterozygous familial hypercholesterolemia",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 45,
+        "anahtar": "hypercholesterolemia",
+        "ad_en": "Hypercholesterolemia",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 46,
+        "anahtar": "hyperglycemia",
+        "ad_en": "Hyperglycemia",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 47,
+        "anahtar": "hyperlipidemia",
+        "ad_en": "Hyperlipidemia",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 48,
+        "anahtar": "hypertension",
+        "ad_en": "Hypertension",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 49,
+        "anahtar": "hyperthyroidism",
+        "ad_en": "Hyperthyroidism",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 50,
+        "anahtar": "hypertrophic cardiomyopathy",
+        "ad_en": "Hypertrophic cardiomyopathy",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 51,
+        "anahtar": "hypoglycemia",
+        "ad_en": "Hypoglycemia",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 52,
+        "anahtar": "in hospital cardiac arrest",
+        "ad_en": "In-hospital cardiac arrest",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 53,
+        "anahtar": "in stent restenosis",
+        "ad_en": "In-stent restenosis",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 54,
+        "anahtar": "ischemic heart disease",
+        "ad_en": "Ischemic heart disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 55,
+        "anahtar": "ischemic left ventricle systolic dysfunction",
+        "ad_en": "Ischemic left ventricle systolic dysfunction",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 56,
+        "anahtar": "ischemic stroke",
+        "ad_en": "Ischemic stroke",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 57,
+        "anahtar": "left main disease",
+        "ad_en": "Left main CAD",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 58,
+        "anahtar": "left ventricular apical thrombus",
+        "ad_en": "Left ventricular apical thrombus",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 59,
+        "anahtar": "left ventricular dysfunction",
+        "ad_en": "Left ventricular dysfunction",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 60,
+        "anahtar": "liver disease",
+        "ad_en": "Liver disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 61,
+        "anahtar": "major atherosclerotic cardiovascular disease",
+        "ad_en": "Major atherosclerotic cardiovascular disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 62,
+        "anahtar": "malignancy",
+        "ad_en": "Malignancy",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 63,
+        "anahtar": "mi with non obstructive coronary arterie",
+        "ad_en": "MI with non-obstructive coronary arteries",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 64,
+        "anahtar": "mild mitral stenosis",
+        "ad_en": "Mild mitral stenosis",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 65,
+        "anahtar": "mitral stenosis",
+        "ad_en": "Mitral stenosis",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 66,
+        "anahtar": "mitral valve regurgitation",
+        "ad_en": "Mitral valve regurgitation",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 67,
+        "anahtar": "moderate mitral stenosis",
+        "ad_en": "Moderate mitral stenosis",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 68,
+        "anahtar": "multivessel cad",
+        "ad_en": "Multivessel CAD",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 69,
+        "anahtar": "myocardial infarction",
+        "ad_en": "Myocardial infarction",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 70,
+        "anahtar": "neuromuscular disease",
+        "ad_en": "Neuromuscular diseases",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 71,
+        "anahtar": "non obstructive cad",
+        "ad_en": "Non-obstructive CAD",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 72,
+        "anahtar": "non st segment elevation myocardial infarction",
+        "ad_en": "Non–ST-segment elevation myocardial infarction",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 73,
+        "anahtar": "non valvular af",
+        "ad_en": "Non-valvular AF",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 74,
+        "anahtar": "obesity",
+        "ad_en": "Obesity",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 75,
+        "anahtar": "ongoing acute coronary occlusion",
+        "ad_en": "Ongoing acute coronary occlusion",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 76,
+        "anahtar": "out of hospital cardiac arrest",
+        "ad_en": "Out-of-hospital cardiac arrest",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 77,
+        "anahtar": "parasitic disease",
+        "ad_en": "Parasitic disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 78,
+        "anahtar": "parasitic infection",
+        "ad_en": "Parasitic infections",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 79,
+        "anahtar": "pericarditis",
+        "ad_en": "Pericarditis",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 80,
+        "anahtar": "prior myocardial infarction",
+        "ad_en": "Prior myocardial infarction",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 81,
+        "anahtar": "prosthetic valve disease",
+        "ad_en": "Prosthetic valve disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 82,
+        "anahtar": "renal impairment",
+        "ad_en": "Renal impairment",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 83,
+        "anahtar": "sepsis",
+        "ad_en": "Sepsis",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 84,
+        "anahtar": "severe anemia",
+        "ad_en": "Severe anemia",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 85,
+        "anahtar": "severe ischemic cardiomyopathy",
+        "ad_en": "Severe ischemic cardiomyopathy",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 86,
+        "anahtar": "severe valve disease",
+        "ad_en": "Severe valve disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 87,
+        "anahtar": "sleep apnea",
+        "ad_en": "Sleep apnea",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 88,
+        "anahtar": "small vessel disease",
+        "ad_en": "Small-vessel disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 89,
+        "anahtar": "spontaneous intracerebral hemorrhage",
+        "ad_en": "Spontaneous intracerebral hemorrhage",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 90,
+        "anahtar": "st segment elevation myocardial infarction",
+        "ad_en": "ST-segment elevation myocardial infarction",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 91,
+        "anahtar": "stable cad",
+        "ad_en": "Stable CAD",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 92,
+        "anahtar": "subclinical atherosclerosis",
+        "ad_en": "Subclinical atherosclerosis",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 93,
+        "anahtar": "sudden cardiac death",
+        "ad_en": "Sudden cardiac death",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 94,
+        "anahtar": "tachycardia",
+        "ad_en": "Tachycardia",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 95,
+        "anahtar": "trauma",
+        "ad_en": "Trauma",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 96,
+        "anahtar": "type 2 dm",
+        "ad_en": "Type 2 DM",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 97,
+        "anahtar": "type 2 mi",
+        "ad_en": "Type 2 MI",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 98,
+        "anahtar": "unstable angina",
+        "ad_en": "Unstable angina",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 99,
+        "anahtar": "valvular heart disease",
+        "ad_en": "Valvular heart disease",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      }
+    ],
+    "son_id": 99,
+    "birlestir": {
+      "st segment elevated myocardial infarction": "st segment elevation myocardial infarction",
+      "unstable angina pectoris": "unstable angina",
+      "heart failure with reduced lvef": "heart failure with reduced ejection fraction",
+      "diabete": "diabetes mellitus",
+      "left main cad": "left main disease",
+      "mitral valve stenosis": "mitral stenosis"
+    },
+    "reddet": [
+      "hematologic",
+      "noncommunicable disease"
+    ],
+    "olumsuz_degil": [
+      "non st segment elevation myocardial infarction",
+      "non obstructive cad",
+      "non valvular af"
+    ],
+    "kendi_adi": [
+      "COVID-19"
+    ]
+  },
+  "semptom": {
+    "varliklar": [
+      {
+        "id": 1,
+        "anahtar": "angina",
+        "ad_en": "Angina",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 2,
+        "anahtar": "angina symptom",
+        "ad_en": "Angina symptoms",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 3,
+        "anahtar": "chest pain",
+        "ad_en": "Chest pain",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 4,
+        "anahtar": "dyspnea",
+        "ad_en": "Dyspnea",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 5,
+        "anahtar": "exertional intolerance",
+        "ad_en": "Exertional intolerance",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 6,
+        "anahtar": "fatigue",
+        "ad_en": "Fatigue",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 7,
+        "anahtar": "palpitation",
+        "ad_en": "Palpitations",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      },
+      {
+        "id": 8,
+        "anahtar": "presyncope",
+        "ad_en": "Presyncope",
+        "ad_tr": null,
+        "icd10": null,
+        "tur": null
+      }
+    ],
+    "son_id": 8,
+    "birlestir": {
+      "anginal symptom": "angina symptom"
+    },
+    "reddet": [],
+    "olumsuz_degil": [],
+    "kendi_adi": []
+  },
+  "tani": {
+    "varliklar": [],
+    "son_id": 0,
+    "birlestir": {},
+    "reddet": [],
+    "olumsuz_degil": [],
+    "kendi_adi": []
+  },
+  "tedavi": {
+    "varliklar": [],
+    "son_id": 0,
+    "birlestir": {},
+    "reddet": [],
+    "olumsuz_degil": [],
+    "kendi_adi": []
+  }
+}
