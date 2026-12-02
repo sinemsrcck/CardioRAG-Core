@@ -1,20 +1,27 @@
-import hashlib
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from src import normal_sozluk as ns
+from src.rag_aktarim import satir_hash
 from src.normal_sema import referans_icd10, sozluk_dogrula
 
 
-def _h(s):
-    return hashlib.sha256(s.encode('utf-8')).hexdigest()
-
-
 def aday(ad, kanit, tur='hastalik', doc='d1', no=None):
-    return {'satir_hash': _h(f'{doc}|{ad}|{kanit}|{no}'), 'document_id': doc, 'sozluk_turu': tur,
-            'aday': {'klinik_bilgi_en': ad, 'kanit_cumle': kanit}}
+    icerik = {'bilgi_turu': 'tani', 'baglam': 'literature_background', 'klinik_bilgi_en': ad, 'kanit_cumle': kanit,
+              'sayfa': no}
+    return {'satir_hash': satir_hash(doc, icerik), 'document_id': doc, 'makale_id': f'M-{doc}', 'sozluk_turu': tur,
+            'dogrulama': {'deterministik': 'gecti'}, 'aday': icerik}
+
+
+def aday_dosyasi(adaylar):
+    say = {}
+    for a in adaylar:
+        say[a['document_id']] = say.get(a['document_id'], 0) + 1
+    return {'bicim': 'normal-aday-v1', 'sayilar': {'aday': len(adaylar)},
+            'belgeler': [{'document_id': d, 'makale_id': f'M-{d}', 'aday': n} for d, n in sorted(say.items())],
+            'adaylar': adaylar}
 
 
 def kur_saf(adaylar, kayit=None):
@@ -127,6 +134,8 @@ class EkKararTest(unittest.TestCase):
         self.assertEqual((v['ad_en'], v['yuzey_bicimleri']), ('COVID-19', ['COVID-19']))
 
     def test_yazim_birligi_ve_birlesen_tanim_cok_anlamli_degil(self):
+        self.assertEqual(ns.anahtar('coexist'), 'coexist')                 # oe->e yalnız kelime başında
+        self.assertEqual(ns.anahtar('coeliac oedema'), 'coeliac edema')
         for gb, us in (('hyperlipidaemia', 'hyperlipidemia'), ('oedema', 'edema'), ('oesophagitis', 'esophagitis'),
                        ('hospitalisation', 'hospitalization'), ('Hospitalisations', 'hospitalization'),
                        ('catheterise', 'catheterize')):
@@ -147,6 +156,22 @@ class EkKararTest(unittest.TestCase):
         self.assertEqual([len(v['kaynak_adaylar']) for v in s['sozluk']['hastalik']], [2])
 
 
+class OkumaTest(unittest.TestCase):
+    def test_ortak_okuyucu_ile_ayni_kayitlar(self):
+        adaylar = [aday('hypertension', 'hypertension'), aday('AF', 'AF', doc='d2')]
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / 'a.json'
+            p.write_text(json.dumps(aday_dosyasi(adaylar)), encoding='utf-8')
+            self.assertEqual(ns.adaylari_oku(p), [
+                {'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'sozluk_turu': a['sozluk_turu'],
+                 'klinik_bilgi_en': a['aday']['klinik_bilgi_en'], 'kanit_cumle': a['aday']['kanit_cumle']} for a in adaylar])
+            bozuk = aday_dosyasi(adaylar)
+            bozuk['adaylar'][0]['satir_hash'] = '0' * 64
+            p.write_text(json.dumps(bozuk), encoding='utf-8')
+            with self.assertRaises(Exception):
+                ns.adaylari_oku(p)
+
+
 class KayitTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -163,7 +188,7 @@ class KayitTest(unittest.TestCase):
 
     def kos(self, adaylar, **kw):
         p = self.d / 'adaylar.json'
-        p.write_text(json.dumps({'bicim': 'normal-aday-v1', 'adaylar': adaylar}), encoding='utf-8')
+        p.write_text(json.dumps(aday_dosyasi(adaylar)), encoding='utf-8')
         kod = ns.kur(p, self.cikti, self.kayit, log=lambda *_: None, **kw)
         return kod, json.loads((self.cikti / 'sozluk_taslak.json').read_text(encoding='utf-8'))
 

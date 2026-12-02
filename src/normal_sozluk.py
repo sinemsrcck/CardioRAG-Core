@@ -14,11 +14,12 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from src.normal_iliski import ABBR
+from src import normal_sema as NS
 from src.normal_sema import ARAYUZ_SURUMU, SOZLUK_TABLOLARI, referans_icd10, sozluk_dogrula
 
 ROOT = Path(__file__).resolve().parents[1]
 KAYIT_YOLU = ROOT / 'data' / 'clinical' / 'normal_sozluk_kayit.json'
-ADAY_BICIMI = 'normal-aday-v1'
+ADAY_BICIMI = NS.ADAY_BICIMI
 KAYIT_BICIMI = 'normal-sozluk-kayit-v1'
 ISLENEN = ('hastalik', 'semptom')                     # bu sürümde tani / tedavi boş liste
 EK_SUTUNLAR = {'hastalik': ('icd10',), 'semptom': (), 'tani': ('tur',), 'tedavi': ('tur',)}   # bu sürümde NULL
@@ -28,7 +29,7 @@ TIRE_BOSLUK = re.compile(r'[\s\-­‐-―−]+')
 SON_NOKTALAMA = re.compile(r'[\s.,;:!?]+$')
 OLUMSUZ = re.compile(r'^(?:no|without|non)(?: |$)')
 LISTE = re.compile(r'(?:^| )(?:and|or)(?: |$)|[,;&/]')
-YAZIM = ((re.compile(r'aemia'), 'emia'), (re.compile(r'oe'), 'e'), (re.compile(r'isation'), 'ization'),
+YAZIM = ((re.compile(r'aemia'), 'emia'), (re.compile(r'^oe'), 'e'), (re.compile(r'isation'), 'ization'),
          (re.compile(r'ise$'), 'ize'))                # İngiliz -> Amerikan yazım birliği (kelime başına)
 GENEL = {'symptom', 'disease', 'disorder', 'condition', 'illness', 'sign', 'comorbidity', 'complication', 'finding'}
 
@@ -38,13 +39,14 @@ GENEL = {'symptom', 'disease', 'disorder', 'condition', 'illness', 'sign', 'como
 # ---------------------------------------------------------------------------
 
 def adaylari_oku(path):
-    """Aday dosyasını okuyan tek yer. Dönüş: [{satir_hash, document_id, sozluk_turu, klinik_bilgi_en, kanit_cumle}]."""
-    with open(path, encoding='utf-8') as f:
-        data = json.load(f)
-    if data.get('bicim') != ADAY_BICIMI:
-        raise ValueError(f"aday biçimi {data.get('bicim')!r}, beklenen {ADAY_BICIMI!r}")
+    """Adayların tek giriş noktası; okuma ve denetim ortak okuyucuda (normal_sema.aday_kumesi_oku).
+    Dönüş: [{satir_hash, document_id, sozluk_turu, klinik_bilgi_en, kanit_cumle}]."""
+    kume = NS.aday_kumesi_oku([path])
+    for dosya, bicim in kume['bicimler'].items():
+        if bicim != ADAY_BICIMI:
+            raise ValueError(f"{dosya}: aday biçimi {bicim!r}, beklenen {ADAY_BICIMI!r}")
     out = []
-    for a in data.get('adaylar') or []:
+    for a in kume['kayitlar']:
         aday = a.get('aday') or {}
         out.append({'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'sozluk_turu': a.get('sozluk_turu'),
                     'klinik_bilgi_en': aday.get('klinik_bilgi_en') or '', 'kanit_cumle': aday.get('kanit_cumle') or ''})
@@ -80,7 +82,7 @@ def temizle(s):
 
 def anahtar(s):
     """NFKC + casefold + tire/boşluk birliği + sondaki noktalama silinir + son kelimede basit çoğul -s (ss/is/us hariç)
-    + İngiliz/Amerikan yazım birliği (aemia->emia, oe->e, isation->ization, kelime sonunda ise->ize)."""
+    + İngiliz/Amerikan yazım birliği (aemia->emia, kelime başında oe->e, isation->ization, kelime sonunda ise->ize)."""
     s = TIRE_BOSLUK.sub(' ', unicodedata.normalize('NFKC', temizle(s))).strip()
     s = SON_NOKTALAMA.sub('', s)
     kelimeler = s.split(' ') if s else []
