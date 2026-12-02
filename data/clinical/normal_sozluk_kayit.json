@@ -39,7 +39,7 @@
         "anahtar": "acute myocardial infarction",
         "ad_en": "Acute myocardial infarction",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I21",
         "tur": null
       },
       {
@@ -63,7 +63,7 @@
         "anahtar": "angina pectoris",
         "ad_en": "Angina pectoris",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I20.9",
         "tur": null
       },
       {
@@ -79,7 +79,7 @@
         "anahtar": "asthma",
         "ad_en": "Asthma",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "J45.9",
         "tur": null
       },
       {
@@ -87,7 +87,7 @@
         "anahtar": "atherosclerosis",
         "ad_en": "Atherosclerosis",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I70",
         "tur": null
       },
       {
@@ -111,7 +111,7 @@
         "anahtar": "atrial fibrillation",
         "ad_en": "Atrial fibrillation",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I48",
         "tur": null
       },
       {
@@ -119,7 +119,7 @@
         "anahtar": "atrial flutter",
         "ad_en": "Atrial flutter",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I48",
         "tur": null
       },
       {
@@ -151,7 +151,7 @@
         "anahtar": "cardiovascular disease",
         "ad_en": "Cardiovascular disease",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I51.6",
         "tur": null
       },
       {
@@ -159,7 +159,7 @@
         "anahtar": "carotid artery stenosis",
         "ad_en": "Carotid artery stenosis",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I65.2",
         "tur": null
       },
       {
@@ -167,7 +167,7 @@
         "anahtar": "cerebrovascular disease",
         "ad_en": "Cerebrovascular disease",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I67.9",
         "tur": null
       },
       {
@@ -183,7 +183,7 @@
         "anahtar": "chronic hepatitis",
         "ad_en": "Chronic hepatitis",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "K73.9",
         "tur": null
       },
       {
@@ -191,7 +191,7 @@
         "anahtar": "chronic kidney disease",
         "ad_en": "Chronic kidney disease",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "N18",
         "tur": null
       },
       {
@@ -199,7 +199,7 @@
         "anahtar": "chronic renal failure",
         "ad_en": "Chronic renal failure",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "N18",
         "tur": null
       },
       {
@@ -207,7 +207,7 @@
         "anahtar": "cirrhosis",
         "ad_en": "Cirrhosis",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "K74.6",
         "tur": null
       },
       {
@@ -215,7 +215,7 @@
         "anahtar": "coagulation disorder",
         "ad_en": "Coagulation disorders",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "D68.9",
         "tur": null
       },
       {
@@ -231,7 +231,7 @@
         "anahtar": "congestive heart failure",
         "ad_en": "Congestive heart failure",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I50.0",
         "tur": null
       },
       {
@@ -239,7 +239,7 @@
         "anahtar": "cor pulmonale",
         "ad_en": "Cor pulmonale",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I27.9",
         "tur": null
       },
       {
@@ -247,7 +247,7 @@
         "anahtar": "coronary artery disease",
         "ad_en": "Coronary artery disease",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I25.1",
         "tur": null
       },
       {
@@ -271,7 +271,7 @@
         "anahtar": "covid 19",
         "ad_en": "COVID-19",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "U07.1",
         "tur": null
       },
       {
@@ -279,7 +279,7 @@
         "anahtar": "critical cas",
         "ad_en": "Critical CAS",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I65.2",
         "tur": null
       },
       {
@@ -295,7 +295,7 @@
         "anahtar": "diabetes mellitus",
         "ad_en": "Diabetes mellitus",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "E14",
         "tur": null
       },
       {
@@ -311,7 +311,7 @@
         "anahtar": "end stage renal disease",
         "ad_en": "End-stage renal disease",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "N18.5",
         "tur": null
       },
       {
@@ -335,7 +335,7 @@
         "anahtar": "heart failure",
         "ad_en": "Heart failure",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I50",
         "tur": null
       },
       {
@@ -351,7 +351,7 @@
         "anahtar": "heterozygous familial hypercholesterolemia",
         "ad_en": "Heterozygous familial hypercholesterolemia",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "E78.0",
         "tur": null
       },
       {
@@ -359,7 +359,7 @@
         "anahtar": "hypercholesterolemia",
         "ad_en": "Hypercholesterolemia",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "E78.0",
         "tur": null
       },
       {
@@ -375,7 +375,7 @@
         "anahtar": "hyperlipidemia",
         "ad_en": "Hyperlipidemia",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "E78.5",
         "tur": null
       },
       {
@@ -383,7 +383,7 @@
         "anahtar": "hypertension",
         "ad_en": "Hypertension",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I10",
         "tur": null
       },
       {
@@ -391,7 +391,7 @@
         "anahtar": "hyperthyroidism",
         "ad_en": "Hyperthyroidism",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "E05",
         "tur": null
       },
       {
@@ -407,7 +407,7 @@
         "anahtar": "hypoglycemia",
         "ad_en": "Hypoglycemia",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "E16.2",
         "tur": null
       },
       {
@@ -415,7 +415,7 @@
         "anahtar": "in hospital cardiac arrest",
         "ad_en": "In-hospital cardiac arrest",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I46",
         "tur": null
       },
       {
@@ -447,7 +447,7 @@
         "anahtar": "ischemic stroke",
         "ad_en": "Ischemic stroke",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I63",
         "tur": null
       },
       {
@@ -463,7 +463,7 @@
         "anahtar": "left ventricular apical thrombus",
         "ad_en": "Left ventricular apical thrombus",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I51.3",
         "tur": null
       },
       {
@@ -479,7 +479,7 @@
         "anahtar": "liver disease",
         "ad_en": "Liver disease",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "K76.9",
         "tur": null
       },
       {
@@ -495,7 +495,7 @@
         "anahtar": "malignancy",
         "ad_en": "Malignancy",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "C80",
         "tur": null
       },
       {
@@ -511,7 +511,7 @@
         "anahtar": "mild mitral stenosis",
         "ad_en": "Mild mitral stenosis",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I05.0",
         "tur": null
       },
       {
@@ -519,7 +519,7 @@
         "anahtar": "mitral stenosis",
         "ad_en": "Mitral stenosis",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I05.0",
         "tur": null
       },
       {
@@ -527,7 +527,7 @@
         "anahtar": "mitral valve regurgitation",
         "ad_en": "Mitral valve regurgitation",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I34.0",
         "tur": null
       },
       {
@@ -535,7 +535,7 @@
         "anahtar": "moderate mitral stenosis",
         "ad_en": "Moderate mitral stenosis",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I05.0",
         "tur": null
       },
       {
@@ -575,7 +575,7 @@
         "anahtar": "non st segment elevation myocardial infarction",
         "ad_en": "Non–ST-segment elevation myocardial infarction",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I21.4",
         "tur": null
       },
       {
@@ -583,7 +583,7 @@
         "anahtar": "non valvular af",
         "ad_en": "Non-valvular AF",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I48",
         "tur": null
       },
       {
@@ -591,7 +591,7 @@
         "anahtar": "obesity",
         "ad_en": "Obesity",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "E66",
         "tur": null
       },
       {
@@ -607,7 +607,7 @@
         "anahtar": "out of hospital cardiac arrest",
         "ad_en": "Out-of-hospital cardiac arrest",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I46",
         "tur": null
       },
       {
@@ -615,7 +615,7 @@
         "anahtar": "parasitic disease",
         "ad_en": "Parasitic disease",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "B89",
         "tur": null
       },
       {
@@ -623,7 +623,7 @@
         "anahtar": "parasitic infection",
         "ad_en": "Parasitic infections",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "B89",
         "tur": null
       },
       {
@@ -663,7 +663,7 @@
         "anahtar": "sepsis",
         "ad_en": "Sepsis",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "A41.9",
         "tur": null
       },
       {
@@ -671,7 +671,7 @@
         "anahtar": "severe anemia",
         "ad_en": "Severe anemia",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "D64.9",
         "tur": null
       },
       {
@@ -679,7 +679,7 @@
         "anahtar": "severe ischemic cardiomyopathy",
         "ad_en": "Severe ischemic cardiomyopathy",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I25.5",
         "tur": null
       },
       {
@@ -695,7 +695,7 @@
         "anahtar": "sleep apnea",
         "ad_en": "Sleep apnea",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "G47.3",
         "tur": null
       },
       {
@@ -711,7 +711,7 @@
         "anahtar": "spontaneous intracerebral hemorrhage",
         "ad_en": "Spontaneous intracerebral hemorrhage",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I61",
         "tur": null
       },
       {
@@ -751,7 +751,7 @@
         "anahtar": "tachycardia",
         "ad_en": "Tachycardia",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "R00.0",
         "tur": null
       },
       {
@@ -767,7 +767,7 @@
         "anahtar": "type 2 dm",
         "ad_en": "Type 2 DM",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "E11",
         "tur": null
       },
       {
@@ -783,7 +783,7 @@
         "anahtar": "unstable angina",
         "ad_en": "Unstable angina",
         "ad_tr": null,
-        "icd10": null,
+        "icd10": "I20.0",
         "tur": null
       },
       {

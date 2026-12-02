@@ -22,7 +22,12 @@ KAYIT_YOLU = ROOT / 'data' / 'clinical' / 'normal_sozluk_kayit.json'
 ADAY_BICIMI = NS.ADAY_BICIMI
 KAYIT_BICIMI = 'normal-sozluk-kayit-v1'
 ISLENEN = ('hastalik', 'semptom')                     # bu sürümde tani / tedavi boş liste
-EK_SUTUNLAR = {'hastalik': ('icd10',), 'semptom': (), 'tani': ('tur',), 'tedavi': ('tur',)}   # bu sürümde NULL
+EK_SUTUNLAR = {'hastalik': ('icd10',), 'semptom': (), 'tani': ('tur',), 'tedavi': ('tur',)}   # kayıt defterinden; yoksa NULL
+TUR_DEGERLERI = {'tani': NS.TANI_TUR, 'tedavi': NS.TEDAVI_TUR}
+
+
+class SozlukHatasi(ValueError):
+    pass
 
 ISARET = re.compile(r'<br\s*/?>|</?mark>|</?sup>|\*\*|_', re.I)
 TIRE_BOSLUK = re.compile(r'[\s\-­‐-―−]+')
@@ -227,6 +232,19 @@ def baglanti(a, tanimlar, birlestir=None, olumsuz_degil=frozenset(), kendi_adi=f
     return 'bagli', anahtar(uzun), uzun, aranacak
 
 
+def kayit_denetle(kayit, icd10_kodlari):
+    """Kayıt defterindeki elle girilen alanlar: hastalik.icd10 referans icd10_who'da, tani/tedavi.tur izinli
+    değerlerde olmalı. Dönüş: hata listesi (tür / id ile)."""
+    hatalar = []
+    for tur in SOZLUK_TABLOLARI:
+        for e in kayit[tur]['varliklar']:
+            if tur == 'hastalik' and e.get('icd10') is not None and e['icd10'] not in icd10_kodlari:
+                hatalar.append(f"{tur} id={e['id']}: icd10 {e['icd10']!r} referans icd10_who'da yok")
+            if tur in TUR_DEGERLERI and e.get('tur') is not None and e['tur'] not in TUR_DEGERLERI[tur]:
+                hatalar.append(f"{tur} id={e['id']}: tur {e['tur']!r} izinli değerlerde değil")
+    return hatalar
+
+
 def sozluk_kur(adaylar, kayit):
     """Saf kurulum. Dönüş: {sozluk, inceleme, cevrilecek, ozet, kayit}."""
     tanimlar = belge_tanimlari(adaylar)
@@ -289,13 +307,14 @@ def sozluk_kur(adaylar, kayit):
             if not e.get('ad_en'):                           # ad_en bir kez yazıldıysa değişmez
                 e['ad_en'] = v['ad_en']
             v['id'], v['ad_en'], v['ad_tr'] = e['id'], e['ad_en'], e.get('ad_tr') or None
+            v['ek'] = {c: e.get(c) for c in EK_SUTUNLAR[tur]}     # icd10 / tur kayıttan; kayıt alanları korunur
         kt['varliklar'] = sorted(eski.values(), key=lambda e: e['id'])
         kt['son_id'] = son
 
         idcol = SOZLUK_TABLOLARI[tur]
         for v in sorted(varliklar, key=lambda v: v['id']):
             sozluk[tur].append({idcol: v['id'], 'ad_tr': v['ad_tr'], 'ad_en': v['ad_en'],
-                                **{c: None for c in EK_SUTUNLAR[tur]},
+                                **v['ek'],
                                 'kaynak_adaylar': v['kaynak_adaylar'], 'yuzey_bicimleri': v['yuzey_bicimleri']})
             if not v['ad_tr']:
                 cevrilecek.append({'tur': tur, 'id': v['id'], 'ad_en': v['ad_en'], 'yuzey_bicimleri': v['yuzey_bicimleri']})
@@ -310,6 +329,7 @@ def sozluk_kur(adaylar, kayit):
             'aday': len(turun), 'bagli_aday': sum(len(v['kaynak_adaylar']) for v in varliklar),
             'varlik': len(varliklar), 'yeni_varlik': yeni_sayisi,
             'ad_tr_eksik': sum(1 for v in varliklar if not v['ad_tr']),
+            'icd10_dolu': sum(1 for v in varliklar if v['ek'].get('icd10') is not None),
             'inceleme': dict(sorted(Counter(i['gerekce'] for i in turun_incelemesi).items()))}
     ozet['inceleme'] = len(inceleme)
     ozet['cevrilecek'] = len(cevrilecek)
@@ -329,9 +349,14 @@ def _yaz(path, data):
 
 
 def kur(adaylar_yolu, cikti_dizini, kayit_yolu=KAYIT_YOLU, kayit_guncelle=False, nihai=False, log=print):
-    """Dönüş kodu: 0 başarı, 2 ad_tr eksik (--nihai), 3 sozluk_dogrula hatası (--nihai)."""
+    """Dönüş kodu: 0 başarı, 2 ad_tr eksik (--nihai), 3 sozluk_dogrula hatası (--nihai).
+    Kayıt defterinde geçersiz icd10 / tur varsa hiçbir dosya yazılmadan SozlukHatasi."""
     adaylar = adaylari_oku(adaylar_yolu)
-    s = sozluk_kur(adaylar, kayit_oku(kayit_yolu))
+    kayit, icd10_kodlari = kayit_oku(kayit_yolu), referans_icd10()
+    hatalar = kayit_denetle(kayit, icd10_kodlari)
+    if hatalar:
+        raise SozlukHatasi('kayıt defteri geçersiz:\n' + '\n'.join(hatalar))
+    s = sozluk_kur(adaylar, kayit)
     d = Path(cikti_dizini)
     _yaz(d / 'sozluk_taslak.json', s['sozluk'])
     _yaz(d / 'inceleme.json', {'bicim': 'normal-sozluk-inceleme-v1', 'kayitlar': s['inceleme']})
@@ -345,7 +370,7 @@ def kur(adaylar_yolu, cikti_dizini, kayit_yolu=KAYIT_YOLU, kayit_guncelle=False,
     if s['cevrilecek']:
         log(f"--nihai: {len(s['cevrilecek'])} varlıkta ad_tr eksik; sozluk.json yazılmadı (bkz. cevrilecek_terimler.json)")
         return 2
-    hatalar = sozluk_dogrula(s['sozluk'], referans_icd10(), {a['satir_hash'] for a in adaylar})
+    hatalar = sozluk_dogrula(s['sozluk'], icd10_kodlari, {a['satir_hash'] for a in adaylar})
     if hatalar:
         for h in hatalar:
             log(f'sozluk_dogrula: {h}')
@@ -371,7 +396,11 @@ def main(argv=None):
     k.add_argument('--kayit-guncelle', action='store_true')
     k.add_argument('--nihai', action='store_true')
     args = p.parse_args(argv)
-    return kur(args.adaylar, args.cikti_dizini, args.kayit, args.kayit_guncelle, args.nihai)
+    try:
+        return kur(args.adaylar, args.cikti_dizini, args.kayit, args.kayit_guncelle, args.nihai)
+    except SozlukHatasi as exc:
+        print(exc, file=sys.stderr)
+        return 4
 
 
 if __name__ == '__main__':

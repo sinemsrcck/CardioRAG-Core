@@ -285,6 +285,45 @@ class KayitTest(unittest.TestCase):
         inc = json.loads((self.cikti / 'inceleme.json').read_text(encoding='utf-8'))['kayitlar']
         self.assertEqual([(i['klinik_bilgi_en'], i['gerekce']) for i in inc], [('obesity', 'elle_reddedildi')])
 
+    def icd10_yaz(self, kod):
+        k = json.loads(self.kayit.read_text(encoding='utf-8'))
+        next(e for e in k['hastalik']['varliklar'] if e['anahtar'] == 'hypertension')['icd10'] = kod
+        self.kayit.write_text(json.dumps(k), encoding='utf-8')
+
+    def test_kayittaki_icd10_ciktiya_gecer(self):
+        self.kos(self.adaylar, kayit_guncelle=True)
+        kod = sorted(referans_icd10())[0]
+        self.icd10_yaz(kod)
+        _, t = self.kos(self.adaylar)
+        self.assertEqual({v['ad_en']: v['icd10'] for v in t['hastalik']}, {'Hypertension': kod, 'Obesity': None})
+        self.assertNotIn('icd10', t['semptom'][0])
+        ozet = json.loads((self.cikti / 'ozet.json').read_text(encoding='utf-8'))
+        self.assertEqual((ozet['turler']['hastalik']['icd10_dolu'], ozet['turler']['semptom']['icd10_dolu']), (1, 0))
+
+    def test_gecersiz_icd10_ve_tur_hata(self):
+        self.kos(self.adaylar, kayit_guncelle=True)
+        self.icd10_yaz('Z99.ZZZ')
+        for ad in ('sozluk_taslak.json', 'ozet.json'):
+            (self.cikti / ad).unlink()
+        with self.assertRaises(ns.SozlukHatasi) as c:
+            self.kos(self.adaylar)
+        self.assertIn('hastalik id=1', str(c.exception))
+        self.assertFalse((self.cikti / 'ozet.json').exists())
+        kayit = ns.bos_kayit()
+        kayit['tedavi']['varliklar'] = [{'id': 7, 'anahtar': 'x', 'ad_en': 'X', 'ad_tr': None, 'icd10': None, 'tur': 'yanlış'}]
+        self.assertEqual(ns.kayit_denetle(kayit, set()), ["tedavi id=7: tur 'yanlış' izinli değerlerde değil"])
+        kayit['tedavi']['varliklar'][0]['tur'] = ns.NS.TEDAVI_TUR[0]
+        self.assertEqual(ns.kayit_denetle(kayit, set()), [])
+
+    def test_kayit_guncelle_icd10_korunur(self):
+        self.kos(self.adaylar, kayit_guncelle=True)
+        kod = sorted(referans_icd10())[0]
+        self.icd10_yaz(kod)
+        self.kos(self.adaylar + [aday('anemia', 'anemia was found')], kayit_guncelle=True)
+        k = json.loads(self.kayit.read_text(encoding='utf-8'))
+        self.assertEqual({e['anahtar']: e['icd10'] for e in k['hastalik']['varliklar']},
+                         {'hypertension': kod, 'obesity': None, 'anemia': None})
+
     def test_nihai_eksik_ad_tr_ile_durur(self):
         kod, _ = self.kos(self.adaylar, nihai=True)
         self.assertEqual(kod, 2)
