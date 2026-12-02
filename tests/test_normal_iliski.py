@@ -1,0 +1,395 @@
+"""src/normal_iliski.py: klinik ilişki kurucu. Sentetik adaylar ve sentetik normal-sozluk-v1 sözlüğü (Zehra'nın gerçek
+çıktısı henüz yok). Veritabanı / API yok."""
+import copy
+import unittest
+from unittest import mock
+
+from src import normal_iliski as R
+from src import normal_sema as NS
+from src import rag_aktarim as A
+
+DOC, DOC2 = 'a' * 64, 'b' * 64
+MAKALE = {DOC: 'M-1', DOC2: 'M-2'}
+SEMA = NS.beklenen_sema()['tablolar']
+
+
+def aday(bilgi, metin, kanit, baglam='study_finding', sayfa=1, **kw):
+    return dict(bilgi_turu=bilgi, baglam=baglam, klinik_bilgi_en=metin, kanit_cumle=kanit, sayfa=sayfa,
+                kanit_turu=kw.pop('kanit_turu', 'metin'), **kw)
+
+
+def h(c, doc=DOC):
+    return A.satir_hash(doc, c)
+
+
+def sozluk(eslesme, doc=DOC):
+    """eslesme: {tür: [(id, ad_en, yüzey biçimleri, [aday...])]}"""
+    out = {'arayuz_surumu': NS.ARAYUZ_SURUMU}
+    for kind, idcol in NS.SOZLUK_TABLOLARI.items():
+        out[kind] = []
+        for vid, ad, forms, cands in eslesme.get(kind, []):
+            it = {idcol: vid, 'ad_tr': f'TR {ad}', 'ad_en': ad,
+                  'kaynak_adaylar': [h(c, doc) for c in cands] or [f'{vid:064x}'], 'yuzey_bicimleri': forms}
+            if kind == 'hastalik':
+                it['icd10'] = None
+            if kind in ('tani', 'tedavi'):
+                it['tur'] = None
+            out[kind].append(it)
+    return out
+
+
+AF_FORMS = ['atrial fibrillation', 'AFib']
+HT_FORMS = ['hypertension']
+CAD_FORMS = ['coronary artery disease', 'CAD']
+HF_FORMS = ['heart failure']
+
+
+def hastaliklar(*extra_cands):
+    return [(1, 'Atrial fibrillation', AF_FORMS, list(extra_cands)), (2, 'Hypertension', HT_FORMS, []),
+            (3, 'Coronary artery disease', CAD_FORMS, []), (4, 'Heart failure', HF_FORMS, [])]
+
+
+def durum(c, det='gecti', sem=None, **kontrol):
+    k = {'tablo_hucre': 'gecti' if c.get('kanit_turu') == 'tablo' else 'uygulanamaz', 'klinik_iliski': 'uygulanamaz'}
+    k.update(kontrol)
+    return {'deterministik': det, 'kontroller': k, 'semantik': sem, 'insan': None}
+
+
+def kur(cands, eslesme, makale=None, sayfalar=None, durumlar=None, doc=DOC):
+    dog = {h(c, doc): durum(c) for c in cands}
+    dog.update(durumlar or {})
+    return R.iliski_kur({doc: cands}, sozluk(eslesme, doc), MAKALE if makale is None else makale, dog, sayfalar)
+
+
+def neden(out, c, tablo=None):
+    return [r['neden'] if r['asama'].endswith('_null') else r['asama'] for r in out['inceleme']
+            if r['satir_hash'] == h(c) and (tablo is None or r['tablo'] == tablo)]
+
+
+class ArticleDiseaseTests(unittest.TestCase):
+    def test_several_diseases_in_one_article_each_from_its_own_candidate(self):
+        af = aday('tani', 'atrial fibrillation', 'Atrial fibrillation is the most common arrhythmia.', sayfa=2)
+        ht = aday('tani', 'hypertension', 'Hypertension is a major risk factor.', sayfa=1)
+        ex = aday('tani', 'heart failure', 'Patients with heart failure were excluded.', baglam='exclusion_criterion', sayfa=3)
+        out = kur([af, ht, ex], {'hastalik': [(1, 'Atrial fibrillation', AF_FORMS, [af]), (2, 'Hypertension', HT_FORMS, [ht]),
+                                              (4, 'Heart failure', HF_FORMS, [ex])]})
+        rows = out['satirlar']['makale_hastalik']
+        self.assertEqual([(r['satir_no'], r['hastalik_id'], r['baglam']) for r in rows],
+                         [(1, 2, 'çalışma bulgusu'), (2, 1, 'çalışma bulgusu'), (3, 4, 'dışlama ölçütü')])  # sayfa sırası
+        self.assertEqual({e['satir_hash'] for e in out['eslesme']}, {h(af), h(ht), h(ex)})
+
+    def test_negated_disease_mention_not_written_as_article_disease(self):
+        neg = aday('tani', 'atrial fibrillation', 'No patient developed atrial fibrillation during follow-up.')
+        out = kur([neg], {'hastalik': [(1, 'Atrial fibrillation', AF_FORMS, [neg])]})
+        self.assertEqual(out['satirlar']['makale_hastalik'], [])
+        self.assertIn('kendi_varlik_olumsuz', neden(out, neg))
+
+    def test_duplicate_rows_are_not_repeated(self):
+        k = 'Atrial fibrillation (AFib) increases stroke risk.'
+        a1 = aday('tani', 'Atrial fibrillation', k)
+        a2 = aday('tani', 'AFib', k)
+        out = kur([a1, a2], {'hastalik': [(1, 'Atrial fibrillation', AF_FORMS, [a1, a2])]})
+        self.assertEqual(len(out['satirlar']['makale_hastalik']), 1)
+        self.assertIn('tekrar', neden(out, a2))
+
+
+class DiseaseLinkTests(unittest.TestCase):
+    def tedavi(self, metin, kanit, **kw):
+        c = aday('tedavi', metin, kanit, **kw)
+        return c, kur([c], {'hastalik': hastaliklar(), 'tedavi': [(10, 'Anticoagulation', ['anticoagulation', 'statins',
+                                                                                            'beta-blockers'], [c])]})
+
+    def test_single_supported_disease_in_same_clause(self):
+        c, out = self.tedavi('statins', 'Statins reduce events in patients with coronary artery disease.')
+        self.assertEqual(out['satirlar']['hastalik_tedavi'][0]['hastalik_id'], 3)
+
+    def test_two_diseases_in_same_evidence_left_null(self):
+        c, out = self.tedavi('beta-blockers', 'Beta-blockers are used in atrial fibrillation and hypertension.')
+        self.assertIsNone(out['satirlar']['hastalik_tedavi'][0]['hastalik_id'])
+        self.assertIn('birden_fazla_hastalik', neden(out, c))
+
+    def test_wrong_treatment_disease_pair_not_created(self):
+        c, out = self.tedavi('statins', 'In CAD, statins reduce events; anticoagulation is used for atrial fibrillation.')
+        self.assertNotEqual(out['satirlar']['hastalik_tedavi'][0]['hastalik_id'], 1)       # statin -> AF değil
+        self.assertIsNone(out['satirlar']['hastalik_tedavi'][0]['hastalik_id'])           # iki hastalık: belirsiz
+
+    def test_disease_only_in_other_clause_or_elsewhere_is_insufficient(self):
+        c, out = self.tedavi('statins', 'Statins were prescribed at discharge, but heart failure was common.')
+        self.assertIsNone(out['satirlar']['hastalik_tedavi'][0]['hastalik_id'])
+        self.assertIn('farkli_yan_cumle', neden(out, c))
+        c, out = self.tedavi('statins', 'Statins were prescribed at discharge.')
+        self.assertIn('kanitta_hastalik_yok', neden(out, c))
+
+    def test_comparison_negation_and_exclusion(self):
+        c, out = self.tedavi('anticoagulation', 'Anticoagulation in patients with versus without atrial fibrillation.')
+        self.assertIn('karsilastirma', neden(out, c))
+        c, out = self.tedavi('anticoagulation', 'Anticoagulation was given to patients without atrial fibrillation.')
+        self.assertIn('olumsuz_ifade', neden(out, c))
+        c, out = self.tedavi('anticoagulation', 'Anticoagulation in patients with atrial fibrillation.', baglam='exclusion_criterion')
+        self.assertIn('dislama_olcutu', neden(out, c))
+        self.assertTrue(all(r['hastalik_id'] is None for r in out['satirlar']['hastalik_tedavi']))
+
+    def test_abbreviation_defined_in_article_and_dictionary_synonym(self):
+        defin = aday('tani', 'coronary artery disease', 'Coronary artery disease (CAD) is common.')
+        c = aday('tedavi', 'statins', 'Statins are recommended in CAD patients.')
+        syn = aday('tedavi', 'anticoagulation', 'Anticoagulation is indicated in AFib.')
+        voc = {'hastalik': [(1, 'Atrial fibrillation', AF_FORMS, []), (3, 'Coronary artery disease', ['coronary artery disease'], [defin])],
+               'tedavi': [(10, 'Statins', ['statins'], [c]), (11, 'Anticoagulation', ['anticoagulation'], [syn])]}
+        out = kur([defin, c, syn], voc)
+        rows = {r['tedavi_id']: r['hastalik_id'] for r in out['satirlar']['hastalik_tedavi']}
+        self.assertEqual(rows, {10: 3, 11: 1})                        # CAD makalede tanımlı kısaltma; AFib sözlük biçimi
+        lower = aday('tedavi', 'statins', 'Statins and cad were discussed.')
+        out = kur([defin, lower], {**voc, 'tedavi': [(10, 'Statins', ['statins'], [lower])]})
+        self.assertIsNone(out['satirlar']['hastalik_tedavi'][0]['hastalik_id'])   # kısaltma büyük / küçük harf duyarlı
+
+    def test_patient_group_label_resolves_comparison_table_cells(self):
+        cell = aday('olcum', 'Troponin', 'Troponin | 14.2 | 9.1', kanit_turu='tablo', hasta_grubu='Atrial fibrillation',
+                    deger='14.2', unit='ng/L')
+        non = aday('olcum', 'Troponin', 'Troponin | 14.2 | 9.1', kanit_turu='tablo', hasta_grubu='Non-atrial fibrillation',
+                   deger='9.1', unit='ng/L')
+        out = kur([cell, non], {'hastalik': hastaliklar()})
+        rows = sorted(out['satirlar']['sonuc'], key=lambda r: r['deger'])
+        self.assertEqual([(r['deger'], r['hastalik_id']) for r in rows], [('14.2', 1), ('9.1', None)])
+        self.assertIn('karsilastirma_grubu_olumsuz', neden(out, non))
+
+    def test_wrong_diagnosis_disease_pair_not_created(self):
+        echo = aday('teshis_yontemi', 'Echocardiography', 'Echocardiography assesses heart failure, whereas ECG detects atrial fibrillation.')
+        out = kur([echo], {'hastalik': hastaliklar(), 'tani': [(20, 'Echocardiography', ['Echocardiography'], [echo])]})
+        row = out['satirlar']['hastalik_tani'][0]
+        self.assertNotEqual(row['hastalik_id'], 1)
+        self.assertIsNone(row['hastalik_id'])
+        ok = aday('teshis_yontemi', 'Coronary angiography', 'Coronary angiography was performed in patients with CAD.')
+        out = kur([ok], {'hastalik': hastaliklar(), 'tani': [(21, 'Coronary angiography', ['Coronary angiography'], [ok])]})
+        self.assertEqual(out['satirlar']['hastalik_tani'][0]['hastalik_id'], 3)
+
+
+class OutcomeTests(unittest.TestCase):
+    def test_values_units_ci_p_preserved_and_unit_not_lost(self):
+        c = aday('olcum', 'hs-troponin I', 'hs-troponin I | 14.2 (11.0–18.5) | <0.001', kanit_turu='tablo',
+                 deger='14.2 (11.0–18.5)', unit='ng/L', p='<0.001', ci95='11.0–18.5', etki_turu='oran / yuzde')
+        out = kur([c], {'hastalik': hastaliklar()})
+        r = out['satirlar']['sonuc'][0]
+        self.assertEqual((r['deger'], r['ci95'], r['p']), ('14.2 (11.0–18.5)', '11.0–18.5', '<0.001'))
+        self.assertTrue(r['olcut'].endswith('(ng/L)'))
+        self.assertEqual(r['etki_turu'], 'oran / yüzde')
+        self.assertEqual((r['yon'], r['tedavi_id'], r['tani_id'], r['hastalik_id']), (None, None, None, None))
+
+    def test_treatment_and_diagnosis_outcome_links_only_when_supported(self):
+        ok = aday('klinik_sonuc', 'Warfarin reduced stroke', 'Warfarin reduced stroke in atrial fibrillation (HR 0.36).',
+                  deger='0.36', etki_turu='HR')
+        neg = aday('klinik_sonuc', 'stroke rates were higher', 'Patients not receiving warfarin had higher stroke rates.')
+        absent = aday('klinik_sonuc', 'mortality was 5%', 'Mortality was 5% at one year.', deger='5%')
+        test = aday('olcum', 'Sensitivity', 'Delta hs-TnI | 85.0 |', kanit_turu='tablo', mudahale_en='Delta hs-TnI',
+                    deger='85.0', outcome_type='tanısal performans')
+        out = kur([ok, neg, absent, test], {'hastalik': hastaliklar(),
+                                           'tedavi': [(30, 'Warfarin', ['warfarin'], [ok, neg, absent])],
+                                           'tani': [(40, 'Delta hs-TnI', ['Delta hs-TnI'], [test])]})
+        by = {r['kanit_cumle']: r for r in out['satirlar']['sonuc']}
+        self.assertEqual((by[ok['kanit_cumle']]['tedavi_id'], by[ok['kanit_cumle']]['hastalik_id']), (30, 1))
+        self.assertIsNone(by[neg['kanit_cumle']]['tedavi_id'])
+        self.assertIn('kendi_varlik_olumsuz', neden(out, neg))     # tedavi_null: olumsuz bahis
+        self.assertIsNone(by[absent['kanit_cumle']]['tedavi_id'])
+        self.assertEqual(by[test['kanit_cumle']]['tani_id'], 40)
+
+    def test_fields_without_evidence_stay_null(self):
+        t = aday('tedavi', 'apixaban', 'Apixaban was given to patients with atrial fibrillation.')
+        d = aday('tani_kriteri', 'troponin above the 99th percentile', 'MI requires troponin above the 99th percentile.')
+        s = aday('semptom', 'palpitations', 'Palpitations are typical of atrial fibrillation.')
+        out = kur([t, d, s], {'hastalik': hastaliklar(), 'tedavi': [(10, 'Apixaban', ['apixaban'], [t])],
+                              'tani': [(20, 'Troponin', ['troponin'], [d])], 'semptom': [(50, 'Palpitations', ['palpitations'], [s])]})
+        td = out['satirlar']['hastalik_tedavi'][0]
+        self.assertEqual((td['rol'], td['doz'], td['yol'], td['sure']), (None, None, None, None))
+        tn = out['satirlar']['hastalik_tani'][0]
+        self.assertEqual((tn['olcut'], tn['ajan']), ('troponin above the 99th percentile', None))
+        sm = out['satirlar']['hastalik_semptom'][0]
+        self.assertEqual((sm['iliski'], sm['hastalik_id']), (None, 1))
+
+
+class IdentityAndSchemaTests(unittest.TestCase):
+    def test_missing_dictionary_id_and_unverified_article(self):
+        s = aday('semptom', 'dyspnea', 'Dyspnea was reported.')
+        out = kur([s], {'hastalik': hastaliklar()})
+        self.assertEqual(out['satirlar']['hastalik_semptom'], [])
+        self.assertIn('sozluk_id_yok', neden(out, s))
+        out = kur([s], {'hastalik': hastaliklar()}, makale={})
+        self.assertIn('makale', neden(out, s))
+        other = aday('diger', 'age', 'Mean age was 64 years.')
+        self.assertIn('hedef_tablo_yok', neden(kur([other], {'hastalik': hastaliklar()}), other))
+
+    def test_rows_match_target_columns_exactly(self):
+        t = aday('tani', 'atrial fibrillation', 'Atrial fibrillation (AF) was present in 30%.', sayfa=2, sayfa_bitis=3)
+        o = aday('klinik_sonuc', 'AF was present in 30%', 'Atrial fibrillation (AF) was present in 30%.', deger='30%')
+        out = kur([t, o], {'hastalik': hastaliklar(t)})
+        for tablo, rows in out['satirlar'].items():
+            for r in rows:
+                self.assertEqual(list(r), [c['ad'] for c in SEMA[tablo]['sutunlar']])
+                self.assertIsNone(R.satir_denetle(tablo, r, SEMA))
+                self.assertEqual(r['makale_id'], 'M-1')
+        self.assertEqual(out['satirlar']['makale_hastalik'][0]['kanit_sayfa'], '2, 3')
+
+    def test_over_length_value_rejected_not_truncated(self):
+        c = aday('klinik_sonuc', 'x' * 600, 'Evidence. ' + 'x' * 600)
+        out = kur([c], {'hastalik': hastaliklar()})
+        self.assertEqual(out['satirlar']['sonuc'], [])
+        self.assertIn('sema', neden(out, c))
+
+    def test_invalid_dictionary_refused(self):
+        bad = sozluk({'hastalik': hastaliklar()})
+        bad['hastalik'][1]['ad_tr'] = bad['hastalik'][0]['ad_tr']
+        with self.assertRaises(R.IliskiHatasi):
+            R.iliski_kur({DOC: []}, bad, MAKALE, {})
+
+    def test_source_check_reused_when_pages_given(self):
+        text = 'Atrial fibrillation (AF) was diagnosed in 40 patients.'
+        meta = {'cikti_dizini': 'x', 'model': 'm', 'pdf': 'x.pdf', 'document_id': DOC}
+        rec = dict(bilgi_turu='tani', baglam='study_finding', klinik_bilgi_en='Atrial fibrillation (AF)', kanit_cumle=text,
+                   sayfa=1, kanit_turu='metin', kategoriler=['diseases'])
+        cand = A.serializable(A.build_draft([rec], {1: text}, meta, [])['adaylar'][0])
+        voc = {'hastalik': [(1, 'Atrial fibrillation', AF_FORMS, [cand])]}
+        self.assertEqual(len(kur([cand], voc, sayfalar={DOC: {1: text}})['satirlar']['makale_hastalik']), 1)
+        out = kur([cand], voc, sayfalar={DOC: {1: 'Unrelated page text.'}})
+        self.assertEqual(out['satirlar']['makale_hastalik'], [])
+        self.assertIn('kaynak_dogrulamasi', neden(out, cand))
+
+    def test_row_numbers_restart_per_article(self):
+        a1 = aday('tani', 'hypertension', 'Hypertension was common.')
+        a2 = aday('tani', 'hypertension', 'Hypertension was frequent.')
+        voc = sozluk({'hastalik': hastaliklar()})
+        voc['hastalik'][1]['kaynak_adaylar'] = [h(a1), h(a2, DOC2)]
+        out = R.iliski_kur({DOC: [a1], DOC2: [a2]}, voc, MAKALE, {h(a1): durum(a1), h(a2, DOC2): durum(a2)})
+        self.assertEqual(sorted((r['makale_id'], r['satir_no']) for r in out['satirlar']['makale_hastalik']),
+                         [('M-1', 1), ('M-2', 1)])
+
+
+class ValidationGateTests(unittest.TestCase):
+    """Aşama 3: mevcut doğrulama sonuçları satıra girişi belirler; aday ile doğrulanmış kayıt ayrımı korunur."""
+
+    def test_only_accepted_candidates_enter_and_reasons_are_traced(self):
+        cs = [aday('tani', 'hypertension', f'Hypertension was reported in study {i}.') for i in range(6)]
+        voc = {'hastalik': [(2, 'Hypertension', HT_FORMS, cs)]}
+        dur = {h(cs[0]): durum(cs[0]), h(cs[1]): durum(cs[1], det='basarisiz'), h(cs[2]): durum(cs[2], det='belirsiz'),
+               h(cs[3]): durum(cs[3], sem='kaynakla_celisiyor'), h(cs[4]): durum(cs[4], sem='kismen_destekleniyor')}
+        dog = {k: v for k, v in dur.items()}
+        out = R.iliski_kur({DOC: cs}, sozluk(voc), MAKALE, dog)          # cs[5]: doğrulama sonucu yok
+        self.assertEqual([e['satir_hash'] for e in out['eslesme']], [h(cs[0])])
+        acc = out['eslesme'][0]
+        self.assertEqual((acc['karar'], acc['dogrulama']['deterministik'], acc['dogrulama']['semantik']), ('kabul', 'gecti', None))
+        got = {r['satir_hash']: (r['asama'], r['karar']) for r in out['inceleme']}
+        self.assertEqual(got[h(cs[1])], ('dogrulama_ret', 'ret'))
+        self.assertEqual(got[h(cs[2])], ('dogrulama_belirsiz', 'belirsiz'))
+        self.assertEqual(got[h(cs[3])], ('dogrulama_ret', 'ret'))
+        self.assertEqual(got[h(cs[4])], ('dogrulama_belirsiz', 'belirsiz'))
+        self.assertEqual(got[h(cs[5])], ('dogrulama_yok', 'belirsiz'))
+        self.assertEqual(out['ozet']['karar'], {'ret': 2, 'belirsiz': 3})
+
+    def test_status_loader_reuses_existing_reports_and_semantic_results(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from src import rag_dogrulama as V
+        text = 'Atrial fibrillation (AF) was diagnosed in 40 patients.'
+        meta = {'cikti_dizini': 'x', 'model': 'm', 'pdf': 'x.pdf', 'document_id': DOC}
+        rec = dict(bilgi_turu='tani', baglam='study_finding', klinik_bilgi_en='Atrial fibrillation (AF)', kanit_cumle=text,
+                   sayfa=1, kanit_turu='metin', kategoriler=['diseases'])
+        draft = A.build_draft([rec], {1: text}, meta, [])
+        report = V.verify([rec], draft, {1: text}, DOC)
+        key = report['kayitlar'][0]['kayit_kimligi']
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'x.dogrulama.json').write_text(V.dumps(report), encoding='utf-8')
+            sem = Path(tmp) / 'sonuclar.json'
+            sem.write_text(json.dumps({'sonuclar': [{'kimlik': key, 'durum': 'tamamlandi', 'karar': 'destekleniyor', 'belge': DOC},
+                                                    {'kimlik': 'z' * 64, 'durum': 'tamamlandi', 'karar': 'belirsiz'}]}),
+                           encoding='utf-8')
+            dur = R.dogrulama_durumlari([tmp], sem)
+        self.assertEqual(set(dur), {key})
+        self.assertEqual((dur[key]['deterministik'], dur[key]['semantik'], dur[key]['insan']),
+                         (report['kayitlar'][0]['genel_sonuc'], 'destekleniyor', None))
+        self.assertIn('kaynak_kanit', dur[key]['kontroller'])
+
+    def test_group_label_needs_verified_cell_binding_and_page_text(self):
+        cell = aday('olcum', 'Troponin', 'Troponin | 14.2 | 9.1', kanit_turu='tablo', hasta_grubu='Atrial fibrillation',
+                    deger='14.2', unit='ng/L')
+        out = kur([cell], {'hastalik': hastaliklar()}, durumlar={h(cell): durum(cell, tablo_hucre='belirsiz')})
+        self.assertEqual(out['ozet']['satir']['sonuc'], 0)                 # kontrol genel sonuçla çelişiyor: kabul edilmez
+        self.assertIn('dogrulama_belirsiz', neden(out, cell))
+        out = kur([cell], {'hastalik': hastaliklar()}, durumlar={h(cell): durum(cell, tablo_hucre='uygulanamaz')})
+        self.assertIsNone(out['satirlar']['sonuc'][0]['hastalik_id'])
+        self.assertIn('hasta_grubu_hucre_bagi_dogrulanmadi', neden(out, cell))
+        page = 'Table 1 | Atrial fibrillation | Control\nTroponin | 14.2 | 9.1'
+        with mock.patch('src.rag_aktarim.source_check', return_value=None):
+            out = kur([cell], {'hastalik': hastaliklar()}, sayfalar={DOC: {1: page}})
+            self.assertEqual(out['satirlar']['sonuc'][0]['hastalik_id'], 1)
+            out = kur([cell], {'hastalik': hastaliklar()}, sayfalar={DOC: {1: 'Troponin | 14.2 | 9.1'}})
+            self.assertIn('hasta_grubu_sayfada_yok', neden(out, cell))
+
+    def test_extracted_fact_text_alone_is_not_evidence(self):
+        c = aday('tedavi', 'statins for atrial fibrillation', 'Statins were prescribed at discharge.')
+        out = kur([c], {'hastalik': hastaliklar(), 'tedavi': [(10, 'Statins', ['statins'], [c])]})
+        self.assertIsNone(out['satirlar']['hastalik_tedavi'][0]['hastalik_id'])
+        self.assertIn('bilgi_metni_kanitta_desteklenmiyor', neden(out, c))
+
+    def test_several_diseases_kept_only_when_existing_clause_check_attributes_reliably(self):
+        k = 'In coronary artery disease, statins reduce events; anticoagulation is used for atrial fibrillation.'
+        c = aday('tedavi', 'statins', k)
+        voc = {'hastalik': hastaliklar(), 'tedavi': [(10, 'Statins', ['statins'], [c])]}
+        self.assertIsNone(kur([c], voc)['satirlar']['hastalik_tedavi'][0]['hastalik_id'])           # belirsiz: NULL
+        out = kur([c], voc, durumlar={h(c): durum(c, klinik_iliski='gecti')})
+        self.assertEqual(out['satirlar']['hastalik_tedavi'][0]['hastalik_id'], 3)                  # CAD, AF değil
+        self.assertEqual(out['eslesme'][0]['baglantilar']['hastalik'], 'kanit_yan_cumlesi+klinik_iliski')
+        both = aday('tedavi', 'beta-blockers', 'Beta-blockers are used in atrial fibrillation and hypertension.')
+        out = kur([both], {'hastalik': hastaliklar(), 'tedavi': [(11, 'Beta-blockers', ['beta-blockers'], [both])]},
+                  durumlar={h(both): durum(both, klinik_iliski='gecti')})
+        self.assertIsNone(out['satirlar']['hastalik_tedavi'][0]['hastalik_id'])                    # aynı yan cümlede iki
+
+    def test_outcome_entity_link_requires_supported_relationship(self):
+        comp = aday('klinik_sonuc', 'Warfarin versus aspirin reduced stroke', 'Warfarin versus aspirin reduced stroke by 40%.')
+        far = aday('klinik_sonuc', 'Stroke was reduced by 40%', 'Warfarin was available; stroke was reduced by 40%.')
+        unsure = aday('klinik_sonuc', 'Warfarin reduced stroke', 'Warfarin reduced stroke by 40%.')
+        voc = {'hastalik': hastaliklar(), 'tedavi': [(30, 'Warfarin', ['warfarin'], [comp, far, unsure])]}
+        out = kur([comp, far, unsure], voc, durumlar={h(unsure): durum(unsure, klinik_iliski='belirsiz')})
+        self.assertEqual(out['ozet']['satir']['sonuc'], 2)
+        self.assertIn('dogrulama_belirsiz', neden(out, unsure))            # klinik_iliski belirsiz: satıra girmez
+        self.assertIn('karsilastirma', neden(out, comp))
+        self.assertIn('farkli_yan_cumle', neden(out, far))
+        self.assertTrue(all(r['tedavi_id'] is None for r in out['satirlar']['sonuc']))
+        cell = aday('olcum', 'Sensitivity', 'Delta hs-TnI | 85.0 |', kanit_turu='tablo', mudahale_en='Delta hs-TnI', deger='85.0')
+        voc = {'hastalik': hastaliklar(), 'tani': [(40, 'Delta hs-TnI', ['Delta hs-TnI'], [cell])]}
+        out = kur([cell], voc, durumlar={h(cell): durum(cell, tablo_hucre='uygulanamaz')})
+        self.assertIn('tablo_hucre_dogrulanmadi', neden(out, cell))
+
+    def test_transfer_audit_and_long_measure_name(self):
+        c = aday('olcum', 'Age', 'Age | 64 (53-74)', kanit_turu='tablo', deger='64 (53-74)', unit='years', hasta_grubu='Total',
+                 p='0.02', ci95='53-74')
+        good = {'deger': '64 (53-74)', 'ci95': '53-74', 'p': '0.02', 'olcut': 'Age — Total (years)', 'kanit_cumle': c['kanit_cumle'],
+                'kanit_sayfa': '1'}
+        self.assertIsNone(R.aktarim_denetle(c, good))
+        for k, v, want in (('deger', '64', 'deger değişti'), ('olcut', 'Age — Total', 'birim kayboldu'),
+                           ('olcut', 'Age (years)', 'hasta_grubu kayboldu'), ('kanit_sayfa', '2', 'kanıt / sayfa')):
+            self.assertIn(want, R.aktarim_denetle(c, dict(good, **{k: v})))
+        long = aday('klinik_sonuc', 'x' * 510, 'Evidence. ' + 'x' * 510)
+        out = kur([long], {'hastalik': hastaliklar()})
+        msg = [r['neden'] for r in out['inceleme'] if r['satir_hash'] == h(long) and r['asama'] == 'sema'][0]
+        self.assertIn('kırpma yapılmaz', msg)
+        short = dict(long, sonuc_olcutu_tr='Composite outcome')
+        out = kur([short], {'hastalik': hastaliklar()})
+        self.assertEqual(out['satirlar']['sonuc'][0]['olcut'], 'Composite outcome')       # mevcut kısa ölçüt adı
+
+
+class SharedValueSetTests(unittest.TestCase):
+    def test_mappings_produce_only_shared_values(self):
+        self.assertEqual(set(R.BAGLAM.values()), set(NS.BAGLAM))
+        self.assertTrue(set(R.ETKI_TURU.values()) <= set(NS.ETKI_TURU))
+        self.assertTrue(R.ETKI_AYNI <= set(NS.ETKI_TURU))
+
+    def test_row_with_value_outside_shared_set_rejected(self):
+        t = aday('tani', 'atrial fibrillation', 'Atrial fibrillation (AF) was present in 30%.')
+        o = aday('klinik_sonuc', 'AF was present in 30%', 'Atrial fibrillation (AF) was present in 30%.', deger='30%')
+        out = kur([t, o], {'hastalik': hastaliklar(t)})
+        row = out['satirlar']['sonuc'][0]
+        self.assertIsNone(R.satir_denetle('sonuc', row, SEMA))
+        for col, bad in (('baglam', 'study_finding'), ('etki_turu', 'oran / yuzde'), ('yon', 'notr / anlamsiz')):
+            self.assertIn('ortak değer kümesinde yok', R.satir_denetle('sonuc', dict(row, **{col: bad}), SEMA))
+
+
+if __name__ == '__main__':
+    unittest.main()
