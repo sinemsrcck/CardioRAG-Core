@@ -391,5 +391,141 @@ class SharedValueSetTests(unittest.TestCase):
             self.assertIn('ortak değer kümesinde yok', R.satir_denetle('sonuc', dict(row, **{col: bad}), SEMA))
 
 
+GERCEK_V1 = NS.ROOT / 'data' / 'normal' / 'rag_kabul_adaylar.json'
+
+
+def v1_dosyasi(adaylar, durumlar, makale=MAKALE):
+    """Sentetik normal-aday-v1 içeriği (dışa aktarılan dosyanın yapısı)."""
+    import json as _json
+    kayitlar = []
+    for doc, cands in adaylar.items():
+        for i, c in enumerate(cands):
+            hh = h(c, doc)
+            kayitlar.append({'satir_hash': hh, 'document_id': doc, 'pdf': 'x.pdf', 'makale_id': makale[doc], 'aday_sirasi': i,
+                             'bilgi_turu': c['bilgi_turu'], 'hedef_tablo': R.HEDEF.get(c['bilgi_turu']), 'sozluk_turu': None,
+                             'dogrulama': durumlar[hh], 'aday': _json.loads(_json.dumps(c))})
+    return {'bicim': NS.ADAY_BICIMI, 'aciklama': 'test', 'kaynak': {}, 'kapi': {},
+            'belgeler': [{'document_id': d, 'pdf': 'x.pdf', 'makale_id': makale[d], 'aday': len(cs)} for d, cs in adaylar.items()],
+            'sayilar': {'aday': len(kayitlar)}, 'adaylar': kayitlar}
+
+
+class CandidateReaderTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.t = aday('tani', 'atrial fibrillation', 'Atrial fibrillation (AF) was present in 30%.')
+        self.o = aday('klinik_sonuc', 'AF was present in 30%', 'Atrial fibrillation (AF) was present in 30%.', deger='30%',
+                      taslak_notu='{"kaynak": "rag"}')
+        self.s = aday('semptom', 'dyspnea', 'Dyspnea was reported.')
+        self.durumlar = {h(c, d): durum(c) for c, d in ((self.t, DOC), (self.o, DOC), (self.s, DOC2))}
+        self.durumlar[h(self.s, DOC2)]['semantik'] = 'destekleniyor'
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def yaz(self, ad, data):
+        import json as _json
+        f = self.dir / ad
+        f.write_text(_json.dumps(data, ensure_ascii=False), encoding='utf-8')
+        return f
+
+    def test_v1_read_preserves_content_hash_and_validation(self):
+        data = v1_dosyasi({DOC: [self.t, self.o], DOC2: [self.s]}, self.durumlar)
+        f = self.yaz('birlesik.json', data)
+        before = f.read_bytes()
+        kume = R.aday_kumesi([f])
+        self.assertEqual(kume['adaylar'], {DOC: [self.t, self.o], DOC2: [self.s]})
+        self.assertEqual(kume['kayitlar'], data['adaylar'])                      # ek alanlar dahil aynen
+        self.assertEqual(kume['dogrulama'], self.durumlar)
+        self.assertEqual(kume['makale'], MAKALE)
+        self.assertEqual(R.aday_dosyalari([f]), kume['adaylar'])
+        self.assertEqual([A.satir_hash(k['document_id'], k['aday']) for k in kume['kayitlar']],
+                         [k['satir_hash'] for k in data['adaylar']])
+        self.assertEqual(f.read_bytes(), before)                                 # dosya değişmez
+
+    def test_document_draft_format_still_supported(self):
+        import json as _json
+        d1 = self.yaz('a.taslak.json', {'pdf': 'a.pdf', 'document_id': DOC, 'adaylar': [self.t, self.t]})   # tekrar serbest
+        self.yaz('b.taslak.json', {'pdf': 'b.pdf', 'document_id': DOC2, 'adaylar': [self.s]})
+        self.assertEqual(R.aday_dosyalari([self.dir]), {DOC: [self.t, self.t], DOC2: [self.s]})
+        kume = R.aday_kumesi([d1])
+        self.assertEqual((kume['dogrulama'], kume['makale']), ({}, {}))
+        self.assertEqual([k['satir_hash'] for k in kume['kayitlar']], [h(self.t)] * 2)
+        self.assertEqual(_json.loads(d1.read_text(encoding='utf-8'))['adaylar'][0], self.t)
+
+    def test_mixed_sources_and_conflicts(self):
+        v = self.yaz('v.json', v1_dosyasi({DOC2: [self.s]}, self.durumlar))
+        tas = self.yaz('a.taslak.json', {'pdf': 'a.pdf', 'document_id': DOC, 'adaylar': [self.t]})
+        self.assertEqual(R.aday_dosyalari([tas, v]), {DOC: [self.t], DOC2: [self.s]})
+        cift = self.yaz('c.taslak.json', {'pdf': 'c.pdf', 'document_id': DOC2, 'adaylar': [self.s]})
+        with self.assertRaisesRegex(R.IliskiHatasi, 'aynı belge iki aday dosyasında'):
+            R.aday_dosyalari([v, cift])
+
+    def test_corrupt_v1_rejected(self):
+        import copy as _copy
+        base = v1_dosyasi({DOC: [self.t, self.o]}, self.durumlar)
+        cases = []
+        d = _copy.deepcopy(base); d['adaylar'][0]['aday']['kanit_cumle'] += ' x'; cases.append((d, 'satir_hash aday içeriğiyle'))
+        d = _copy.deepcopy(base); d['adaylar'][1] = _copy.deepcopy(d['adaylar'][0]); cases.append((d, 'tekrar ediyor'))
+        d = _copy.deepcopy(base); d['sayilar']['aday'] = 3; cases.append((d, 'aday sayıları'))
+        d = _copy.deepcopy(base); d['belgeler'][0]['aday'] = 1; cases.append((d, 'aday sayıları'))
+        d = _copy.deepcopy(base); d['adaylar'][0]['makale_id'] = 'M-9'; cases.append((d, 'belgeler listesiyle'))
+        d = _copy.deepcopy(base); del d['adaylar'][0]['dogrulama']; cases.append((d, 'eksik alan'))
+        d = _copy.deepcopy(base); d['bicim'] = 'normal-aday-v0'; cases.append((d, 'bilinmeyen aday biçimi'))
+        cases.append(({'adaylar': []}, 'tanınmayan aday dosyası'))
+        for i, (data, want) in enumerate(cases):
+            with self.assertRaisesRegex(R.IliskiHatasi, want):
+                R.aday_kumesi([self.yaz(f'bozuk{i}.json', data)])
+
+    def test_cli_validation_sources(self):
+        v = self.yaz('v.json', v1_dosyasi({DOC: [self.t]}, self.durumlar))
+        tas = self.yaz('b.taslak.json', {'pdf': 'b.pdf', 'document_id': DOC2, 'adaylar': [self.s]})
+        self.assertEqual(R.cli_dogrulama(R.aday_kumesi([v])), {h(self.t): self.durumlar[h(self.t)]})
+        with self.assertRaisesRegex(R.IliskiHatasi, '--rapor gerekli'):
+            R.cli_dogrulama(R.aday_kumesi([v, tas]))
+        other = dict(self.durumlar[h(self.t)], deterministik='belirsiz')
+        with mock.patch.object(R, 'dogrulama_durumlari', return_value={h(self.t): other}):
+            with self.assertRaisesRegex(R.IliskiHatasi, 'raporlarla uyuşmuyor'):
+                R.cli_dogrulama(R.aday_kumesi([v]), ['rapor'])
+        with mock.patch.object(R, 'dogrulama_durumlari', return_value={h(self.s, DOC2): self.durumlar[h(self.s, DOC2)]}):
+            got = R.cli_dogrulama(R.aday_kumesi([v, tas]), ['rapor'])
+        self.assertEqual(set(got), {h(self.t), h(self.s, DOC2)})
+
+    def test_cli_runs_directly_on_v1_file(self):
+        import json as _json
+        v = self.yaz('v.json', v1_dosyasi({DOC: [self.t, self.o]}, self.durumlar))
+        sz = self.yaz('sozluk.json', sozluk({'hastalik': hastaliklar(self.t)}))
+        cikti = self.dir / 'cikti.json'
+        with mock.patch.object(NS, 'pdf_kimlikleri', return_value={DOC: 'x.pdf'}), \
+                mock.patch.object(NS, 'dogrulanan_makaleler', return_value=([('M-1', DOC)], [])), \
+                mock.patch('sys.stdout'):
+            R.main(['kur', '--adaylar', str(v), '--sozluk', str(sz), '--cikti', str(cikti)])
+        out = _json.loads(cikti.read_text(encoding='utf-8'))
+        self.assertEqual(out['ozet']['satir']['makale_hastalik'], 1)
+        self.assertEqual(out['ozet']['satir']['sonuc'], 1)
+        self.assertEqual({e['satir_hash'] for e in out['eslesme']}, {h(self.t), h(self.o)})
+        with mock.patch.object(NS, 'pdf_kimlikleri', return_value={DOC: 'x.pdf'}), \
+                mock.patch.object(NS, 'dogrulanan_makaleler', return_value=([('M-2', DOC)], [])):
+            with self.assertRaisesRegex(R.IliskiHatasi, 'PDF SHA-256 doğrulamasıyla eşleşmiyor'):
+                R.main(['kur', '--adaylar', str(v), '--sozluk', str(sz), '--cikti', str(self.dir / 'c2.json')])
+
+    @unittest.skipUnless(GERCEK_V1.exists(), 'yerel normal-aday-v1 dosyası yok')
+    def test_real_v1_file_read_completely(self):
+        import hashlib
+        import json as _json
+        before = hashlib.sha256(GERCEK_V1.read_bytes()).hexdigest()
+        raw = _json.loads(GERCEK_V1.read_text(encoding='utf-8'))
+        kume = R.aday_kumesi([GERCEK_V1])
+        self.assertEqual(len(kume['kayitlar']), 1755)
+        self.assertEqual(sum(map(len, kume['adaylar'].values())), 1755)
+        self.assertEqual([k['satir_hash'] for k in kume['kayitlar']], [k['satir_hash'] for k in raw['adaylar']])
+        self.assertEqual(len(kume['dogrulama']), 1755)
+        self.assertEqual(kume['kayitlar'], raw['adaylar'])
+        self.assertTrue(all(R.dogrulama_karari(d)[0] == 'kabul' for d in kume['dogrulama'].values()))
+        self.assertEqual(hashlib.sha256(GERCEK_V1.read_bytes()).hexdigest(), before)
+
+
 if __name__ == '__main__':
     unittest.main()

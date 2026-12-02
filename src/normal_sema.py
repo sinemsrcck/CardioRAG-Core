@@ -511,6 +511,80 @@ def sozluk_dogrula(data, icd10_kodlari, aday_hashleri=None, path=KAYNAK_SQL):
     return hatalar
 
 
+# ---------------------------------------------------------------------------
+# Ortak aday okuyucu (ilişki modülü ve sözlük modülü aynı girdiyi buradan okur)
+# ---------------------------------------------------------------------------
+
+ADAY_BICIMI = 'normal-aday-v1'
+
+
+def _aday_dosyasi(path):
+    """Tek dosya -> (bicim, [kayıt], {document_id: makale_id}). Kaynak içerik değiştirilmez; aday dict'leri aynen döner."""
+    from src.rag_aktarim import satir_hash
+    d = json.loads(Path(path).read_text(encoding='utf-8'))
+    if 'bicim' in d:
+        if d['bicim'] != ADAY_BICIMI:
+            raise NormalSemaHatasi(f"{path}: bilinmeyen aday biçimi {d['bicim']!r} (beklenen {ADAY_BICIMI!r})")
+        kayitlar = d.get('adaylar')
+        if not isinstance(kayitlar, list):
+            raise NormalSemaHatasi(f'{path}: adaylar listesi yok')
+        belgeler = {b['document_id']: b for b in d.get('belgeler', [])}
+        say, gorulen = {}, set()
+        for i, k in enumerate(kayitlar):
+            eksik = {'satir_hash', 'document_id', 'aday', 'dogrulama'} - set(k)
+            if eksik:
+                raise NormalSemaHatasi(f'{path}: adaylar[{i}] eksik alan {sorted(eksik)}')
+            if satir_hash(k['document_id'], k['aday']) != k['satir_hash']:
+                raise NormalSemaHatasi(f"{path}: adaylar[{i}] satir_hash aday içeriğiyle uyuşmuyor ({k['satir_hash'][:12]})")
+            if k['satir_hash'] in gorulen:
+                raise NormalSemaHatasi(f"{path}: adaylar[{i}] satir_hash tekrar ediyor ({k['satir_hash'][:12]})")
+            gorulen.add(k['satir_hash'])
+            b = belgeler.get(k['document_id'])
+            if b is None or k.get('makale_id') != b.get('makale_id'):
+                raise NormalSemaHatasi(f"{path}: adaylar[{i}] belgeler listesiyle uyuşmuyor ({k['document_id'][:12]})")
+            say[k['document_id']] = say.get(k['document_id'], 0) + 1
+        if (d.get('sayilar') or {}).get('aday') != len(kayitlar) or any(b.get('aday') != say.get(doc, 0) for doc, b in belgeler.items()):
+            raise NormalSemaHatasi(f'{path}: aday sayıları (sayilar / belgeler) kayıtlarla uyuşmuyor')
+        return ADAY_BICIMI, kayitlar, {doc: b['makale_id'] for doc, b in belgeler.items()}
+    if 'document_id' not in d or not isinstance(d.get('adaylar'), list):
+        raise NormalSemaHatasi(f'{path}: tanınmayan aday dosyası (ne {ADAY_BICIMI} ne belge bazlı taslak)')
+    doc = d['document_id']
+    kayitlar = [{'satir_hash': satir_hash(doc, c), 'document_id': doc, 'pdf': d.get('pdf'), 'makale_id': None,
+                 'aday_sirasi': i, 'bilgi_turu': c.get('bilgi_turu'), 'dogrulama': None, 'aday': c}
+                for i, c in enumerate(d['adaylar'])]
+    return 'taslak', kayitlar, {}
+
+
+def aday_kumesi_oku(paths):
+    """Ortak aday okuyucu. paths: normal-aday-v1 birleşik JSON dosyası, belge bazlı *.taslak.json dosyası ya da taslak
+    klasörü (karışık verilebilir). Dönüş:
+      'adaylar':   {document_id: [aday]}   (aday dict'leri kaynaktaki gibi; iliski_kur girdisi)
+      'kayitlar':  [kayıt]                 (satir_hash, document_id, pdf, makale_id, aday_sirasi, bilgi_turu, dogrulama,
+                                            aday; v1 kayıtları dosyadaki gibi, ek alanlarıyla birlikte, aynen)
+      'dogrulama': {satir_hash: durum}     (yalnız v1 dosyalarından; taslakta doğrulama raporları ayrıca okunur)
+      'makale':    {document_id: makale_id} (yalnız v1 dosyalarından)
+      'bicimler':  {dosya: 'normal-aday-v1' | 'taslak'}
+    Denetim: v1'de satir_hash aday içeriğinden yeniden hesaplanır, tekil olmalı ve sayılar tutmalıdır; bir belge iki
+    kaynakta olamaz (satir_hash document_id'yi içerdiğinden kaynaklar arası hash tekrarı da olamaz). Sözlük modülü kaynak_adaylar için 'kayitlar'daki satir_hash'leri kullanır."""
+    out = {'adaylar': {}, 'kayitlar': [], 'dogrulama': {}, 'makale': {}, 'bicimler': {}}
+    kaynak_belge = {}
+    for p in paths:
+        path = Path(p)
+        for f in (sorted(path.glob('*.taslak.json')) if path.is_dir() else [path]):
+            bicim, kayitlar, makale = _aday_dosyasi(f)
+            out['bicimler'][str(f)] = bicim
+            for doc in dict.fromkeys(k['document_id'] for k in kayitlar):
+                if kaynak_belge.setdefault(doc, str(f)) != str(f):
+                    raise NormalSemaHatasi(f'aynı belge iki aday dosyasında: {doc[:12]}')
+            for k in kayitlar:
+                out['adaylar'].setdefault(k['document_id'], []).append(k['aday'])
+                out['kayitlar'].append(k)
+                if bicim == ADAY_BICIMI:
+                    out['dogrulama'][k['satir_hash']] = k['dogrulama']
+            out['makale'].update(makale)
+    return out
+
+
 def referans_icd10(path=KAYNAK_SQL):
     kaynak = kaynak_oku(path)
     kodlar = set()
