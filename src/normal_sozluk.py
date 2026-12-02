@@ -40,7 +40,7 @@ GENEL = {'symptom', 'disease', 'disorder', 'condition', 'illness', 'sign', 'como
 
 def adaylari_oku(path):
     """Adayların tek giriş noktası; okuma ve denetim ortak okuyucuda (normal_sema.aday_kumesi_oku).
-    Dönüş: [{satir_hash, document_id, sozluk_turu, klinik_bilgi_en, kanit_cumle}]."""
+    Dönüş: [{satir_hash, document_id, sozluk_turu, klinik_bilgi_en, kanit_cumle, kanit_parcalari: [metin]}]."""
     kume = NS.aday_kumesi_oku([path])
     for dosya, bicim in kume['bicimler'].items():
         if bicim != ADAY_BICIMI:
@@ -49,7 +49,9 @@ def adaylari_oku(path):
     for a in kume['kayitlar']:
         aday = a.get('aday') or {}
         out.append({'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'sozluk_turu': a.get('sozluk_turu'),
-                    'klinik_bilgi_en': aday.get('klinik_bilgi_en') or '', 'kanit_cumle': aday.get('kanit_cumle') or ''})
+                    'klinik_bilgi_en': aday.get('klinik_bilgi_en') or '', 'kanit_cumle': aday.get('kanit_cumle') or '',
+                    'kanit_parcalari': [p['metin'] for p in aday.get('kanit_parcalari') or []
+                                        if isinstance(p, dict) and isinstance(p.get('metin'), str) and p['metin']]})
     return out
 
 
@@ -99,17 +101,26 @@ def anahtar(s):
 
 
 def ayir(ad):
-    """'Uzun ad (ABBR)' / 'ABBR (uzun ad)' / 'ABBR' / 'ad' -> (uzun, abbr)."""
+    """'Uzun ad (ABBR)' / 'ABBR (uzun ad)' / 'ABBR' / 'ad' -> (uzun, abbr).
+    'X (ABBR)' içinde ABBR'nin tanımladığı uzun ad X değilse (ör. 'acute heart failure (HF)' -> 'heart failure'),
+    ABBR bu adayın biçimi sayılmaz: (X, None)."""
     m = re.fullmatch(r'(.+?)\s*\(\s*([^()]+?)\s*\)', ad)
     if m:
         dis, ic = m.group(1).strip(), m.group(2).strip()
         if ABBR.match(ic) and not ABBR.match(dis):
-            return dis, ic
+            tanim = uzun_bicim(ic, dis)
+            return (dis, ic) if tanim and anahtar(tanim) == anahtar(dis) else (dis, None)
         if ABBR.match(dis) and not ABBR.match(ic):
             return ic, dis
     if ABBR.match(ad):
         return None, ad
     return ad, None
+
+
+def ortadaki_abbr_sil(ad):
+    """Adın ortasındaki '(ABBR)' parçasını çıkarır: 'Left ventricular (LV) dysfunction' -> 'Left ventricular dysfunction'."""
+    yeni = re.sub(r'\s*\(\s*([A-Za-z0-9-]{2,8})\s*\)(?=\s*\S)', lambda m: ' ' if ABBR.match(m.group(1)) else m.group(0), ad)
+    return re.sub(r'\s+', ' ', yeni).strip()
 
 
 def uzun_bicim(kisa, onceki):
@@ -129,7 +140,11 @@ def uzun_bicim(kisa, onceki):
             return None
         l -= 1
         s -= 1
-    sonuc = SON_NOKTALAMA.sub('', uzun[uzun.rfind(' ', 0, l + 1) + 1:]).strip()
+    bas = uzun.rfind(' ', 0, l + 1) + 1
+    onceki_kelime = uzun[:bas].split()[-1:]               # hemen önceki kelime büyük harfliyse ve kısaltmanın başıysa (ST + STEMI)
+    if onceki_kelime and re.fullmatch(r'[A-Z0-9]*[A-Z][A-Z0-9]*', onceki_kelime[0]) and kisa.startswith(onceki_kelime[0]):
+        bas = uzun.rfind(onceki_kelime[0], 0, bas)
+    sonuc = SON_NOKTALAMA.sub('', uzun[bas:]).strip()
     if len(sonuc) <= len(kisa) or ABBR.match(sonuc):
         return None
     return sonuc
@@ -185,7 +200,7 @@ def hedef_anahtar(k, birlestir):
 # ---------------------------------------------------------------------------
 
 def baglanti(a, tanimlar, birlestir=None, olumsuz_degil=frozenset(), kendi_adi=frozenset()):
-    """Dönüş: ('bagli', anahtar, uzun, abbr) ya da ('inceleme', gerekce, detay).
+    """Dönüş: ('bagli', anahtar, uzun, aranacak_bicimler) ya da ('inceleme', gerekce, detay).
     kendi_adi: kısaltma kalıbına uysa da tanım aranmayan biçimler (ör. COVID-19)."""
     ad = temizle(a['klinik_bilgi_en'])
     if not ad:
@@ -201,10 +216,15 @@ def baglanti(a, tanimlar, birlestir=None, olumsuz_degil=frozenset(), kendi_adi=f
         if len(varliga) > 1:
             return 'inceleme', 'abbr_cok_anlamli', sorted(en_sik(c) for c in tanim.values())
         uzun = en_sik(next(iter(varliga.values())))
+    aranacak = {uzun} | ({abbr} if abbr else set())
+    sade = ortadaki_abbr_sil(uzun)
+    if sade != uzun:                                     # ad_en / anahtar sade; yüzey kanıttaki hâliyle (parantezli) aranır
+        uzun = sade
+        aranacak.add(uzun)
     gerekce = elek(uzun, olumsuz_degil)
     if gerekce:
         return 'inceleme', gerekce, uzun
-    return 'bagli', anahtar(uzun), uzun, abbr
+    return 'bagli', anahtar(uzun), uzun, aranacak
 
 
 def sozluk_kur(adaylar, kayit):
@@ -214,7 +234,8 @@ def sozluk_kur(adaylar, kayit):
     sozluk = {'arayuz_surumu': ARAYUZ_SURUMU, **{t: [] for t in SOZLUK_TABLOLARI}}
     inceleme, cevrilecek = [], []
     ozet = {'aday': len(adaylar), 'islenmeyen_tur': dict(sorted(Counter(
-        str(a['sozluk_turu']) for a in adaylar if a['sozluk_turu'] not in ISLENEN).items())), 'turler': {}}
+        str(a['sozluk_turu']) for a in adaylar if a['sozluk_turu'] not in ISLENEN).items())), 'turler': {},
+            'yuzey_cakismasi': []}
 
     def incele(a, tur, gerekce, detay=None, k=None):
         inceleme.append({'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'sozluk_turu': tur,
@@ -232,18 +253,20 @@ def sozluk_kur(adaylar, kayit):
             if r[0] == 'inceleme':
                 incele(a, tur, r[1], r[2])
                 continue
-            _, k, uzun, abbr = r
+            _, k, uzun, aranacak = r
             hedef = hedef_anahtar(k, birlestir)
             if k in reddet or hedef in reddet:
                 incele(a, tur, 'elle_reddedildi', None, k)
                 continue
-            gruplar[hedef].append((a, uzun, abbr))
+            gruplar[hedef].append((a, uzun, aranacak))
 
         varliklar = []
         for k in sorted(gruplar):
             uyeler = gruplar[k]
-            bicimler = {u for _, u, _ in uyeler} | {b for _, _, b in uyeler if b}
-            yuzey = sorted({p for b in bicimler for a, _, _ in uyeler for p in kanittaki_bicimler(b, a['kanit_cumle'])})
+            bicimler = set().union(*(b for _, _, b in uyeler))
+            yuzey = sorted({p for b in bicimler for a, _, _ in uyeler
+                            for metin in [a['kanit_cumle'], *(a.get('kanit_parcalari') or [])]
+                            for p in kanittaki_bicimler(b, metin)})
             if not yuzey:
                 for a, _, _ in uyeler:
                     incele(a, tur, 'yuzey_bicimi_yok', sorted(bicimler), k)
@@ -263,8 +286,9 @@ def sozluk_kur(adaylar, kayit):
                 eski[v['anahtar']] = {'id': son, 'anahtar': v['anahtar'], 'ad_en': v['ad_en'], 'ad_tr': None,
                                       'icd10': None, 'tur': None}
             e = eski[v['anahtar']]
-            e['ad_en'] = v['ad_en']
-            v['id'], v['ad_tr'] = e['id'], e.get('ad_tr') or None
+            if not e.get('ad_en'):                           # ad_en bir kez yazıldıysa değişmez
+                e['ad_en'] = v['ad_en']
+            v['id'], v['ad_en'], v['ad_tr'] = e['id'], e['ad_en'], e.get('ad_tr') or None
         kt['varliklar'] = sorted(eski.values(), key=lambda e: e['id'])
         kt['son_id'] = son
 
@@ -275,6 +299,12 @@ def sozluk_kur(adaylar, kayit):
                                 'kaynak_adaylar': v['kaynak_adaylar'], 'yuzey_bicimleri': v['yuzey_bicimleri']})
             if not v['ad_tr']:
                 cevrilecek.append({'tur': tur, 'id': v['id'], 'ad_en': v['ad_en'], 'yuzey_bicimleri': v['yuzey_bicimleri']})
+        bicim_idleri = defaultdict(set)
+        for v in varliklar:
+            for b in v['yuzey_bicimleri']:
+                bicim_idleri[b].add(v['id'])
+        ozet['yuzey_cakismasi'].extend({'tur': tur, 'bicim': b, 'idler': sorted(i)}
+                                       for b, i in sorted(bicim_idleri.items()) if len(i) > 1)
         turun_incelemesi = inceleme[n_inceleme:]
         ozet['turler'][tur] = {
             'aday': len(turun), 'bagli_aday': sum(len(v['kaynak_adaylar']) for v in varliklar),

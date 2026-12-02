@@ -8,9 +8,11 @@ from src.rag_aktarim import satir_hash
 from src.normal_sema import referans_icd10, sozluk_dogrula
 
 
-def aday(ad, kanit, tur='hastalik', doc='d1', no=None):
+def aday(ad, kanit, tur='hastalik', doc='d1', no=None, parcalar=None):
     icerik = {'bilgi_turu': 'tani', 'baglam': 'literature_background', 'klinik_bilgi_en': ad, 'kanit_cumle': kanit,
               'sayfa': no}
+    if parcalar:
+        icerik['kanit_parcalari'] = [{'metin': m, 'sayfa': no} for m in parcalar]
     return {'satir_hash': satir_hash(doc, icerik), 'document_id': doc, 'makale_id': f'M-{doc}', 'sozluk_turu': tur,
             'dogrulama': {'deterministik': 'gecti'}, 'aday': icerik}
 
@@ -24,10 +26,14 @@ def aday_dosyasi(adaylar):
             'adaylar': adaylar}
 
 
+def satir(a):
+    return {'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'sozluk_turu': a['sozluk_turu'],
+            'klinik_bilgi_en': a['aday']['klinik_bilgi_en'], 'kanit_cumle': a['aday']['kanit_cumle'],
+            'kanit_parcalari': [p['metin'] for p in a['aday'].get('kanit_parcalari') or []]}
+
+
 def kur_saf(adaylar, kayit=None):
-    rows = [{'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'sozluk_turu': a['sozluk_turu'],
-             'klinik_bilgi_en': a['aday']['klinik_bilgi_en'], 'kanit_cumle': a['aday']['kanit_cumle']} for a in adaylar]
-    return ns.sozluk_kur(rows, kayit or ns.bos_kayit())
+    return ns.sozluk_kur([satir(a) for a in adaylar], kayit or ns.bos_kayit())
 
 
 def ad_en_ler(s, tur='hastalik'):
@@ -156,15 +162,59 @@ class EkKararTest(unittest.TestCase):
         self.assertEqual([len(v['kaynak_adaylar']) for v in s['sozluk']['hastalik']], [2])
 
 
+class DuzeltmeTest(unittest.TestCase):
+    def test_onceki_buyuk_harfli_kelime_uzun_ada_eklenir(self):
+        self.assertEqual(ns.uzun_bicim('STEMI', 'Patients with ST segment elevated myocardial infarction'),
+                         'ST segment elevated myocardial infarction')
+        s = kur_saf([aday('STEMI', 'ST segment elevated myocardial infarction (STEMI) was seen.')])
+        self.assertEqual(s['sozluk']['hastalik'][0]['ad_en'], 'ST segment elevated myocardial infarction')
+
+    def test_tanimlamayan_abbr_bicim_degil_ve_yuzey_cakismasi(self):
+        self.assertEqual(ns.ayir('acute heart failure (HF)'), ('acute heart failure', None))
+        self.assertEqual(ns.ayir('Heart failure (HF)'), ('Heart failure', 'HF'))
+        s = kur_saf([aday('acute heart failure (HF)', 'Admissions for acute heart failure (HF) rose.')])
+        v = s['sozluk']['hastalik'][0]
+        self.assertEqual((v['ad_en'], v['yuzey_bicimleri']), ('Acute heart failure', ['acute heart failure']))
+        self.assertEqual(s['ozet']['yuzey_cakismasi'], [])
+        s = kur_saf([aday('Heart failure (HF)', 'heart failure (HF) is common'),
+                     aday('Hepatic fibrosis (HF)', 'hepatic fibrosis (HF) was graded', doc='d2')])
+        self.assertEqual(s['ozet']['yuzey_cakismasi'], [{'tur': 'hastalik', 'bicim': 'HF', 'idler': [1, 2]}])
+
+    def test_yuzey_kanit_parcalarindan_da_aranir(self):
+        a = aday('dyspnea', 'Shortness of breath was reported.', tur='semptom', parcalar=['dyspnea on exertion'])
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / 'a.json'
+            p.write_text(json.dumps(aday_dosyasi([a])), encoding='utf-8')
+            rows = ns.adaylari_oku(p)
+        self.assertEqual(rows[0]['kanit_parcalari'], ['dyspnea on exertion'])
+        s = ns.sozluk_kur(rows, ns.bos_kayit())
+        self.assertEqual(s['sozluk']['semptom'][0]['yuzey_bicimleri'], ['dyspnea'])
+
+    def test_ortadaki_abbr_ad_ve_anahtardan_cikar(self):
+        s = kur_saf([aday('Left ventricular (LV) dysfunction', 'Left ventricular (LV) dysfunction was present.'),
+                     aday('left ventricular dysfunction', 'Severe left ventricular dysfunction.')])
+        self.assertEqual(len(s['sozluk']['hastalik']), 1)
+        v = s['sozluk']['hastalik'][0]
+        self.assertEqual(v['ad_en'], 'Left ventricular dysfunction')
+        self.assertEqual(len(v['kaynak_adaylar']), 2)
+        self.assertEqual(v['yuzey_bicimleri'], ['Left ventricular (LV) dysfunction', 'left ventricular dysfunction'])
+
+    def test_kayitta_ad_en_degismez(self):
+        kayit = kur_saf([aday('hypertension', 'hypertension')])['kayit']
+        s = kur_saf([aday('Hypertensions', 'Hypertensions a'), aday('Hypertensions', 'Hypertensions b'),
+                     aday('obesity', 'obesity')], kayit)
+        self.assertEqual({v['ad_en'] for v in s['sozluk']['hastalik']}, {'Hypertension', 'Obesity'})
+        self.assertEqual({e['anahtar']: e['ad_en'] for e in s['kayit']['hastalik']['varliklar']},
+                         {'hypertension': 'Hypertension', 'obesity': 'Obesity'})
+
+
 class OkumaTest(unittest.TestCase):
     def test_ortak_okuyucu_ile_ayni_kayitlar(self):
         adaylar = [aday('hypertension', 'hypertension'), aday('AF', 'AF', doc='d2')]
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / 'a.json'
             p.write_text(json.dumps(aday_dosyasi(adaylar)), encoding='utf-8')
-            self.assertEqual(ns.adaylari_oku(p), [
-                {'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'sozluk_turu': a['sozluk_turu'],
-                 'klinik_bilgi_en': a['aday']['klinik_bilgi_en'], 'kanit_cumle': a['aday']['kanit_cumle']} for a in adaylar])
+            self.assertEqual(ns.adaylari_oku(p), [satir(a) for a in adaylar])
             bozuk = aday_dosyasi(adaylar)
             bozuk['adaylar'][0]['satir_hash'] = '0' * 64
             p.write_text(json.dumps(bozuk), encoding='utf-8')
