@@ -1,0 +1,41 @@
+{
+  "bicim": "normal-iliski-inceleme-v1",
+  "aciklama": "İnsan incelemesi gerektiren ilişki alanları. Kalıcı aktarıma girmez: alan NULL yazılır, kayıt inceleme listesine eklenir. Kaynak aday silinmez; sözlük değişmez. 'mevcut' iliski_kur çıktısındaki değerle aynı değilse uygulama durur.",
+  "kayitlar": [
+    {
+      "satir_hash": "9545f830dd71b9f19727b0419307378478ee57e484f866e070737f55f9ec26a6",
+      "tablo": "sonuc",
+      "alan": "tedavi_id",
+      "mevcut": 53,
+      "gerekce": "LOOP sonucu ILR taramasına ait (ILR vs kontrol); OAC yalnız 'Even though OACs were initiated ...' öncül yan cümlesinde geçiyor, sonucun müdahalesi değil."
+    },
+    {
+      "satir_hash": "9545f830dd71b9f19727b0419307378478ee57e484f866e070737f55f9ec26a6",
+      "tablo": "sonuc",
+      "alan": "hastalik_id",
+      "mevcut": 14,
+      "gerekce": "AF aynı öncül yan cümlede ('patients diagnosed with incident AF'); LOOP popülasyonu AF tanılı değil, tarama popülasyonu. Belirsiz."
+    },
+    {
+      "satir_hash": "a5ccb0887f5927c0fc6dc2a0929ae0590254d1a80dd3872d672bd35303e6c367",
+      "tablo": "sonuc",
+      "alan": "hastalik_id",
+      "mevcut": 57,
+      "gerekce": "REVIVED: 'including left main disease' popülasyonun yalnız bir alt kümesi; sonuç left main CAD'e özgü değil. Belirsiz."
+    },
+    {
+      "satir_hash": "eabecd821f48f163834ca8cbea158c1649be228a73d86fc47f20b442ff8749e7",
+      "tablo": "sonuc",
+      "alan": "hastalik_id",
+      "mevcut": 5,
+      "gerekce": "JCPSP Tablo III: değer (72.1%) değişken önemi; bağlantının dayandığı 'AMI Present' hücresi yan yana dizilmiş sınıflandırma matrisine ait, değeri tanımlamıyor. Belirsiz; AMI Absent kardeş satırlarıyla tutarlı olarak NULL."
+    },
+    {
+      "satir_hash": "6345ba8e2207ebbeabf83c831238dfec641910764807a92ccd68e103954ddcf0",
+      "tablo": "sonuc",
+      "alan": "hastalik_id",
+      "mevcut": 5,
+      "gerekce": "JCPSP Tablo III: değer (38.6%) değişken önemi; bağlantının dayandığı 'AMI Present' hücresi yan yana dizilmiş sınıflandırma matrisine ait, değeri tanımlamıyor. Belirsiz; AMI Absent kardeş satırlarıyla tutarlı olarak NULL."
+    }
+  ]
+}

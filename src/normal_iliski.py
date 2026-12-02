@@ -52,7 +52,7 @@ from collections import Counter
 from pathlib import Path
 
 from src import normal_sema as NS
-from src.rag_anlam_denetimi import CLAUSE_BREAK, HEDGE, NEGATION, NEGATION_AFTER
+from src.rag_anlam_denetimi import HEDGE, NEGATION, NEGATION_AFTER
 
 ILISKI_TABLOLARI = ('makale_hastalik', 'hastalik_semptom', 'hastalik_tani', 'hastalik_tedavi', 'sonuc')
 HEDEF = {'tani': 'makale_hastalik', 'semptom': 'hastalik_semptom', 'teshis_yontemi': 'hastalik_tani',
@@ -68,8 +68,28 @@ ETKI_TURU = {'oran / yuzde': 'oran / yüzde', 'sayisal deger yok': 'sayısal de�
              'AUC / C-istatistigi': 'AUC / C-istatistiği', 'diger': 'diğer'}
 ETKI_AYNI = {'OR', 'RR', 'HR', 'IRR', 'ortalama fark'}
 EXCLUSION = re.compile(r'\b(?:exclu\w*|ineligib\w*|ruled\s+out|were\s+not\s+eligible|did\s+not\s+meet)\b', re.I)
-COMPARISON = re.compile(r'\b(?:with\s+and\s+without|vs\.?|versus|compared\s+(?:with|to)|in\s+contrast\s+to)\b', re.I)
+COMPARISON = re.compile(r'\b(?:with\s+and\s+without|vs\.?|versus|compared\s+(?:with|to)|comparing|in\s+contrast\s+to)\b',
+                        re.I)
 NON_PREFIX = re.compile(r'\bnon[-\s]?$', re.I)
+# Yan cümle sınırı (yalnız bu modülde; doğrulama kapısının rag_anlam_denetimi.CLAUSE_BREAK'i değişmez). Ondalık nokta
+# ('HR 0.36') ve kısaltma noktası ('vs.', 'e.g.', 'i.e.', 'et al.', 'cf.') sınır değildir; diğer sınırlar aynıdır.
+YAN_CUMLE = re.compile(r'(?P<kisa>\b(?:vs|e\.g|i\.e|et\s+al|cf)\.)|(?<=\d)\.(?=\d)|(?P<sinir>[.;:!?]|'
+                       r'\b(?:but|whereas|while|although|however|though)\b)', re.I)
+# Bahsin hemen ardından gelen ve varlığı ilişkinin konusu olmaktan çıkaran ek / dönem ifadesi: 'OAC-ineligible
+# patients' (OAC verilemeyen hasta), 'in the PCI era' (zaman dilimi). Meşru tireli biçimler ('FFR-guided',
+# 'CMR-derived', '1S-PCI group') etkilenmez.
+BAGLAM_DISI = re.compile(r'^-(?:ineligible|intolerant|contraindicated|naive|naïve|free|unsuitable)\b|^\s+(?:era|period)\b',
+                         re.I)
+# Varlığın yokluğunu bildiren ardıl niteleyici: 'AMI absent', 'AF was absent'.
+YOK_SONRA = re.compile(r'^\W{0,3}(?:(?:is|are|was|were)\s+)?absent\b', re.I)
+# Varlığın dışlandığı / doğrulanmadığı değerlendirme: 'after a negative or inconclusive evaluation for ACS'.
+NEGATIF_DEGERLENDIRME = re.compile(r'\bnegative(?:\s+or\s+\w+)?\s+(?:evaluation|work-?up|testing|tests?|results?)\s+for\s*$',
+                                   re.I)
+BILESIK = re.compile(r'\bcomposite\s+(?:(?:primary\s+|secondary\s+)?(?:end\s*-?\s*points?|outcomes?)\s+)?(?:of|including)\b',
+                     re.I)
+BILESIK_SON = re.compile(r'\)|\b(?:in|among)\s+(?:\w+\s+){0,3}?(?:patients?|subjects?|participants?|individuals?|adults?|'
+                         r'women|men|people)\b', re.I)     # bileşik tanımın bittiği yer: kapanış parantezi / hasta grubu
+KARSILASTIRMA_PENCERE = 6     # parantez içi karşılaştırmanın iki yanında, kolu sayılan sözcük sayısı
 ABBR = re.compile(r'^(?=(?:[^A-Z]*[A-Z]){2})[A-Za-z0-9-]{2,8}$')     # en az iki büyük harf: 'AF', 'NSTEMI', 'HFrEF'
 
 
@@ -177,31 +197,80 @@ def bahisler(text, varliklar):
     return sorted(out, key=lambda x: x[1])
 
 
+def _sinirlar(text):
+    """Yan cümle sınırlarının [(başlangıç, bitiş)] listesi (YAN_CUMLE)."""
+    return [m.span() for m in YAN_CUMLE.finditer(text) if m.group('sinir')]
+
+
 def _olumsuz(text, s, e):
     before = text[:s]
-    breaks = list(CLAUSE_BREAK.finditer(before))
-    clause = before[breaks[-1].end():] if breaks else before
+    breaks = _sinirlar(before)
+    clause = before[breaks[-1][1]:] if breaks else before
     window = ' '.join(clause.split()[-8:])
+    after = text[e:]
     if NON_PREFIX.search(clause.rstrip('(').rstrip()) or NON_PREFIX.search(before[-5:]):
+        return True
+    if BAGLAM_DISI.match(after) or YOK_SONRA.match(after) or NEGATIF_DEGERLENDIRME.search(clause):
         return True
     if HEDGE.search(clause + text[s:e + 20]):
         return False
     if NEGATION.search(window) or EXCLUSION.search(clause):
         return True
-    after = text[e:]
-    cut = CLAUSE_BREAK.search(after)
-    return bool(NEGATION_AFTER.search(after[:cut.start()] if cut else after))
+    cut = _sinirlar(after)
+    return bool(NEGATION_AFTER.search(after[:cut[0][0]] if cut else after))
 
 
 def _yan_cumle(text, pos):
-    """pos'u içeren yan cümlenin (başlangıç, bitiş) aralığı (CLAUSE_BREAK sınırları)."""
+    """pos'u içeren yan cümlenin (başlangıç, bitiş) aralığı (_sinirlar)."""
     start = 0
-    for m in CLAUSE_BREAK.finditer(text):
-        if m.end() <= pos:
-            start = m.end()
-        elif m.start() >= pos:
-            return start, m.start()
+    for bas, son in _sinirlar(text):
+        if son <= pos:
+            start = son
+        elif bas >= pos:
+            return start, bas
     return start, len(text)
+
+
+def _bilesenleri_ayir(text, mentions):
+    """(kalan bahisler, bileşen bahisi var mı). Bileşik sonlanım tanımının içindeki hastalık bahsi ('primary outcome
+    (composite of death from any cause and nonfatal MI)') sonlanımın bileşenidir, hasta grubu değildir; yalnız hastalık
+    bağlantısında ayrılır. Tanım aynı yan cümlede sürer; kapanış parantezinde ya da hasta grubu öbeğinde ('in patients
+    with …') biter."""
+    kalan, var = [], False
+    for b in mentions:
+        once = text[:b[1]]
+        m = None
+        for m in BILESIK.finditer(once):
+            pass
+        if m is not None and not BILESIK_SON.search(once[m.end():]) and not _sinirlar(once[m.end():]):
+            var = True
+        else:
+            kalan.append(b)
+    return kalan, var
+
+
+def _karsilastirma(text, varliklar):
+    """Yan cümlede ilişkiyi belirsizleştiren karşılaştırma var mı. Parantez dışındaki her karşılaştırma sayılır (önceki
+    kural). Parantez / köşeli parantez içindeki karşılaştırma ('(0.88 events … vs the control group, 1.09 events)',
+    '(PCI 8.7% vs. CABG 6.7%)', '(… Bypass Surgery vs. Angioplasty …) trial') yalnız kollarında varliklar'dan biri
+    geçiyorsa sayılır: ifadenin iki yanındaki ve parantezin hemen önündeki KARSILASTIRMA_PENCERE sözcük
+    ('(with versus without AF)', 'randomized to ILR (0.88 events … vs the control group …)')."""
+    for m in COMPARISON.finditer(text):
+        once = text[:m.start()]
+        acik = []
+        for i, ch in enumerate(once):
+            if ch in '([':
+                acik.append(i)
+            elif ch in ')]' and acik:
+                acik.pop()
+        if not acik:
+            return True
+        n = KARSILASTIRMA_PENCERE
+        kollar = (' '.join(once.split()[-n:]), ' '.join(text[m.end():].split()[:n]),
+                  ' '.join(text[:acik[0]].split()[-n:]))
+        if any(_kalip(f).search(kol) for kol in kollar for forms in varliklar.values() for f in forms):
+            return True
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -240,7 +309,7 @@ def hastalik_bagla(cand, hastaliklar, ozel_aralik=None, kontroller=None, sayfala
                 return None, 'hasta_grubu_sayfada_yok'
         return next(iter(pos)), 'hasta_grubu+tablo_hucre'
     fact = cand.get('klinik_bilgi_en') or ''
-    fm = bahisler(fact, hastaliklar)
+    fm, fact_bilesen = _bilesenleri_ayir(fact, bahisler(fact, hastaliklar))
     fact_pos = {v for v, *_, neg in fm if not neg}
     if fm and COMPARISON.search(fact):
         return None, 'karsilastirma'
@@ -249,7 +318,9 @@ def hastalik_bagla(cand, hastaliklar, ozel_aralik=None, kontroller=None, sayfala
     if len(fact_pos) > 1:
         return None, 'birden_fazla_hastalik'
     ev = cand.get('kanit_cumle') or ''
-    em = bahisler(ev, hastaliklar)
+    em, ev_bilesen = _bilesenleri_ayir(ev, bahisler(ev, hastaliklar))
+    if not em and not fact_pos and (fact_bilesen or ev_bilesen):
+        return None, 'bilesik_sonlanim_bileseni'
     if em:
         ev_pos = {v for v, *_, neg in em if not neg}
         if ozel_aralik is None and fact:
@@ -263,7 +334,7 @@ def hastalik_bagla(cand, hastaliklar, ozel_aralik=None, kontroller=None, sayfala
         same = [b for b in em if lo <= b[1] < hi]
         if not same:
             return None, 'farkli_yan_cumle'
-        if COMPARISON.search(ev[lo:hi]):
+        if _karsilastirma(ev[lo:hi], hastaliklar):
             return None, 'karsilastirma'
         pos = {v for v, *_, neg in same if not neg}
         if not pos:
@@ -382,7 +453,7 @@ def varlik_iliskisi(cand, kind, vid, forms, kontroller):
     lo, hi = _yan_cumle(ev, m.start())
     if not lo <= span[0] < hi:
         return False, 'farkli_yan_cumle'
-    if COMPARISON.search(ev[lo:hi]):
+    if _karsilastirma(ev[lo:hi], forms[kind]):
         return False, 'karsilastirma'
     return True, 'ayni_yan_cumle'
 
@@ -545,6 +616,45 @@ def iliski_kur(adaylar, sozluk, makale_eslesme, dogrulama, sayfalar=None):
     return {'satirlar': satirlar, 'eslesme': eslesme, 'inceleme': inceleme, 'ozet': ozet}
 
 
+INCELEME_BICIMI = 'normal-iliski-inceleme-v1'
+
+
+def inceleme_uygula(out, liste, belge, dosya_adi=None):
+    """İnsan incelemesi listesini iliski_kur çıktısına yerinde uygular: listedeki her (satir_hash, tablo, alan) satırda
+    NULL yazılır, bağlantı gerekçesi 'insan_incelemesi' olur ve 'insan_incelemesi' inceleme kaydı eklenir. Satır sayısı
+    değişmez; kaynak aday ve sözlük değişmez. belge: {satir_hash: document_id} (kaynak aday kümesi). Kayıt kaynak adaylarda
+    yoksa, satır yoksa ya da alandaki değer 'mevcut' ile aynı değilse IliskiHatasi (hiçbir şey uygulanmaz)."""
+    if liste.get('bicim') != INCELEME_BICIMI:
+        raise IliskiHatasi(f"inceleme listesi biçimi {liste.get('bicim')!r}, beklenen {INCELEME_BICIMI!r}")
+    rows = {(t, r['makale_id'], r['satir_no']): r for t, rs in out['satirlar'].items() for r in rs}
+    es = {e['satir_hash']: e for e in out['eslesme']}
+    plan = []
+    for k in liste['kayitlar']:
+        h, alan = k['satir_hash'], k['alan']
+        if h not in belge:
+            raise IliskiHatasi(f'{h[:12]}: inceleme kaydı kaynak adaylarda yok')
+        e = es.get(h)
+        if e is None or e['tablo'] != k['tablo']:
+            raise IliskiHatasi(f"{h[:12]}: {k['tablo']} satırı yok")
+        r = rows[(e['tablo'], e['makale_id'], e['satir_no'])]
+        if not alan.endswith('_id') or alan not in r or r[alan] != k['mevcut']:
+            raise IliskiHatasi(f"{h[:12]} {alan}: {r.get(alan)!r} != beklenen {k['mevcut']!r}")
+        plan.append((k, e, r))
+    for k, e, r in plan:
+        r[k['alan']] = None
+        e['baglantilar'][k['alan'][:-3]] = 'insan_incelemesi'
+        out['inceleme'].append({'satir_hash': k['satir_hash'], 'document_id': belge[k['satir_hash']], 'tablo': k['tablo'],
+                                'asama': 'insan_incelemesi',
+                                'neden': f"{k['alan']}={k['mevcut']} kalıcı aktarıma girmez: {k['gerekce']}", 'karar': 'null'})
+    o = out['ozet']
+    o['inceleme'] = dict(Counter(r['asama'] for r in out['inceleme']))
+    o['karar'] = dict(Counter(r['karar'] for r in out['inceleme']))
+    o['hastalik_bagli'] = {t: sum(r['hastalik_id'] is not None for r in out['satirlar'][t]) for t in out['satirlar']
+                           if t != 'makale_hastalik'}
+    o['inceleme_listesi'] = {'dosya': dosya_adi, 'uygulanan': len(plan)}
+    return out
+
+
 def satir_denetle(tablo, row, sema):
     """Hedef sütunlara birebir uyum: sütun adları ve sırası, NOT NULL (satir_no hariç: sonra atanır), VARCHAR uzunluğu,
     INT alanlarında tamsayı. Dönüş: sorun metni ya da None (kırpma yapılmaz)."""
@@ -617,6 +727,7 @@ def main(argv=None):
     k.add_argument('--hash-esleme', help='semantik sonuçlar için metaveri hash eşlemesi')
     k.add_argument('--pdf-klasoru', default=str(NS.ROOT / 'data' / 'pdfs'))
     k.add_argument('--kaynak-dogrulama', action='store_true', help='kanıtı PDF sayfalarında yeniden denetle')
+    k.add_argument('--inceleme', help='insan incelemesi listesi (normal-iliski-inceleme-v1): listedeki alanlar NULL yazılır')
     k.add_argument('--cikti', required=True)
     args = p.parse_args(argv)
     pdfs = NS.pdf_kimlikleri(args.pdf_klasoru)
@@ -633,6 +744,10 @@ def main(argv=None):
         sayfalar = {doc: pdf_pages(str(Path(args.pdf_klasoru) / pdfs[doc]))[1] for doc in adaylar if doc in pdfs}
     durumlar = cli_dogrulama(kume, args.rapor, args.semantik, args.hash_esleme)
     out = iliski_kur(adaylar, json.loads(Path(args.sozluk).read_text(encoding='utf-8')), makale, durumlar, sayfalar)
+    if args.inceleme:
+        from src.rag_aktarim import satir_hash
+        belge = {satir_hash(doc, c): doc for doc, cands in adaylar.items() for c in cands}
+        inceleme_uygula(out, json.loads(Path(args.inceleme).read_text(encoding='utf-8')), belge, Path(args.inceleme).name)
     with open(args.cikti, 'x', encoding='utf-8') as handle:
         json.dump(out, handle, ensure_ascii=False, indent=1)
     print(json.dumps(out['ozet'], ensure_ascii=False, indent=1))
