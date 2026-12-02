@@ -1,0 +1,2784 @@
+{
+  "bicim": "normal-terim-v1",
+  "istem_surumu": "780e0809aabc",
+  "model": "gpt-6-luna",
+  "sayilar": {
+    "inceleme": 4,
+    "kabul": 304,
+    "neden: kanitta_yok": 4
+  },
+  "sonuclar": [
+    {
+      "satir_hash": "002fc3ac049474cad9d87dd09055f0ef0c0b91c51091d3dec63b25e04b49907c",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "DAPT strategy",
+      "gerekce": "DAPT strategy is a named treatment strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "00b49576083bbec081e84e98ab0958816b03a288fbce92d6a8fa104812126270",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "stage 1, at risk",
+      "gerekce": "This is a named stage in the atrial fibrillation classification.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "01250c4fcf777ef6176286f0558b72cd84fe443db768856a2281eca0e58c4520",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "delta HS troponin I >66.7%",
+      "gerekce": "This is a specific diagnostic cutoff criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "013935564374888ba8b4e5a1a41f5de62ba9af5e4d343bfa0c5f6d1d2b1af268",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "The text refers to tests generally and names no specific diagnostic test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "015fdd04a9169946b568a749d002eaab16d21d9278626e1ebc2226c667bfba44",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "CABG",
+      "gerekce": "CABG is the specific surgical treatment named.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "02cecc1e93ad73f2d947f7711f82412d3f1bfd3a63b968bdb50820d6b5d7d954",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "Clinical encounters describe a general context, not a specific diagnostic test or method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "045dee5f9f0d69684ba8a75a2ac6afc49cd8b1e546d93703041857a2381661a0",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "intracoronary imaging",
+      "gerekce": "Names a diagnostic imaging method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "0528f9814fe2ed54203ba6d17ccbadb69344cf9bc1652ddbc077fc8c51667065",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The sentence presents preventive PCI and a conservative strategy as competing treatment approaches.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "0649116a0b98c3c793b1d53493eb04ea5a73110ccae02ecc047d4037a997549b",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "rhythm strip",
+      "gerekce": "Names a specific diagnostic recording method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "08211cc581b9641800958136f621db8c6c5b98d7ef859f2bb350181867df6e7f",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CCTA",
+      "gerekce": "CCTA is a named diagnostic imaging test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "08867b40839458b77429a383bab46dcaeff25b0f99802f9f573214963fb42fe9",
+      "tur": "tedavi",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "The sentence describes a molecule without naming a specific drug or drug class.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "098355ce80c2dc4393235a5de461dbd99590a38cd784c3bec32b5223d7c676a6",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "OACs",
+      "gerekce": "OACs names a drug class discussed as treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "0ab3f4147f36505b5837d8d8f75241cb43951d570eee5bcc6921ee5cb05040f5",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Digoxin",
+      "gerekce": "Digoxin is the adjunctive treatment named in the sentence.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "0ab7caeb10e94273dadfaffe3fbae0dd9e5f91f2cae88b7596dc153c71e30d3b",
+      "tur": "tani",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Multiple hematological parameters and ratios are listed as equally central diagnostic measures.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "0b5521f0cc16b7a07bd08e89acd2e2409445819c1ac0b720dc6cafc8d5cec757",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Dabigatran",
+      "gerekce": "Dabigatran is a named drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "0c431c9101e05f707b88a3926ff277ea2d49a316003ce909371c9a299925e854",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "blood pressure control",
+      "gerekce": "Blood pressure control is a named treatment strategy.",
+      "durum": "inceleme",
+      "neden": "kanitta_yok"
+    },
+    {
+      "satir_hash": "0c799b2dfcc1017a2cf40f391bdcbaa92a61434f355e5391840af5cb101f3969",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "prasugrel",
+      "gerekce": "Prasugrel is a specific antiplatelet drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "0c8ac544b0b9a250180c3ebc6fc8cfc0c6c2ef537984931b9b86e32552ead32f",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Edoxaban",
+      "gerekce": "Edoxaban is a named drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "0d1d1e644d2d267961cef9230df2788443ea7dffc20148e07cc9bf67ece0cb39",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Catheter ablation",
+      "gerekce": "The sentence names catheter ablation as the treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "0ffccffd3e89bbf61148ff6f640f8699b47f0128fba1589684f982704031453d",
+      "tur": "tedavi",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "FFR-CT is a diagnostic test, not a treatment entity.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "101f7a75635ad1c9b9a8c93d617f7063d14024b2e62ff10252bdc23fc385b560",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "The sentence names an AF subtype and a treatment, not a diagnostic test, method, score, or criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "11201803791f7339b9d3861450b76301a37cf10900c31804e30a97e0025f0851",
+      "tur": "tani",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "ECG findings and cardiac biomarker levels are two equally central diagnostic methods.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "11b45029548650d950ec0938d44c077d9fb2a005d133ae41eddac575ec13714c",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CCTA",
+      "gerekce": "CCTA is the single diagnostic test named.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "12cc1ec655e3127e5ba378ad4d6a9a0190bc2e41455ddeb7d154158672719c66",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "colchicine",
+      "gerekce": "Colchicine is the specific treatment named.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "12ff5afb5343619ea483a39cb8db367766b145e9ff41407867babfcf707984d3",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Lifestyle and risk factor modification",
+      "gerekce": "The sentence centers on one named preventive strategy; the listed items are its components.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "151e5ecd4bb22b7af3e5472bf5fbeafefa228dc7eb05b5f9c4784500cc8a0c28",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Thrombospiration and antithrombotic therapy are two equally central treatment entities.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "1683a1400df721521a1fa820f468214a6e910d3ac65549d1f8a5da4ccee52ffd",
+      "tur": "tani",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Both coronary flow reserve and index of microvascular resistance are equally central diagnostic tests.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "171ea9ddd8c13f5b13e0aebdb7000e0bc382df71b00a9feef29e6c5f7afb072d",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Dihydropyridine",
+      "gerekce": "Names a drug class.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "174487594b449a3538e59ea68095e7ef0da6a7bbc1adc11106f0880c7faa957a",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "OACs",
+      "gerekce": "OACs names a drug class discussed as a treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "180e1da3d05e2925ad5a56b2f6672fc42060469142a975db8fdf8611356d183f",
+      "tur": "tedavi",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "The sentence describes a general approach without naming a specific treatment or procedure.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "19dc6da3d3f0d4a7c0f8dcab7c5228f0d81a7cf32f06f6c791b242edf3553417",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "mitral valve gradient <5 mmHg",
+      "gerekce": "This threshold is the stated diagnostic criterion for mild mitral stenosis.",
+      "durum": "inceleme",
+      "neden": "kanitta_yok"
+    },
+    {
+      "satir_hash": "1c27ee4903938a852257ae982345957aa360ef1474f4f31b3a942be00fd57a85",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "alcohol consumption",
+      "gerekce": "Alcohol consumption is a lifestyle behavior targeted for reduction.",
+      "durum": "inceleme",
+      "neden": "kanitta_yok"
+    },
+    {
+      "satir_hash": "1c44d78a8edf4bdb1252e514f23dfb9aaa62a998364ebb96f91c6a8d0a1fe569",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Antiarrhythmic drugs and catheter ablation are presented as alternative treatments.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "1c5ed5b3337b9d631094e53b44e1255f0f176b5d3e955ad3b3b0d4c98c85d1b7",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CT",
+      "gerekce": "CT is the named diagnostic test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "1c6c53f6e648db07ab985e43b5c70e485aad4294b33893842072c555d500ac98",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "ultrasound",
+      "gerekce": "Ultrasound is the diagnostic imaging method used for carotid artery evaluation.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "1c8dd30380deceeb4b3554139c2cbf5fe187ac5b8078cf52bd90605dd25a0b4c",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "delta HS troponin I >47.2%",
+      "gerekce": "This is a specific troponin change threshold used as a diagnostic criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "1d582a7712252cb89df411ef6576df993d5dc8155fb9b8a679052098be14253b",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Rhythm control",
+      "gerekce": "Names a treatment strategy; the listed interventions describe its components.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "1f4a5a03d53000d5381d9a2de30247a92e3b25a14abd8d96711883881dae0b2a",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Catheter ablation",
+      "gerekce": "The sentence names one treatment procedure.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "1f99509dd1ed34f9bdba2c1014d84cedc3fa7034ddde71bd8437db3e6296bf54",
+      "tur": "tedavi",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "The sentence describes intended effects but does not name a specific treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "20e08fc4d2a0651d683a7b5ae251f5eb3832de6af02b61ba2a100319d2045e89",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Warfarin",
+      "gerekce": "Warfarin is a named anticoagulant drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "241fbba3b883b22098b588e98bfff5113f3ad4405616736a5c8500e682e2e899",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "DAPT with clopidogrel",
+      "gerekce": "Names a specific antiplatelet treatment regimen.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "247096865f719d54af97196f611ac6eb1da8ca0f7ad17cc2d5a5a48f0620c53c",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Anticoagulant medication",
+      "gerekce": "Names an anticoagulant treatment class.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "24c4942d32dc6848083d60084ed4a53ba8d1c704eb3fb0e777e8bc2278196224",
+      "tur": "tani",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Two diagnostic criteria, fasting serum glucose and HbA1c, are equally central.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "24da6826dbfd9528b3e6900281544b7101ed3f868b052991c59186c20eb6b907",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "warfarin",
+      "gerekce": "Warfarin is a named anticoagulant treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "270ed64e774122d6cce94c4b43de0b1334a75bd31beee498e18e6d67fa7dfeae",
+      "tur": "tedavi",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "Medical therapy is generic and does not identify a specific treatment or named strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "27307afbf5108a94392dbc3ace13985bc27d79a57a1884b9fe6c2ff04f8119aa",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "dual antithrombotic therapy (DAT)",
+      "gerekce": "A named antithrombotic treatment strategy is the main entity.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "279916ae1f6218431e4f2934b1e64be6ad1d3030eb2d444dcc4d3023e3ee24bb",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "Describes a pathophysiologic mismatch, not a diagnostic test, method, score, or criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "27e3b8fcc11516778f92f3bfa260a6bd670fd32c1bdca8665ffd3ebe823f509f",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "carotid Doppler ultrasonography",
+      "gerekce": "Names one diagnostic imaging test.",
+      "durum": "inceleme",
+      "neden": "kanitta_yok"
+    },
+    {
+      "satir_hash": "290201bbc0fe7f7ce2a1666a7b6bda66148975d4e044f138e69678fe3267d6df",
+      "tur": "tedavi",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "The sentence describes potential assessment markers, not a treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "2c1bc40f62418c4e5d187214df32a539f1544d5b5a38100472356287ccacf579",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Rhythm control",
+      "gerekce": "Rhythm control is a named treatment strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "2cc4af2a59c11be69c90904aeeb536a8aa653b333af53fb8254c8658d05056b7",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "wearable monitor",
+      "gerekce": "Names a diagnostic monitoring device.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "2ce3feec2f88192ddb953fcbcd1229e9a501dbe1e560afa7ae54891f1eb9a550",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Comprehensive care",
+      "gerekce": "Comprehensive care is the central named treatment strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "2d137e0f34302adba1fbf5d9589ddb481c4fb7bc849ecdd245592d0795c3a695",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "This describes stenosis severity, not a diagnostic test, method, score, or criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "2dc330da26486dfddf1d370e46d10f3dddd793fd03d7da32b73f8c5d274fa23e",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Calcium channel blokers",
+      "gerekce": "Names one medication class.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "2dc795a963528966a4a93f0add9773ec2a6af99de6fbe168de221322c24ca70d",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Monoclonal antibodies",
+      "gerekce": "Names a drug class used as treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "2df4929d85ddc4c9840ea50dbfad438cb06172dfc6ce077eb80065c15c4756f3",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "OACs",
+      "gerekce": "OACs names a drug class used as treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "2e1fcf24e0df8bd4111169b414bb07a85c84c1e2775cd04ab9a00d8aa236b63e",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "interrogation of cardiac implanted electronic devices",
+      "gerekce": "Device interrogation is a specific method for detecting atrial fibrillation.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "2e5ceb83a94d5547555ee1f55036d62047615c653a17a6c3bf6398e3b3e022cb",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "paroxysmal",
+      "gerekce": "Names an AF classification category.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "2f9d09597784998f39631d9fa9980d4f86fe15225faea748384a78cbd576b4e1",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Statin",
+      "gerekce": "Names a drug class.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "2fb749499ac5f6954440e7aa86917175ca8b9fe8c61d380bd1573024b2fe5ea9",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Robotic-assisted PCI",
+      "gerekce": "Names a specific interventional procedure.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "2fe703bc272c1e876a2a531c98999de05cc70a58f049354845a98750a4d227ab",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "cardiac implanted electronic device interrogation",
+      "gerekce": "Names a specific diagnostic method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "30ecea9844f7cfc386b2c7b0476874e597e2763decefe37da3697a4dfd476001",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "The sentence describes a principle but names no specific diagnostic test or method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "3234e0ea616d8610e251d947be1e9d953e677ec443bc52f81b4f6ae34749a5ca",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "blood pressure measurements",
+      "gerekce": "Blood pressure measurement is the specific diagnostic method described.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "3284f878ef84bf9526c18c67824cbcf3ee99c2d9534d10874a1eaa0229df03c7",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Off-pump CABG",
+      "gerekce": "Names a specific surgical procedure.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "32bd3f8a1e727b5b27c9ec0d42c46bce6deeef4bdc6cc1382282a34ff91980cc",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "optical coherence tomography (OCT)",
+      "gerekce": "Optical coherence tomography is the named diagnostic imaging test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "34785c79a89c7c019d46faae399ed71bf605e1312ae51b6886e3b6cb4e0ac160",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "rivaroxaban",
+      "gerekce": "The sentence names one specific medication.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "3508f1f5e4e9f07f6a0e0c812a4543073b4890bbce7104d5b48f160ce016b7da",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "medical therapy",
+      "gerekce": "Names a treatment approach.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "3590431865fec58f63ff071df79bce06473ca4157863d63ac5895b17003cd1a3",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Acetylsalicylic acid",
+      "gerekce": "A specific drug is named.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "35963da42ceffc75a8fb5fb98f3e090b43094d493732007194955bb48e2c17f3",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CCTA",
+      "gerekce": "CCTA is the single named diagnostic test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "36fab5c6977d06a1350b841fe80c9388d78ac504b5fd683acdeec6010cff1d65",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "Coronary magnetic resonance angiography (CMRA)",
+      "gerekce": "Names one diagnostic imaging test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "3820010eeb25e555eb72d82c8e7b99ffaaa50325e94b025ecfecbf617cbf66c3",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "ticagrelor",
+      "gerekce": "Ticagrelor is a specific drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "38f762577762ac634ef1303d198dd19cc7e48ab8d94c1e51b4272612ce6b4fab",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "anticoagulants",
+      "gerekce": "Names a drug class used as a treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "39cbab2696314b5a6666e6466aa3298fdb0e42b70ee0adf2212def77a2938ed8",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Two treatment classes are presented as alternatives.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "3a131420148a31d6235fa7304d17b9f9b1362fe80fef8735fef0ddb995bce756",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "PPCI and thrombolysis are two treatment entities compared in the sentence.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "3c47feb00d66bb0fbb088d495e92a63cf2e018e05a596438b853d2de05b566d0",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "The text names imaging equipment, not a specific diagnostic test or method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "3cf1dcd2c1ca7f4250ac35b7b338764c56d3a8bac4ce52c33630ecd748ad329a",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "asymptomatic atrial tachyarrhythmias with atrial rates >190 beats per minute",
+      "gerekce": "This phrase states the diagnostic definition threshold for atrial high-rate episodes.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "3e272717d45b94c9422dd6ddd4908b515c98300c45e71110e733e3bc484b2d28",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "cangrelor",
+      "gerekce": "The sentence identifies cangrelor as the treatment under consideration.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "3f59df9c818fef7b9920da1f5829604a0405f48262c1d4994e30bac9bd039edf",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Two treatment classes are listed with equal centrality.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "3f8e8e7d172c54d1e72871eb96b61bc43b597c35dd5dbc50ef8948e0572b095b",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Nondihydropyridine",
+      "gerekce": "Names a drug class used as a treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "3fdb690aa20be4df2f14d85db45d408e247ce5484ab141ec7777bc30c0e30492",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "It describes a troponin result and its interpretation, not a named diagnostic test or criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "408e41f941f6c7992b42270f01789504db60527cba746ee2b1d7f74648071d32",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "speckle-tracking echocardiography (STE)",
+      "gerekce": "Names a specific echocardiographic diagnostic method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "40d0875a742fef035d3188151fca4beaefd0b306a5b013a45e7cf3dbaf1d6478",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "PPCI",
+      "gerekce": "PPCI is the primary treatment; CABG is mentioned only as a conditional alternative.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "40f3b88b441e51ef5414f0bf66f832f1bd8c57853f10dc36c0a2055ebfdf4474",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Nondihydropyridine",
+      "gerekce": "Names a drug class used as a treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "4166cbf69ae0539893d80d9579396005d444abf7e61b5d39bba8a9b2727b702d",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "physiology tests",
+      "gerekce": "Names a diagnostic test category used to guide revascularization.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "419268d5a9444c217326d0066fa9d353cfa656644511992eb080e0580c1be630",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "Stage 3 AF",
+      "gerekce": "Names the specific AF stage in this diagnostic classification.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "4220183c5de8942f34e764ef665d18c1b8b40470c78da24806c214ff591c818b",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "internal carotid artery PSV of ≥ 230 cm/s",
+      "gerekce": "This PSV threshold is the diagnostic criterion defining stenosis.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "42dde48bf841ecde7e2499d9cdd31ebeeed49b42a5106c463b316a3052daa059",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The sentence presents primary PCI, fibrinolysis, and CABG as alternative treatments.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "4306d6cade79c4cebf14b96fdb3bfa0463e732231439b81b2ec9e347582f230b",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Rivaroxaban",
+      "gerekce": "Rivaroxaban is a named drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "443115b998ea6182363aed08e79ce5ec4050fa12c980e1cd5912e1aad661ec3f",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "ligh densisity lipoproteine value was determined to be higher than 130 mg/dL",
+      "gerekce": "This LDL value threshold is stated as a diagnostic criterion for hypercholesterolemia.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "44b45250724afd50e4328c8b885a80e0cc0e5ea2ba561be58ceda1f648ca525f",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Aspirin",
+      "gerekce": "Aspirin is a specific antiplatelet drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "4515c735c240bd07016e5f1c8b9fbbee2694b6919cdea0a157c0371dbf9edce2",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "modified Simpsons method",
+      "gerekce": "A named method used to determine left ventricular ejection fraction.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "457d6b36065f919244e872bae612867d8beda72199a7538d6971718c3de7103c",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "DynamX Bioadaptor",
+      "gerekce": "Named bioadaptor device.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "4626f31675ec50c392d35c1f1f8c90607fa88b1726d1e495fa861fdc57c07da9",
+      "tur": "tedavi",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "“Preventive therapies” is general and does not name a specific treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "466fa80756d7050e92d6c43ae459c4fad159f01378838da02862eea59ea1e38d",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "12-lead ECG",
+      "gerekce": "A named diagnostic test is specified.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "46c8510c0b823d70fbc35f4e03c7d622b2d58f8272d75edb8923d6021ba295bf",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "CABG",
+      "gerekce": "CABG is a named surgical treatment strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "4758ca1f46ed3d4614d042c7a196705c326a38e5771eb833a6c87883974bc108",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "PCSK9",
+      "gerekce": "PCSK9 identifies the therapy; “long-term” is a duration modifier.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "47cf14aaf7c9ac39ab618a604bc3729710d420cc0d02c1e9dbac4b0ed933c6f7",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "carotid endarterectomy",
+      "gerekce": "Names a specific surgical procedure.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "47ee5585e41399d9bd824c3544e13c9d7c62b770d965388334c93bd2e3857a97",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The text names multiple stent treatments without establishing one as the main entity.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "47faf233ce911c9c24d87f9ebefedf8a345f7dafad89f89f30c78e13a04fa283",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "invasive strategy",
+      "gerekce": "A single named treatment strategy is specified.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "4af001b46f20b6d7f67ebb19157d9c0e12b925e0d86518359686499b1cac1287",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The sentence contrasts two equally central treatment strategies.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "4c426982ad2fe449b388c0675c506053b29a17b3c2eeda70ba462b21a8d82bb6",
+      "tur": "tedavi",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "This describes drugs by their intended effect but names no specific treatment entity.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "4ca96a035dff0ed47fb42e4d307943b400a40e754f759c38a607479c0da853fc",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "lifestyle and risk factor modification",
+      "gerekce": "This names a specific lifestyle intervention strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "4e35641339ee139ed09174ad8481a30bbf12741c4d7a09073c792621d54ad107",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "stress-testing",
+      "gerekce": "Names a diagnostic testing method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "4ed199bd3d21472de205bdf2de26b6ef17e9c3854fb11aaa5ffb17c77306017e",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "DCB technology",
+      "gerekce": "DCB technology is a named treatment device strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "504575b327a7a363ca6af487e987b7483e14d3e5e3082cf7f5d4a63ae4247fbe",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "fibrinolytic agents",
+      "gerekce": "Names a drug class used as treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "51282c2f595c4ac820579ba2e2f6b618f1a25fa8c17a25a9af71bdc1e3929de4",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CAC scoring",
+      "gerekce": "CAC scoring is a named diagnostic risk-stratification method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "523bb4183b585f8e015fd1e71f47799d88bda9d32d4dbf185a34996546bcc85a",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "AF episode lasting >1 year",
+      "gerekce": "This duration threshold is the diagnostic criterion defining longstanding persistent AF.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "532ac4472f5ba529bd60791b27868630f6091f9270748712e79e55a0d7a9e473",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "optimal medical therapy",
+      "gerekce": "Names a specific medical treatment strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "58034b1d0da6a56dffb4730bc77c5e923917696ae2e329f5d80043a27439ac29",
+      "tur": "tani",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "ECG correlation and ECG patch monitoring are presented as alternative confirmation methods.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "59c88c5ff3c37546a1901c14454530833e7622954dcd0f1d4e1098f7068b7d63",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "parenteral anticoagulation",
+      "gerekce": "The sentence recommends parenteral anticoagulation; PCI is timing context.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "5a2e6746f20179b6c91dbfb8336c228f42ffe6656726dfb2af5539228a31ffe3",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "echocardiography (ECO)",
+      "gerekce": "Echocardiography is a diagnostic imaging test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "5ca9d40d227ff05c306790d0dee36b2bebb0f47e0895630495910d0cf398f8b2",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "revascularization strategy",
+      "gerekce": "Names one treatment strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "5d3bb2d7196b6843c1d7bd5b72f19df44bf4633a83e6edf9077a5e30bdb93505",
+      "tur": "tani",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The sentence lists multiple diagnostic imaging tests without identifying one as the main entity.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "5d625f15bfdeb1a1e5e969ae122b022cd28ad05d490de5e75050a46d8bcc105d",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "Describes an ischemic event, not a specific diagnostic test, method, score, or criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "5da661ddb51d79e871fd6167c6be4dd3fb1ff954a1158a4810ecdb78244c7098",
+      "tur": "tani",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Electrocardiography and cardiac biomarkers are two distinct diagnostic entities.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "5e298e311b1f753580a3e6c87a00d67ed6ff1ec721a984d57899c35c6278d9e1",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "dabigatran",
+      "gerekce": "Dabigatran is a named drug treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "5ec09b3858e53f969f90e07c2c0bc92d3948d0d79bcc5f3e81405738567f59fd",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Inclisiran",
+      "gerekce": "Inclisiran is a specific drug treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "5ec13d518665826c9019fd426088d000b473491b5ec746c318afb0ab7849f832",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Lifestyle and risk factor modification",
+      "gerekce": "Names a single lifestyle intervention strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "5fe5c37d5b031d2909d4861c3f0fb31673922307e239efdd123e41646572f501",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Drug-coating balloon (DCB)",
+      "gerekce": "A drug-coated balloon is a named interventional device.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "6160993e6c52ca1af68e319094c8fc43ea129aff3194d00fcaeb17806e3e88c4",
+      "tur": "tani",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "ECG and echocardiography are multiple diagnostic tests of equal centrality.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "617a57c68ffdb77ebbb1bbedef6dbff3143b9d101824c3fd3bdbeb0f8a0f4876",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CCTA",
+      "gerekce": "CCTA is a named diagnostic imaging test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "61c38e87251528215877415d000710bc7026d0f50bc9cab99e73eb9c90562645",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "Describes observations used for classification, not a named diagnostic test, method, score, or criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "6330a89f12daf1a339aa67cd74891a1dbc753fad536fbcda7113f1933579b79c",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "perfusion CMR",
+      "gerekce": "A named diagnostic imaging method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "6345aded85e1aae2cd5fe2fdf63598dfaadd1c9c53ad1604aefbe7cbd48c253b",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "OACs",
+      "gerekce": "OACs names a drug class recommended for stroke prevention.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "63a47c6e6eed297ff8a71b36269bbb8c0f0f71135d7047ff2e5839f688d91dac",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Rate control",
+      "gerekce": "Names a specific treatment strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "64641ab5dfd26703e8e53c0b1503088e3c5b70c7324fb27a5cccb9580f4e5e0f",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "persistent AF",
+      "gerekce": "Persistent AF is a specific AF subtype used for diagnostic classification.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "64e32ad8fd0a635991c229dc4784e1e94594b942306f753c889632e7bb537f92",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "DAT",
+      "gerekce": "DAT is the recommended default treatment strategy; TAT and NOAC are contextual.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "65a747d3bc4716e3552bb9d92dd64dbd774e00a866cc31954162cf0106e052ae",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Warfarin",
+      "gerekce": "Warfarin is a named anticoagulant drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "65d47b5fb1aa23f486cfd49969b98a967fd25c82787d8d40177628e991f1eabf",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "statin",
+      "gerekce": "A statin is a specific drug class; intensity is a descriptive modifier.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "65ee16e75bb61344a147d06c1f343857664e69d8a5f34577463aed30fdc22e0e",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "rhythm control",
+      "gerekce": "Names a specific treatment strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "66595cea017bcf790622b61563cdc17e370614bc21deceb0b287e627f60657c0",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "chemiluminescent immunoassay two step immunoenzymatic (sandwich) method",
+      "gerekce": "The sentence describes a specific diagnostic assay method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "678cc232d03e0a24b18c91b1b92a9b33e58885e0a56ff36112a6159edcbc0d54",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "bivalirudin",
+      "gerekce": "Bivalirudin is a specific drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "67e5891b88d411a96e595b1e284037944a7c830fa5cbec82bb5cff0bd6fd7e43",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "stage 4 AF",
+      "gerekce": "Names a specific AF stage; rhythm control is a treatment strategy, not a diagnostic entity.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "6b1d9ebc277d5563e9b63b399d29011ed102d8c16eedeeb35386e16bdd514fa0",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Bioresorbable vascular scaffolds (BVS)",
+      "gerekce": "The sentence focuses on bioresorbable vascular scaffolds as a device.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "6b2480b92d309d0a82eb7fb9e3bfe589dcdf28354825d45d8caa4fdaaff85909",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Two treatment classes are listed with equal centrality.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "6cb8c0cd67c1fd69c9346e2aaba6cc0e121a7a282aa37f464e303e87eab11486",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "140/90 mmHg",
+      "gerekce": "This blood pressure threshold is a diagnostic criterion for hypertension.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "6e233f1e820f54f49a8e756e8d47d5d167c4572cee18e7686c0e3cc4a28dc462",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "unfractioned heparin (UFH)",
+      "gerekce": "A named anticoagulant treatment is specified.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "6f34281e76acd58d94e469017e96b72e91dc6dd7fd7ff877f1171b558b10c8ab",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "The sentence refers to diagnostic methods generally without naming a specific test or method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "6f61a2b59c04f376b1347a975f06d6da6742b87b27fc1d41041e67ab89a4dea2",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "12-lead ECG",
+      "gerekce": "A 12-lead ECG is a specific diagnostic test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "6fd6930f40ce3d231a7af9ec55f1ead7020ce87256bafac3db758e617840f194",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The text names multiple treatment classes without identifying one as the main entity.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "707374a692e7cb5676afcae9a128101cb1dfd6f75be9a7855f0c49e5af278570",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "PCI",
+      "gerekce": "PCI is the named revascularization procedure.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "70889777667f6a45037d2e4af143f5dca30856afaffcf926b14ed567b183860a",
+      "tur": "tedavi",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "AF surveillance and monitors are diagnostic, not treatment entities.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "70fbb7b672b67fe47bd118d0da82648dfd6ec1b7383bae428fd1b7a3ed5c4a40",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "invasive revascularization",
+      "gerekce": "The sentence presents invasive revascularization as the treatment; PCI and CABG clarify its options.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "73bc4c7dc099cf1ccd933b9a39b7d3ec5171102200f6ebc9754eab3fce271a52",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "anticoagulant therapy",
+      "gerekce": "Names a specific treatment class.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "73f4eaf1163a291d4e2f62e7c072a0e41f191a0f5b6b3b7ca0d282d72152857f",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "PPCI and fibrinolysis are presented as alternative treatments.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "76cb4071f2b06f342a2458cc15ae1f7a75b235ac8258864f87c62d905fe30aca",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "FFR > 0.80",
+      "gerekce": "This is a diagnostic threshold defining non-flow-limiting coronary stenosis.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "76db502d64eb3eb6d8d3311965c13dd5f763a6c489e804a1cc74b272b4aa8912",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Apixaban and rivaroxaban are both named treatments.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "7729c3f332b4036b78c4c6e6a9e29cb84fe3a3ac6cd9b7f58eb22a0a2282197e",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Apixaban",
+      "gerekce": "Apixaban is a named drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "787e87b45647ba8f633bfb575fd95ba09340be2298a3a6a63ab4e633f0482ec2",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "minimizing the implantation of metallic materials",
+      "gerekce": "This describes a procedural strategy to reduce metallic material implantation.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "7a0cf1510073a703b1dc7b6533ee089738fccb08697e89520abbff27d2f21a63",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "open-heart surgery",
+      "gerekce": "Open-heart surgery is the single treatment entity mentioned.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "7ab6d0d9821207549de47a113e25c92e97376c4ff93360d044cb4ef02ea2c023",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Calcium channel blokers",
+      "gerekce": "Names one medication class.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "7b79ed80e4ea4462b461615963962a24e3a576cd4b2b6cddb96a6bc0daa4d87c",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CT",
+      "gerekce": "CT is the diagnostic test being evaluated.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "7bdc19ef84a34628286a7f252c2e17536b427a4dfe6d2bb0f43cec4a85ab4102",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "implantable loop recorder (ILR)",
+      "gerekce": "Names a device used for continuous heart rhythm monitoring.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "7d07735f236f14e72eaba2bc4bc25c6766896915513f59308adc1d4a1827bddf",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "Describes a general diagnostic approach without naming a specific test, method, score, or criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "7d778da3ba26b6ea4ae744f18e4459fc6cadaee3d523717c42f4bf4045b0456a",
+      "tur": "tani",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Troponin testing and ECGs are both mentioned as diagnostic tests.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "7d860cc3776d49767e1d5945885e5023c760ebd4a0cc41ce8a578f58907a19d7",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "FFR",
+      "gerekce": "FFR is a named functional diagnostic measure used to define lesion severity.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "7df346020ede33748f3b7ee34bf32f2c7e63379674901b0d791c1d93ad0efa40",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Anticoagulant medication",
+      "gerekce": "Names an anticoagulant treatment class.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "7ea7517d40d77d9fec2b248ac3c81bb0b440fe731516e9421ff4d47b53da028c",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Weight loss",
+      "gerekce": "Weight loss is a lifestyle intervention.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "7f762094e54fe9612da41ba41402ad61b83e16bee4344131f847e30e5d47fe79",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "FFR",
+      "gerekce": "FFR is a named diagnostic measure used to define lesion severity.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "804ebbc95f070ccb6506a3262834b6b9f42c730cee2ac6902809b9cb1ab30b19",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "The phrase describes timing during PCI, not a diagnostic test, method, score, or criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "80f3d9f18e99b95a820497d1fb9139caf874c5d0abc8640640c2eb366edc288c",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "conservative management",
+      "gerekce": "A named management strategy is a specific treatment entity.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "81f4a0c3dfc0c4d3bc8a1995dfa07142c3346727225047384822a3c5921a4549",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "The text describes alcohol use associated with AF risk, not a diagnostic test or criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "837fbabfb340456ff98feaaebedbafc7063ad90b2348ba9987a3105f1f09e5ef",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "type 2",
+      "gerekce": "Type 2 is the diagnostic subtype being defined by the oxygen supply-demand mismatch.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "84e53db232e68ae7a412ab89ffac8eadc10a42154df3776084e91e543fd3fe9a",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "rate control",
+      "gerekce": "A named management strategy is the single treatment entity in the text.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "851a61bb493303641b5ed996efe70949083f2565bd67dcaec1f987210c5d545f",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Two drugs, flecainide and propafenone, are equally central.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "8527b3d715db0092995ec25836f3f4071ccf3aaa4e03659039e2a517d6ea8c0c",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "lifestyle and risk factor modification",
+      "gerekce": "A named lifestyle strategy is the central treatment; the listed factors are examples it addresses.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "85bbebc846cdf722edda65bd91bddb3e239d5c19179979802fb62704460750c9",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "The sentence names radiotracers, not a diagnostic test or method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "85f43c1200acbabfcacfcc9b549d299454cf0eda11348173d7a920f9e66db970",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Totally endoscopic coronary artery bypass",
+      "gerekce": "Names a specific surgical procedure.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "8651cdda437f0ae0e68ea6738cc357ba476941df0644d7fa7d7230b7212c23ad",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "delta HS troponin I >148.3%",
+      "gerekce": "A specific troponin delta threshold is named as a diagnostic criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "876f51934d19abe29201d8061d66f6c6ddbc85d9ec13b61faf7c47358e4a3399",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "evolocumab",
+      "gerekce": "Evolocumab is a specific drug treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "8808579a4e891fc05f90a50198c676d1c072866554cd9c727d62790a30d988de",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "preAF",
+      "gerekce": "Names the stage 2 diagnostic category.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "882bcfa7acb9e778956b7b0490c730c2405580688feb5b9078416e9320866192",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CCTA",
+      "gerekce": "CCTA is the named diagnostic test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "8929e314d23cff1cea63ccb2d79bfbe15e0d18ad23b340b366d8e36c19d9e6b0",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Beta bloker",
+      "gerekce": "Names a specific drug class.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "8ab4f5f5fc55e0c79f6a3ded03a028432816900c5204380df3a10d731ee490f2",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "cangrelor",
+      "gerekce": "Cangrelor is a specific intravenous antiplatelet drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "8af96101c801b2890b6738d977c3e0144b607be604e9f9902b1cc021ebe8578d",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "stress test",
+      "gerekce": "A stress test is a specific diagnostic test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "8c790e09b176bf5588427d6878bedf4152573d0fef2661a50cfc21dd6220107a",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CAC testing",
+      "gerekce": "Names one diagnostic test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "8da7ee7b47992bbcce6727e4f239524d2c3262262bdd2ff1e1cf0756905d7411",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "EXERCISE ECG",
+      "gerekce": "Names a specific diagnostic test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "8e415e4ab6b2924495a58da615f85d77fe22a2513de9561a71a312bc371dc425",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "complete revascularization strategy",
+      "gerekce": "A named treatment strategy is explicitly stated.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "8e8f4f9bfe8acb7a24867e06d24866333cf20acbd42fbe46b976b33ae7abb645",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "OAC monotherapy",
+      "gerekce": "The guideline recommends OAC monotherapy over combination therapy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "8ed6526a8d2acd457526791197f2c9850fe0cbddc5eb6f8261a623044b19db69",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The sentence compares two PCI strategies as equally central treatment entities.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "8f3021efc39b8e290f6b68ead08573ea0dfc26639c0743f961d462476a17bf8f",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "CABG",
+      "gerekce": "CABG is a named surgical revascularization procedure.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "90a7cc0d23744b774e03d5da6417a9638fde6dda3b7bedbc31c8d6556bc2516f",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The phrase coordinates antithrombotic agents and regimens as distinct treatment entities.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "9158a82da6b64ed8126576d6cc5b8d294e74a41dc7ff90e5cb5a0044ed8c0e67",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Dabigatran",
+      "gerekce": "Dabigatran is a named drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "922f3ea14855a50f574e6ceafc6890de01336cd408a6e1cc9393ad2bf232ba1e",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CCTA",
+      "gerekce": "CCTA is a named diagnostic imaging test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "927402ec7a6d1c5c636584d43a08186772f50d2071e93750a2d35fb46b02559c",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The phrase names both PCI and sirolimus-eluting stents as treatment entities.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "92e765f95b90740a6a98a6bc4fa57d1bbacff7726b7d9fb74f4096395fd413f5",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "enoxaparin",
+      "gerekce": "The text names one specific anticoagulant treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "9483a4e75d2624db4708d2e3bc250791bb0e50f7c5adac96cc02088399367f4d",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "OACs",
+      "gerekce": "The sentence focuses on continuing oral anticoagulants after ablation.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "949b4dc4558bdf31fd2bdcfb663a32d2a88edb93c0b77e5dadcfe847f7ddfaa1",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Acetylsalicylic acid",
+      "gerekce": "A specific drug is named.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "95615ff7514e7b3963a5fc940666d784cb1db81cc3e69b2cda62906e9e954b53",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "AADs and catheter ablation are two equally central treatment entities.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "95de7661f2d9349d06db279e11f57879d477607d7df713fa2709cc4f4913b5b5",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "This names an atrial fibrillation subtype, not a diagnostic test, method, score, or criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "990fc4ba6e0853c647cced056fbfa6d712f33fb71ae31c464bc7aaede8fc6def",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Colchicine",
+      "gerekce": "Colchicine is a specific drug discussed as a treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "9a67419281bc05a1c07fde1345024acc635a280881059630b15fa6249d27f5da",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "lifestyle and risk factor modification",
+      "gerekce": "This is the named treatment strategy; the following interventions are examples.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "9be00aeaa73f3ff8fac35c57e5f477e382644638ccfb3c039335b8b37d060178",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CCTA",
+      "gerekce": "CCTA is the specific diagnostic test named.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "9c16c26fc4503af79277dfdfeb6c2a2a2c8254d2e0c1adde7c18a85078a62431",
+      "tur": "tani",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The sentence lists multiple diagnostic tests without identifying one as central.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "9cf375031e4b1404fb34fbc499c489a4a788e70ac2bab1d82498d7c8bc18b691",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Pill-in-thepocket treatment",
+      "gerekce": "The sentence centers on this named treatment strategy; the drugs are alternatives used within it.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "9de005c39539a906bdb9464ac019fd8835fccde0ca54683d2fbcffa6ed57b4a0",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "medical therapy",
+      "gerekce": "Names one treatment strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "9e987b683f15010289429325e1a4ba33df108ebc9a84b340dae392b3f29e1d42",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "coronarography",
+      "gerekce": "Names a specific diagnostic procedure; “emergency” is timing information.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "9fbf844168ea0705c8596c461ad85830305f959836b883b6ff0a7d4b4f4339c7",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "irregular atrial activity (fibrillatory waves) without discrete P waves",
+      "gerekce": "This is the diagnostic finding used as a criterion for atrial fibrillation.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "a1f5149f2fff9ade7a293abf585b6e0a9c824ade22ac5bf98d55a6c15058e282",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "digitalis",
+      "gerekce": "Digitalis is a specific drug treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "a25cb75f9ff77e63431017db703f5ddd318e10b815b501fd7535e95c233a62a0",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Exercise training",
+      "gerekce": "Exercise training is a named lifestyle intervention.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "a321a8bfad5c9d24d14bc9fa9e9b21e62f988794646b611bb28e9818ef90d8fc",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "statins",
+      "gerekce": "Names one specific drug class.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "a69cd7b3f92d4203db483908bf83a01dec952d692fbb794ca0dc24f9e816d755",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "complete revascularization strategy",
+      "gerekce": "Names a specific revascularization strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "a78aaeed116d83d06a5aeb300cdfa98c9dadb6c137ce08bc1d3f6eea8399096a",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Two treatment options are presented as alternatives.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "a8fd4182f441f7326fdccd5c9ba44eda8590998939ebaa333f6ef2371df79f27",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "No specific diagnostic test, method, score, or criterion is named.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "a9c989b2cef458b30e0b201453d51a2109e674dfdbe751d0247e4ec6cc0eafdb",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "ECG patch monitoring",
+      "gerekce": "Names one diagnostic monitoring method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "a9fdfd557bab851340751ffdfbd077a3855306dab59231c9f543dcf170a11b87",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "stage 1 at risk for AF",
+      "gerekce": "Names a specific AF risk-stage classification.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "aa83d5c491fc115b4adff913e6ec4806c0f3505d19f77f66277416c53a42166d",
+      "tur": "tedavi",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "This refers to unspecified public health initiatives, not a specific treatment entity.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "adae8b057fbbd887d7e215753948c630ec162c2dcde0f5b789001d7f0fac624f",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "ECGs",
+      "gerekce": "ECGs are a specific diagnostic test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "ae44f0f4a309e067f1b4ca27918a8724af9fdbbe05f5c49fcfaec08f57686b37",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "DOACs",
+      "gerekce": "DOACs are the preferred treatment; warfarin is mentioned only as the comparator.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "af5fc62844bb7d657d21a56384cd594b19bfbd02fc67c8e11771b2c5b10d5082",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "99 percantil upper referance limit (99th URL)",
+      "gerekce": "This is the named troponin threshold criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "b073ba9cc783c7d2ceb58355d8e3a1ff5cfcf79478a686187679d9e5a89f7c80",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "echocardiography (ECO)",
+      "gerekce": "Echocardiography is the diagnostic method described.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "b181e3d0ed4e77ed57e9000917a6c7566c341bf6ab908411aa94abdef4dff454",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "transthoracic color doppler cardiac ultrasound",
+      "gerekce": "A specific non-invasive diagnostic imaging test is named.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "b1fb0e9676a2ea6ce4da699cc52402dbe4d19e45fb2cc4ef91a8bbd1ab113212",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "absence of distinct repetitive P waves, irregular atrial activity",
+      "gerekce": "These ECG features jointly describe a diagnostic criterion for atrial fibrillation.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "b30d15507fa051267420aa150d868e8d80c3ddbcda8c089513ef49eeb0ea2b01",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Rate control",
+      "gerekce": "The sentence presents rate control as the appropriate treatment strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "b34a2d084486849acdb74643b17800455208868fa2d0f6d9967d16d57c71807b",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Edoxaban",
+      "gerekce": "Edoxaban is a named drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "b3850e367465473045a91bbeb653004c4aa2cd385e6ed1fefb907c1a5ee6a331",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Multiple interventions are listed as recommendations, so no single treatment is central.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "b3b51f9dee23d7cd3203f88740761d8630d6128e93a4cddd01bf1afc3a0710af",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "Stress-CMR",
+      "gerekce": "Stress-CMR is the single named diagnostic imaging test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "b3cb41ca328b7f0ed5a564ad451ceaa91868402ec02530beee0335fce910bff3",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "Describes a disease subtype, not a diagnostic test, method, score, or criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "b54ec849ac9271a8385503b963ffeefd929c3b40143c2a9283dd6691d7073337",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "ILR",
+      "gerekce": "ILR is the monitoring method used to detect recurrent AF.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "b74dd1cdfbc2fc23554c1474b432fbb7691cab3e767fc2b15d4c134bb427dd6d",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The text names statins and other lipid-lowering agents as multiple treatments.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "b8ab7e26305e384b2aa990ed8e07af51693cf7a3b03ed5e6faf4b877072b22f3",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "DAPT",
+      "gerekce": "DAPT is the treatment whose duration is being adjusted.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "ba319f07f55a3a600c0c1eb16a459ebb819d6bf9992029f645b49c752b215fad",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "ECHO STRESS",
+      "gerekce": "Names a specific diagnostic test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "badf57d476f6aff829ae8245431465f0f4aa3ee24f8925137fc803b8281f2b11",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "paroxysmal",
+      "gerekce": "Names a specific AF subtype.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "bc728d26c183e27916551994d73150de14fcf33f4a075453146bff00a3c84e70",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "catheter ablation procedures",
+      "gerekce": "Names a specific treatment procedure.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "bc9918fffb9e47c67ed47b7ad405c5a4bb7b28490b70d49a497fc7196f6ddb72",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "antiarrhythmic drugs",
+      "gerekce": "A specific drug class is named.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "bcdbab84d9ed004d756a7ae42d8a27f6344815e7e59a101a82d22b7a8734a284",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CCTA",
+      "gerekce": "CCTA is the single diagnostic test named.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "bd4bdd49f4537f415e94c613aa3cd1784535fd5d52491ea8eafd65c135161855",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "persistent",
+      "gerekce": "Names an AF subtype defined by a diagnostic duration criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "be9c618b769823774494e196f7ad02b3413a3302131dc193c126caaa29d1324c",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "lasting for longer than 30 seconds on rhythm strip",
+      "gerekce": "This specifies the duration threshold used as a diagnostic criterion for atrial fibrillation.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "bebb5ea2293bc5c8ac8b81bae29dc120d20a0cbc13a98d7fcae79601032d65ee",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "low-lipid therapy",
+      "gerekce": "Names a specific therapeutic strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "bef5c7756e2dbfaf17e6ff88689c15f8bbe685baa87122e38f47afecab9ebc64",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CMR",
+      "gerekce": "CMR is a specific non-invasive imaging modality.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "bf0bcae8957c7b7504e25c7d70c7d820013597878c8a6262ddefc0bc3ed181d9",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "The sentence names a disease, not a diagnostic test, method, score, or criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "c43d25f9adc0a35706486c5421b9d1a05cdf63abadd8889cb34945be0e063110",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "empaglifozin",
+      "gerekce": "Empaglifozin is the single named drug; dose and frequency are excluded.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "c5022624b769fb16033c0fa2fc44e45681b8a743ddf8e550cee646cf6ade6627",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "glomerular filtration rate <30 mL/min",
+      "gerekce": "This is a renal function measure with a specified diagnostic threshold.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "c530b754e2f151f47b41d13b9050d47fdc6e014125902dd4eefe72bf7d1c2187",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "Describes a patient population and timing, not a diagnostic test, method, score, or criterion.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "c5682bb7d5e6ab73c1620f4b04458084b75cdb5912b013d4afd5f81576f95106",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "aspirin",
+      "gerekce": "Aspirin is the single named treatment entity.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "c58b041bdb979275fd57691ad7fb7bab44ba20285dc6a09c271af8ec359b24ad",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "stage 4, permanent AF",
+      "gerekce": "Names a specific stage in the AF evolution classification.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "c73097dc267e224248551fa0b4102897f68323cf10fb153f291b54b4af8748b3",
+      "tur": "tani",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "CCTA and non-invasive stress imaging test are alternative diagnostic tests.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "c80f21eaa510fcff36a312135dcb3ea0c7c1203cff91e570724a31f9ba5b2e13",
+      "tur": "tedavi",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "The sentence refers to invasive treatment generically without naming a specific procedure or intervention.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "c8cf17f569a23e93128dfcac819ce7484539ad8fbdcf6da77a3e2245d4187667",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "triple rollout strategy",
+      "gerekce": "A named scan-coverage strategy is mentioned as a diagnostic method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "c8d91a87edff35d31b3d3cbb01a8cd711a0c174e816e8e163473d1d55df10376",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "antiplatelet drugs",
+      "gerekce": "Antiplatelet drugs are the focal treatment being added; OACs provide context.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "c9403974484fc16e16da687d7cc1072f703af842b4c7a31009614726fd535548",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The sentence names both smoking cessation and medical therapy for tobacco cessation.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "c9c3ea00a2f5e29b3b5d31548041a5607307c403629e316a6c04405921789e09",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CAC testing",
+      "gerekce": "CAC testing is the diagnostic test being evaluated.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "c9c9e2c596b630c00a3b5c9cbe9c21f0417c4dbf5463fd989035074d93d3d572",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "electrocardiography (ECG)",
+      "gerekce": "A specific diagnostic test is named.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "ca3c83ea04e2159fe78dd9c32cae7694d5db4374bf73c6163e0428588a59996e",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "invasive strategy",
+      "gerekce": "Names a specific treatment strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "cae1253432c5cbcd0c8e8156d17dcaa6da77f5d9d8fbce5a4b28419318b22e51",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "transthoracic echocardiogram",
+      "gerekce": "Names a specific diagnostic imaging test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "caef50d2469a2630defad8a4688ad13260967274b6778f2c8e4c73ab08d3a9f1",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "DAPT regimen",
+      "gerekce": "The sentence centers on a named dual antiplatelet therapy regimen.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "cb73666b3f3982aa4446661e05ec2d7732dc9d4d56822eb737ee031f7a98e0c0",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "Beckman Coulter LH-750 Hematology Analyzer",
+      "gerekce": "The named analyzer is the single method used to evaluate the parameters.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "cbe15d86c1b768d4a9cc57d7b60ed7e7a2cea902e73234fd623e587e7a6a1d29",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "wearable devices",
+      "gerekce": "Wearable devices are named as a means of detecting atrial fibrillation.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "ce1cb296b8d9c629cb67bd904a681b30b71297214a6bb01fc9d69d6d34373b3c",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "antiplatelet",
+      "gerekce": "Names the antiplatelet treatment being withdrawn; the following word is split in the text.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "cebec3cf9243e6edd24a2dea8c02a15203e62bf296c52fb17bae5db55ae8d958",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CCTA",
+      "gerekce": "CCTA is the single named diagnostic test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "ceea436cfd7f059be0228e046571384ac6cf9e706fee9b93638f024d59b80038",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Statin",
+      "gerekce": "Names a drug class.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "d13ff40348bbca01c284b33a99704c8a1f1a1b861f072acd4e8ccbce727058b6",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Two alternative anticoagulant classes are named with equal centrality.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "d25567df6195bf681729815c926fa487d4a58b9428db5e58610d67ac152dbbe8",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CCTA",
+      "gerekce": "CCTA is a named diagnostic imaging method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "d32b592da4c543dd37526e313cdff92ac98c665b75cf15c707278ddd37c7e11a",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "PET",
+      "gerekce": "PET is the named diagnostic imaging method described.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "d3a16503592203ad22d09e57e3ab3d704d4294d1f8df4457a23b9dfa19ddfc19",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Anticoagulation",
+      "gerekce": "Anticoagulation is a named treatment strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "d4df160f673b8474c7d451af15477dd5854cc06395485859f7812c01f24dd021",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "community response models",
+      "gerekce": "A community response model is a named intervention strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "d50e4246f597b4f8a1504b9392236e6de2795e98445846f667fc243b4acc85e3",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CCTA",
+      "gerekce": "CCTA is the sentence’s primary diagnostic tool; FFR-CT is mentioned as a related advancement.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "d5411174a3db65237b1783c6fa905ce91813b79233baefd88af59ffe0cbd1cb0",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "Myocardial perfusion imaging with SPECT",
+      "gerekce": "Names one noninvasive diagnostic imaging method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "d55be1eb9f0269700e40439d15e60bdbc50bf2265fd71c2e8a20172be622b925",
+      "tur": "tedavi",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "Functional imaging is a diagnostic test, not a treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "d590b5fc864f143012fe80479fa6274a9cc10a535a757051877942302bea5f2e",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "carotid endarterectomy",
+      "gerekce": "Names one surgical procedure.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "d5fc19798403962943d7747a38fc30e574902b04358d0a25326fd4a3ade0fdfb",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "dual antiplatelet therapy (DAPT)",
+      "gerekce": "Dual antiplatelet therapy is the specific treatment strategy named.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "d66c05f41d91516e389ee265cfeea9db435926a3f166fdaaa541b3feaf40f783",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "Lipid panel",
+      "gerekce": "Lipid panel is the specific diagnostic test named.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "d7e45da3ec911ecedb0eac8722126294851b33fc1b7de31f9b0d41b016740ef6",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The sentence names rhythm control, cardioversion, and antiarrhythmic drug therapy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "d8afac136e91e49d312cdf57d3971757e26582b36305b5afe9a155a01c715ac7",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "anti-inflammatory treatment",
+      "gerekce": "Names a single treatment category.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "da1c674d29ae83833f1707b04b15504e885d350efc474214d397edcf48f168b9",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "cardioversion",
+      "gerekce": "Cardioversion is the single named procedure.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "dc1f86a5326dfc956fbec0f997ab44a4be0bed4c9839c15dc83a751899612bc3",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "OAC",
+      "gerekce": "OAC names an anticoagulation treatment strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "dc31190db65a021da78ce3efc3abdf94db722c274fb339b98c26d4c4a6a36f3e",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "ezetimibe",
+      "gerekce": "Ezetimibe is a named drug treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "dc93daa4d6cd4574345dd3f12d326a01c9cb9f47895bbf18702dc8540f04c49e",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "surgical revascularization",
+      "gerekce": "A named surgical procedure is the only treatment entity present in the text.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "dc94eda8020abf95391dc9e6cff4c07fe50f65735f772fcd0fa67a46bcf0f9ed",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "AAD and radiofrequency ablation are presented as equally central treatment options.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "de09304ec491ae034d57a883c108650edef1eb44d580bcbb5024823c6ad8bb1b",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "PCI",
+      "gerekce": "PCI is a named procedure for treating CAD.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "de44614167431cb8a1735cb026a148b73d5b6a4936177a7c6552f1d8f2e07feb",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "exercise training",
+      "gerekce": "Exercise training is a specific lifestyle intervention.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "df4e521d14261031b7fda637d97b1c7d30a903cf8e59cd31b63d47c815988b59",
+      "tur": "tedavi",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "The sentence refers only to unspecified treatment, not a named therapeutic entity.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "dfec608d08e0f29e33302c57e52a45912da2ab43f0646aeb54ff6851bb35c5c1",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "FFR",
+      "gerekce": "FFR is a diagnostic assessment method named in the text.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "e1df38367d7ac503facaddf762714dc5eace97536be379b10dbf7afee47d3bd6",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Rivaroxaban",
+      "gerekce": "Rivaroxaban is a named drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "e3878b10aab004f59b525d93973183ef9e1a914f95dad7083667c8bec25d32b6",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Lifestyle and risk factor modification",
+      "gerekce": "The sentence recommends this intervention; antiarrhythmic drugs and ablation are contextual.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "e5630e05aefc6c8dc51ab4b93f306a1b837a034212fd970f18451dec9e4ba3c6",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The sentence describes both TAT and DAT as treatment strategies.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "e64a24c28c77946eb4f021e318f9bdb9a5a49aa9aec6f6a58fe50cc4f0ac373b",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "FFR-CT",
+      "gerekce": "The sentence centers on FFR-CT as the diagnostic method being derived.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "e7c9c193587ee17702f14e19c5c3c77e1be8112b6bc378a2fb2bd4679b7f07f0",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Beta bloker",
+      "gerekce": "Names a specific drug class.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "e7cf6714715c7caaf9a31d20114d79f1e3dd67f43d397a2a7ad8fbfa24c3120a",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "echocardiography",
+      "gerekce": "Echocardiography is a specific diagnostic imaging method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "e8c3b7a64d94d28ab8c6359ad45c69f0cfe60ced0b2861482ac8946ce9f15f13",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "alirocumab",
+      "gerekce": "Alirocumab is a named drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "e90a34059a45068c6b4729f40918bda97f7fd41ed8dd39b09e52469b0860ca9e",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "inhibition of SGLT2",
+      "gerekce": "Names a specific pharmacological intervention.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "e91ea502699101ecf11de106405445bbbe37841bb300e06fe2179647a792c48a",
+      "tur": "tedavi",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "Lower doses are mentioned without naming a specific treatment entity.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "ea31428b023e9fa659da7ea9e7b54c690cc32cf95579873a444d7ed4ea93403d",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "colchicine",
+      "gerekce": "Colchicine is the single named drug treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "eaf53c84ed6a0b08a9323b2390a22f757dd2903355c6d1857b9d57f5a69e452b",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Dihydropyridine",
+      "gerekce": "Names a drug class.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "ebcba516d539801123eaed3663cd1fda6d90046b83cc6c8c21b17624105f80b9",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "persistent",
+      "gerekce": "Names a specific atrial fibrillation classification subtype.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "ec25daebff6910bee60ef3e7ffb825aeb640ea9a1316baae3f7e5bc59d47454f",
+      "tur": "tani",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The sentence discusses both CCTA and coronarography as diagnostic methods.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "ec60cbc4393be8d30fcf8569c9ed803e2a28b1158766254e879c31122c466929",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "“Urgent invasive testing” is generic and does not name a specific diagnostic test or method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "ecf7b164dffca4691df0e34478bcf371f83c7bc0115b95094c44c3af25d076e2",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "anticoagulation",
+      "gerekce": "Names a single treatment strategy.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "ed06f1a7582a49b87d88afbf2cf1333aea331c153e72ff2a5274c294904e8990",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "Stage 2, pre-AF",
+      "gerekce": "A named diagnostic stage defined by the presence of atrial pathology without diagnosed AF.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "ee1ec027a06ebff69d6bd6d26a82ec65647e65d6860e512978243a47407334f4",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "Apixaban",
+      "gerekce": "Apixaban is a named drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "f000cb2e0805a72b108404cf84c75b8f4ebeab5cdf6c125a24533220ccb50660",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "CMR STRESS",
+      "gerekce": "CMR stress is a specific diagnostic test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "f00db558d13b85080206d76a987916a757d79f42d3ab2a0524c3ac56f7138a2f",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "The sentence presents preventive PCI plus optimal medical therapy and optimal medical therapy alone as alternatives.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "f05ba9f57daaa57e7155dfcaf71bf127331c8f4fe069d47fe5e26cd749f14199",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "Doppler ultrasonography",
+      "gerekce": "Names one diagnostic imaging method; peak systolic velocity is the measurement it is based on.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "f05d972ad7a3f32ddc15fc26c6e550af425a1b5954c101365928abe3ca581aa3",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "clopidogrel",
+      "gerekce": "Clopidogrel is a specific antiplatelet drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "f08fa64b7d37f78b1766c19936d4dc7eeb3bebdd31e135a76362e24f38b4ba5a",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "AADs",
+      "gerekce": "Names a drug class used to convert or suppress AF.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "f22f74ee328745a3c8b59a87fe1ec957bcc46849e94f98d98fdc3a833924feef",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "PCI",
+      "gerekce": "PCI is the single named treatment in the sentence.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "f30e28b891baaeec2d062179816ae86486e1aa94f6975e44a9a243f5dcd57b06",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "statin therapy",
+      "gerekce": "Names a drug-class treatment.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "f372ba17c1c19446f920055e53e82eb73d48f85506a214996ec9f7951ee74ed3",
+      "tur": "tedavi",
+      "karar": "terim",
+      "terim": "aspirin",
+      "gerekce": "Aspirin is a specific drug.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "f41edbeb69abf314da0807ac237b9c3af642e723067da3b92b60e674f0ee3fd1",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "Blood-oxygen-level-dependent (BOLD) CMR",
+      "gerekce": "Names a specific cardiac magnetic resonance method for assessing myocardial oxygenation.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "f61e36cbccbacf9a6a757fa1c2c72a81c08a1f85490d870ad531f3a9d25a4a38",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "Cardiac biomarkers",
+      "gerekce": "Names a diagnostic test category used to assess cardiac injury.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "f6a0349e76e0364939f113b4f69c74ae9c7034d46d74b37603238258efc0579f",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "perfusion CCTA",
+      "gerekce": "A specific diagnostic imaging method is named.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "f7ca9bbc87c3d7c54f937f4c6ea2dd343901c43bccc8259cbca4bfb354515eef",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "carotid Doppler ultrasonography",
+      "gerekce": "Names one diagnostic imaging test.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "f854c887fbaa6f867f6a14ba85aee3bcb4c1e3557b3bfc7337ca24b2848e0b81",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "Hybrid PET/CTTA imaging",
+      "gerekce": "Names one hybrid diagnostic imaging method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "f96c082532a175f74f2268877b05cbab5f403f1576609d415fa9e20171fa7d28",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Both high-intensity statin and ezetimibe are named treatment entities.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "fb7190d158b681ae0d4da062f8db27c7a87d05a01e587a203ada220bc802a319",
+      "tur": "tani",
+      "karar": "yok",
+      "terim": null,
+      "gerekce": "Routine clinical encounters are not a specific diagnostic test or method.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "fbeb5bf7c67d8b98084ae005e9097ca9fff0bda6030a6824b9f5d61a9ae0839e",
+      "tur": "tedavi",
+      "karar": "belirsiz",
+      "terim": null,
+      "gerekce": "Two equally central treatment strategies are named: invasive and conservative.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "fcb75bd245c3321dbdf201a1780df91ff061ca98fbee6a081eefaa35228d2f96",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "SE",
+      "gerekce": "SE names the diagnostic test; exercise and pharmacologic stressors describe how it is performed.",
+      "durum": "kabul",
+      "neden": null
+    },
+    {
+      "satir_hash": "fe8aeffed3076c8bfed8156d8a6bf77ad54f8279896b1573a32f51b8e9be277f",
+      "tur": "tani",
+      "karar": "terim",
+      "terim": "PET",
+      "gerekce": "PET is a specific diagnostic imaging test.",
+      "durum": "kabul",
+      "neden": null
+    }
+  ]
+}
