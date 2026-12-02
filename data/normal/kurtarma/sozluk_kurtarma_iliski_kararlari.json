@@ -1,0 +1,238 @@
+{
+  "bicim": "normal-iliski-bilesen-karar-v1",
+  "kararlar": [
+    {
+      "satir_hash": "1c44d78a8edf4bdb1252e514f23dfb9aaa62a998364ebb96f91c6a8d0a1fe569",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 62,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "1c44d78a8edf4bdb1252e514f23dfb9aaa62a998364ebb96f91c6a8d0a1fe569",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 16,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "58034b1d0da6a56dffb4730bc77c5e923917696ae2e329f5d80043a27439ac29",
+      "hedef_tablo": "hastalik_tani",
+      "sozluk_id": 24,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "58034b1d0da6a56dffb4730bc77c5e923917696ae2e329f5d80043a27439ac29",
+      "hedef_tablo": "hastalik_tani",
+      "sozluk_id": 22,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "95de7661f2d9349d06db279e11f57879d477607d7df713fa2709cc4f4913b5b5",
+      "hedef_tablo": "hastalik_tani",
+      "sozluk_id": 4,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "95615ff7514e7b3963a5fc940666d784cb1db81cc3e69b2cda62906e9e954b53",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 62,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "95615ff7514e7b3963a5fc940666d784cb1db81cc3e69b2cda62906e9e954b53",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 3,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "95615ff7514e7b3963a5fc940666d784cb1db81cc3e69b2cda62906e9e954b53",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 16,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "d7e45da3ec911ecedb0eac8722126294851b33fc1b7de31f9b0d41b016740ef6",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 62,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "d7e45da3ec911ecedb0eac8722126294851b33fc1b7de31f9b0d41b016740ef6",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 14,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "d7e45da3ec911ecedb0eac8722126294851b33fc1b7de31f9b0d41b016740ef6",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 3,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "42dde48bf841ecde7e2499d9cdd31ebeeed49b42a5106c463b316a3052daa059",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 58,
+      "hastalik_id": 1,
+      "hastalik_kaniti": "ACS",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "42dde48bf841ecde7e2499d9cdd31ebeeed49b42a5106c463b316a3052daa059",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 11,
+      "hastalik_id": 1,
+      "hastalik_kaniti": "ACS",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "73f4eaf1163a291d4e2f62e7c072a0e41f191a0f5b6b3b7ca0d282d72152857f",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 58,
+      "hastalik_id": 90,
+      "hastalik_kaniti": "STEMI",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "5da661ddb51d79e871fd6167c6be4dd3fb1ff954a1158a4810ecdb78244c7098",
+      "hedef_tablo": "hastalik_tani",
+      "sozluk_id": 9,
+      "hastalik_id": 5,
+      "hastalik_kaniti": "AMI",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "101f7a75635ad1c9b9a8c93d617f7063d14024b2e62ff10252bdc23fc385b560",
+      "hedef_tablo": "hastalik_tani",
+      "sozluk_id": 59,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "851a61bb493303641b5ed996efe70949083f2565bd67dcaec1f987210c5d545f",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 78,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "851a61bb493303641b5ed996efe70949083f2565bd67dcaec1f987210c5d545f",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 80,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "0c431c9101e05f707b88a3926ff277ea2d49a316003ce909371c9a299925e854",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 75,
+      "hastalik_id": 48,
+      "hastalik_kaniti": "Hypertension",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "24c4942d32dc6848083d60084ed4a53ba8d1c704eb3fb0e777e8bc2278196224",
+      "hedef_tablo": "hastalik_tani",
+      "sozluk_id": 63,
+      "hastalik_id": 37,
+      "hastalik_kaniti": "DM",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "19dc6da3d3f0d4a7c0f8dcab7c5228f0d81a7cf32f06f6c791b242edf3553417",
+      "hedef_tablo": "hastalik_tani",
+      "sozluk_id": 66,
+      "hastalik_id": 64,
+      "hastalik_kaniti": "mild mitral stenosis",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "2d137e0f34302adba1fbf5d9589ddb481c4fb7bc849ecdd245592d0795c3a695",
+      "hedef_tablo": "hastalik_tani",
+      "sozluk_id": 60,
+      "hastalik_id": 20,
+      "hastalik_kaniti": "CAS",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "dc94eda8020abf95391dc9e6cff4c07fe50f65735f772fcd0fa67a46bcf0f9ed",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 3,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "dc94eda8020abf95391dc9e6cff4c07fe50f65735f772fcd0fa67a46bcf0f9ed",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 81,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "a78aaeed116d83d06a5aeb300cdfa98c9dadb6c137ce08bc1d3f6eea8399096a",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 3,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "a78aaeed116d83d06a5aeb300cdfa98c9dadb6c137ce08bc1d3f6eea8399096a",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 76,
+      "hastalik_id": 14,
+      "hastalik_kaniti": "AF",
+      "gerekce": "Kaynakta hastalık, bileşenin ait olduğu hasta grubu, ölçüt veya tedavi bağlamı olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "c73097dc267e224248551fa0b4102897f68323cf10fb153f291b54b4af8748b3",
+      "hedef_tablo": "hastalik_tani",
+      "sozluk_id": 15,
+      "olumlu_obek": "incorporating CCTA or a non-invasive stress imaging test as part of the initial workup",
+      "gerekce": "Olumsuz bulgular başvuran hasta grubunu niteliyor. CCTA sonraki tanı seçeneği olarak açıkça belirtiliyor."
+    },
+    {
+      "satir_hash": "df4e521d14261031b7fda637d97b1c7d30a903cf8e59cd31b63d47c815988b59",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 18,
+      "beklet": "Kolşisin önceki ifadede geçiyor. Adaydaki başlangıç zamanlaması kesinleşmemiş ve aynı cümlede dolaylı anlatılmış."
+    },
+    {
+      "satir_hash": "151e5ecd4bb22b7af3e5472bf5fbeafefa228dc7eb05b5f9c4784500cc8a0c28",
+      "hedef_tablo": "hastalik_tedavi",
+      "sozluk_id": 83,
+      "beklet": "Trombüs aspirasyonu, yetersiz kanıtla birlikte koşullu bir araştırma varsayımı olarak sunuluyor. Öneri ilişkisine temel oluşturmaz."
+    },
+    {
+      "satir_hash": "3fdb690aa20be4df2f14d85db45d408e247ce5484ab141ec7777bc30c0e30492",
+      "hedef_tablo": "hastalik_tani",
+      "sozluk_id": 68,
+      "beklet": "Troponin değişimi akut miyokard hasarıyla uyumlu. Bu ifade tek başına akut miyokard enfarktüsü tanı ilişkisini doğrulamaz."
+    }
+  ]
+}

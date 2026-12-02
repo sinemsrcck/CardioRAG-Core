@@ -1,0 +1,1035 @@
+{
+  "bicim": "normal-sozluk-kurtarma-karar-v1",
+  "yeni_varliklar": [
+    {
+      "sozluk_turu": "tani",
+      "ad_en": "Complete blood count",
+      "ad_tr": "Tam kan sayımı",
+      "tur": "laboratuvar / biyobelirteç",
+      "kaynak_aday": "9c16c26fc4503af79277dfdfeb6c2a2a2c8254d2e0c1adde7c18a85078a62431",
+      "kanit_bicimi": "complete blood count"
+    },
+    {
+      "sozluk_turu": "tani",
+      "ad_en": "AF stage 3d",
+      "ad_tr": "Atriyal fibrilasyon evre 3d",
+      "tur": "tanı ölçütü / eşik",
+      "kaynak_aday": "101f7a75635ad1c9b9a8c93d617f7063d14024b2e62ff10252bdc23fc385b560",
+      "kanit_bicimi": "3d, in which AF was treated successfully with catheter ablation"
+    },
+    {
+      "sozluk_turu": "tedavi",
+      "ad_en": "Flecainide",
+      "ad_tr": "Flekainid",
+      "tur": "ilaç",
+      "kaynak_aday": "851a61bb493303641b5ed996efe70949083f2565bd67dcaec1f987210c5d545f",
+      "kanit_bicimi": "flecainide"
+    },
+    {
+      "sozluk_turu": "tedavi",
+      "ad_en": "Propafenone",
+      "ad_tr": "Propafenon",
+      "tur": "ilaç",
+      "kaynak_aday": "46fe5d1db4fd9e95dd99fab0dbb31fa94c884187c73be24ab18d27ca84e69ff1",
+      "kanit_bicimi": "propafenone"
+    },
+    {
+      "sozluk_turu": "tedavi",
+      "ad_en": "Smoking cessation",
+      "ad_tr": "Sigara bırakma",
+      "tur": "yaşam tarzı / rehabilitasyon",
+      "kaynak_aday": "c9403974484fc16e16da687d7cc1072f703af842b4c7a31009614726fd535548",
+      "kanit_bicimi": "quit smoking"
+    },
+    {
+      "sozluk_turu": "tedavi",
+      "ad_en": "Alcohol consumption reduction or cessation",
+      "ad_tr": "Alkol tüketimini azaltma veya bırakma",
+      "tur": "yaşam tarzı / rehabilitasyon",
+      "kaynak_aday": "1c27ee4903938a852257ae982345957aa360ef1474f4f31b3a942be00fd57a85",
+      "kanit_bicimi": "minimize<br>or eliminate alcohol<br>consumption"
+    },
+    {
+      "sozluk_turu": "tedavi",
+      "ad_en": "Blood pressure control",
+      "ad_tr": "Kan basıncı kontrolü",
+      "tur": "diğer",
+      "kaynak_aday": "0c431c9101e05f707b88a3926ff277ea2d49a316003ce909371c9a299925e854",
+      "kanit_bicimi": "Optimal blood pressure<br>control"
+    },
+    {
+      "sozluk_turu": "tani",
+      "ad_en": "Coronary flow reserve",
+      "ad_tr": "Koroner akım rezervi",
+      "tur": "invaziv tanı işlemi",
+      "kaynak_aday": "6728654f91ac6461f2515d87919ecee6b60cec77d62a6b7688bcbc6a60336408",
+      "kanit_bicimi": "coronary flow reserve (CFR)"
+    },
+    {
+      "sozluk_turu": "tani",
+      "ad_en": "Index of microvascular resistance",
+      "ad_tr": "Mikrovasküler direnç indeksi",
+      "tur": "invaziv tanı işlemi",
+      "kaynak_aday": "fbc7549db024df7680f0188cc5d4c7a62c0c7e7016e28e04531eebc82df2f66f",
+      "kanit_bicimi": "index of microvascular resistance (IMR)"
+    },
+    {
+      "sozluk_turu": "tedavi",
+      "ad_en": "Everolimus-eluting stent",
+      "ad_tr": "Everolimus salınımlı stent",
+      "tur": "cihaz",
+      "kaynak_aday": "a17b5d6ecf20cc1eac8edea3ee9ec1688b44d68405ffc2bf94086c148749f2f9",
+      "kanit_bicimi": "everolimus-eluting stents"
+    },
+    {
+      "sozluk_turu": "tedavi",
+      "ad_en": "Biolimus-eluting stent",
+      "ad_tr": "Biolimus salınımlı stent",
+      "tur": "cihaz",
+      "kaynak_aday": "47ee5585e41399d9bd824c3544e13c9d7c62b770d965388334c93bd2e3857a97",
+      "kanit_bicimi": "biolimus eluting stent (BES)"
+    },
+    {
+      "sozluk_turu": "tedavi",
+      "ad_en": "Angiotensin II receptor blockers",
+      "ad_tr": "Anjiyotensin II reseptör blokerleri",
+      "tur": "ilaç",
+      "kaynak_aday": "6fd6930f40ce3d231a7af9ec55f1ead7020ce87256bafac3db758e617840f194",
+      "kanit_bicimi": "angiotensin II receptor blockers (ARB)"
+    },
+    {
+      "sozluk_turu": "tedavi",
+      "ad_en": "Mineralocorticoid receptor antagonists",
+      "ad_tr": "Mineralokortikoid reseptör antagonistleri",
+      "tur": "ilaç",
+      "kaynak_aday": "f2e806957b24600629d01243b3d895693c8aa742b43e759efc2ddb1660b28694",
+      "kanit_bicimi": "mineralocorticoid receptor antagonists (MRA)"
+    },
+    {
+      "sozluk_turu": "tedavi",
+      "ad_en": "Thrombus aspiration",
+      "ad_tr": "Trombüs aspirasyonu",
+      "tur": "girişimsel işlem",
+      "kaynak_aday": "151e5ecd4bb22b7af3e5472bf5fbeafefa228dc7eb05b5f9c4784500cc8a0c28",
+      "kanit_bicimi": "thrombospiration"
+    },
+    {
+      "sozluk_turu": "tani",
+      "ad_en": "Diabetes mellitus study definition",
+      "ad_tr": "Çalışmanın diabetes mellitus tanımı",
+      "tur": "tanı ölçütü / eşik",
+      "kaynak_aday": "24c4942d32dc6848083d60084ed4a53ba8d1c704eb3fb0e777e8bc2278196224",
+      "kanit_bicimi": "fasting serum glucose value ≥ 126 mg/dL, HbA1c ≥ 6.5%, or using DM medication"
+    },
+    {
+      "sozluk_turu": "tani",
+      "ad_en": "Mitral valve gradient <5 mmHg",
+      "ad_tr": "Mitral kapak gradyanı <5 mmHg",
+      "tur": "tanı ölçütü / eşik",
+      "kaynak_aday": "19dc6da3d3f0d4a7c0f8dcab7c5228f0d81a7cf32f06f6c791b242edf3553417",
+      "kanit_bicimi": "mitral valve gradient  <5 mmHg"
+    },
+    {
+      "sozluk_turu": "tani",
+      "ad_en": "Carotid artery stenosis ≥70%",
+      "ad_tr": "Karotis arter darlığı ≥%70",
+      "tur": "tanı ölçütü / eşik",
+      "kaynak_aday": "2d137e0f34302adba1fbf5d9589ddb481c4fb7bc849ecdd245592d0795c3a695",
+      "kanit_bicimi": "≥ 70% CAS"
+    },
+    {
+      "sozluk_turu": "tani",
+      "ad_en": "Eosinophil-to-lymphocyte ratio",
+      "ad_tr": "Eozinofil-lenfosit oranı",
+      "tur": "laboratuvar / biyobelirteç",
+      "kaynak_aday": "1141887571fb50339b41c82921bd78904e43adb021efcd7f73583faf65957e53",
+      "kanit_bicimi": "eosinophil-to-lymphocyte ratio"
+    },
+    {
+      "sozluk_turu": "tani",
+      "ad_en": "Platelet-to-lymphocyte ratio",
+      "ad_tr": "Trombosit-lenfosit oranı",
+      "tur": "laboratuvar / biyobelirteç",
+      "kaynak_aday": "5e2f19e9d37c217874a0118ca98544a203f70fc2a84709f2e76ebdfd0c0d88bb",
+      "kanit_bicimi": "platelet-to-lymphocyte ratio"
+    },
+    {
+      "sozluk_turu": "tani",
+      "ad_en": "Rise or fall in troponin",
+      "ad_tr": "Troponin değerinde artış veya azalış",
+      "tur": "tanı ölçütü / eşik",
+      "kaynak_aday": "3fdb690aa20be4df2f14d85db45d408e247ce5484ab141ec7777bc30c0e30492",
+      "kanit_bicimi": "increase or decrease in the troponin value"
+    },
+    {
+      "sozluk_turu": "tedavi",
+      "ad_en": "Radiofrequency ablation",
+      "ad_tr": "Radyofrekans ablasyonu",
+      "tur": "girişimsel işlem",
+      "kaynak_aday": "dc94eda8020abf95391dc9e6cff4c07fe50f65735f772fcd0fa67a46bcf0f9ed",
+      "kanit_bicimi": "radiofrequency ablation"
+    },
+    {
+      "sozluk_turu": "tedavi",
+      "ad_en": "Cryoablation",
+      "ad_tr": "Kriyoablasyon",
+      "tur": "girişimsel işlem",
+      "kaynak_aday": "a78aaeed116d83d06a5aeb300cdfa98c9dadb6c137ce08bc1d3f6eea8399096a",
+      "kanit_bicimi": "cryoablation"
+    },
+    {
+      "sozluk_turu": "tani",
+      "ad_en": "Stress coronary computed tomography angiography",
+      "ad_tr": "Stres koroner bilgisayarlı tomografi anjiyografisi",
+      "tur": "görüntüleme",
+      "kaynak_aday": "5d3bb2d7196b6843c1d7bd5b72f19df44bf4633a83e6edf9077a5e30bdb93505",
+      "kanit_bicimi": "stress CCTA"
+    },
+    {
+      "sozluk_turu": "tedavi",
+      "ad_en": "Triple antithrombotic therapy",
+      "ad_tr": "Üçlü antitrombotik tedavi",
+      "tur": "diğer",
+      "kaynak_aday": "a554c773d79b91faa83ea7efb1d12609a1507d920326863c29791e6e76296e1e",
+      "kanit_bicimi": "triple antithrombotic therapy"
+    },
+    {
+      "sozluk_turu": "tani",
+      "ad_en": "Serial troponin measurement",
+      "ad_tr": "Seri troponin ölçümü",
+      "tur": "laboratuvar / biyobelirteç",
+      "kaynak_aday": "7d778da3ba26b6ea4ae744f18e4459fc6cadaee3d523717c42f4bf4045b0456a",
+      "kanit_bicimi": "Blood was drawn 3 times for troponin value"
+    }
+  ],
+  "adaylar": [
+    {
+      "satir_hash": "d13ff40348bbca01c284b33a99704c8a1f1a1b861f072acd4e8ccbce727058b6",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "direct oral anticoagulant",
+          "kosul": "estimated risk of stroke and thromboembolic events of 2% or greater per year",
+          "sozluk_id": 28
+        }
+      ]
+    },
+    {
+      "satir_hash": "1c44d78a8edf4bdb1252e514f23dfb9aaa62a998364ebb96f91c6a8d0a1fe569",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "rhythm control",
+          "kosul": "for some patients with AF",
+          "sozluk_id": 62
+        },
+        {
+          "kanit_bicimi": "antiarrhythmic drugs",
+          "kosul": "for some patients with AF",
+          "sozluk_id": 3
+        },
+        {
+          "kanit_bicimi": "catheter ablation",
+          "kosul": "for some patients with AF",
+          "sozluk_id": 16
+        }
+      ]
+    },
+    {
+      "satir_hash": "58034b1d0da6a56dffb4730bc77c5e923917696ae2e329f5d80043a27439ac29",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "ECG",
+          "kosul": "AF detected by consumer wearable devices (eg, smartwatches)",
+          "belge_tanimi": {
+            "sayfa": 4,
+            "metin": "electrocardiogram (ECG)"
+          },
+          "sozluk_id": 24
+        },
+        {
+          "kanit_bicimi": "ECG patch monitor",
+          "kosul": "AF detected by consumer wearable devices (eg, smartwatches)",
+          "sozluk_id": 22,
+          "belge_tanimi": {
+            "sayfa": 4,
+            "metin": "electrocardiogram (ECG)"
+          }
+        }
+      ]
+    },
+    {
+      "satir_hash": "bd05b5a4d03783e9c8458ffa8f261da5ebf59c7c363b5b16d70de357f05d5371",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "palpitations",
+          "sozluk_id": 7,
+          "hastalik_id": 14,
+          "belge_tanimi": {
+            "sayfa": 1,
+            "metin": "atrial fibrillation (AF)"
+          }
+        },
+        {
+          "kanit_bicimi": "dyspnea",
+          "sozluk_id": 4,
+          "hastalik_id": 14,
+          "kosul": "with or without dyspnea",
+          "belge_tanimi": {
+            "sayfa": 1,
+            "metin": "atrial fibrillation (AF)"
+          }
+        },
+        {
+          "kanit_bicimi": "chest pain",
+          "sozluk_id": 3,
+          "hastalik_id": 14,
+          "belge_tanimi": {
+            "sayfa": 1,
+            "metin": "atrial fibrillation (AF)"
+          }
+        },
+        {
+          "kanit_bicimi": "presyncope",
+          "sozluk_id": 8,
+          "hastalik_id": 14,
+          "belge_tanimi": {
+            "sayfa": 1,
+            "metin": "atrial fibrillation (AF)"
+          }
+        },
+        {
+          "kanit_bicimi": "exertional intolerance",
+          "sozluk_id": 5,
+          "hastalik_id": 14,
+          "belge_tanimi": {
+            "sayfa": 1,
+            "metin": "atrial fibrillation (AF)"
+          }
+        },
+        {
+          "kanit_bicimi": "fatigue",
+          "sozluk_id": 6,
+          "hastalik_id": 14,
+          "belge_tanimi": {
+            "sayfa": 1,
+            "metin": "atrial fibrillation (AF)"
+          }
+        }
+      ]
+    },
+    {
+      "satir_hash": "95de7661f2d9349d06db279e11f57879d477607d7df713fa2709cc4f4913b5b5",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "continuous AF episode lasting >1 year",
+          "sozluk_id": 4,
+          "sozluge_ekle": true
+        }
+      ]
+    },
+    {
+      "satir_hash": "b3850e367465473045a91bbeb653004c4aa2cd385e6ed1fefb907c1a5ee6a331",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "weight loss",
+          "sozluk_id": 71
+        },
+        {
+          "kanit_bicimi": "comprehensive care",
+          "sozluk_id": 21
+        },
+        {
+          "yeni_ad": "Smoking cessation",
+          "kanit_bicimi": "smoking cessation"
+        },
+        {
+          "yeni_ad": "Alcohol consumption reduction or cessation",
+          "kanit_bicimi": "minimization or elimination of alcohol consumption"
+        },
+        {
+          "yeni_ad": "Blood pressure control",
+          "kanit_bicimi": "optimal blood pressure control"
+        }
+      ]
+    },
+    {
+      "satir_hash": "76db502d64eb3eb6d8d3311965c13dd5f763a6c489e804a1cc74b272b4aa8912",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "Apixaban",
+          "kosul": "patients receiving dialysis",
+          "sozluk_id": 6
+        },
+        {
+          "kanit_bicimi": "rivaroxaban",
+          "kosul": "patients receiving dialysis",
+          "sozluk_id": 63
+        }
+      ]
+    },
+    {
+      "satir_hash": "39cbab2696314b5a6666e6466aa3298fdb0e42b70ee0adf2212def77a2938ed8",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "β -blockers",
+          "sozluk_id": 8
+        },
+        {
+          "kanit_bicimi": "nondihydropyridine",
+          "sozluk_id": 48
+        }
+      ]
+    },
+    {
+      "satir_hash": "95615ff7514e7b3963a5fc940666d784cb1db81cc3e69b2cda62906e9e954b53",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "rhythm control",
+          "kosul": "in select patients with AF who have symptomatic paroxysmal AF or HFrEF",
+          "sozluk_id": 62
+        },
+        {
+          "kanit_bicimi": "AADs",
+          "kosul": "in select patients with AF who have symptomatic paroxysmal AF or HFrEF",
+          "belge_tanimi": {
+            "sayfa": 7,
+            "metin": "antiarrhythmic drugs (AADs)"
+          },
+          "sozluk_id": 3
+        },
+        {
+          "kanit_bicimi": "catheter ablation",
+          "kosul": "in select patients with AF who have symptomatic paroxysmal AF or HFrEF",
+          "sozluk_id": 16
+        }
+      ]
+    },
+    {
+      "satir_hash": "d7e45da3ec911ecedb0eac8722126294851b33fc1b7de31f9b0d41b016740ef6",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "rhythm control",
+          "kosul": "Patients younger than 70 years with new-onset AF",
+          "sozluk_id": 62
+        },
+        {
+          "kanit_bicimi": "cardioversion",
+          "kosul": "Patients younger than 70 years with new-onset AF",
+          "sozluk_id": 14
+        },
+        {
+          "kanit_bicimi": "antiarrhythmic drug",
+          "kosul": "Patients younger than 70 years with new-onset AF",
+          "sozluk_id": 3
+        }
+      ]
+    },
+    {
+      "satir_hash": "11201803791f7339b9d3861450b76301a37cf10900c31804e30a97e0025f0851",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "cardiac biomarker levels",
+          "sozluk_id": 9,
+          "sozluge_ekle": true,
+          "iliski_notu": "Biyobelirteç düzeyi bileşeni. Belge içi açık ECG tanımı bulunmadığından ECG eşleştirilmedi."
+        }
+      ]
+    },
+    {
+      "satir_hash": "01db2fba60cba04fc9e871010ec3b679e7404813332c2e970fc8743873014382",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "acute",
+          "sozluk_id": 1,
+          "kosul": "acute and chronic coronary syndromes"
+        },
+        {
+          "kanit_bicimi": "chronic coronary syndromes",
+          "sozluk_id": 22
+        }
+      ]
+    },
+    {
+      "satir_hash": "c73097dc267e224248551fa0b4102897f68323cf10fb153f291b54b4af8748b3",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "CCTA or a non-invasive stress imaging test",
+          "kosul": "patients with suspected ACS, non-elevated (or uncertain) high sensitive cardiac troponin (hs-cTn) levels, no ECG changes, and no recurrence of pain",
+          "sozluk_id": 15,
+          "belge_tanimi": {
+            "sayfa": 2,
+            "metin": "Coronary Computed Tomography Angiography (CCTA)"
+          }
+        }
+      ]
+    },
+    {
+      "satir_hash": "ec25daebff6910bee60ef3e7ffb825aeb640ea9a1316baae3f7e5bc59d47454f",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "emergency coronarography",
+          "kosul": "patient presenting with suspicion of ongoing acute coronary occlusion",
+          "sozluk_id": 14
+        },
+        {
+          "kanit_bicimi": "CCTA does not have a role",
+          "kosul": "patient presenting with suspicion of ongoing acute coronary occlusion",
+          "sozluk_id": 15,
+          "olumsuzluk": "olumsuz",
+          "belge_tanimi": {
+            "sayfa": 2,
+            "metin": "Coronary Computed Tomography Angiography (CCTA)"
+          }
+        }
+      ]
+    },
+    {
+      "satir_hash": "42dde48bf841ecde7e2499d9cdd31ebeeed49b42a5106c463b316a3052daa059",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "primary PCI",
+          "sozluk_id": 58,
+          "belge_tanimi": {
+            "sayfa": 8,
+            "metin": "Percutaneous Coronary Intervention (PCI)"
+          }
+        },
+        {
+          "kanit_bicimi": "CABG",
+          "belge_tanimi": {
+            "sayfa": 8,
+            "metin": "Coronary Artery Bypass Graft (CABG)"
+          },
+          "sozluk_id": 11
+        }
+      ]
+    },
+    {
+      "satir_hash": "73f4eaf1163a291d4e2f62e7c072a0e41f191a0f5b6b3b7ca0d282d72152857f",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "PPCI",
+          "kosul": "patients admitted with STEMI",
+          "belge_tanimi": {
+            "sayfa": 9,
+            "metin": "primary PCI (PPCI)"
+          },
+          "sozluk_id": 58
+        }
+      ]
+    },
+    {
+      "satir_hash": "8ed6526a8d2acd457526791197f2c9850fe0cbddc5eb6f8261a623044b19db69",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "1-stage percutaneous coronary intervention (1S-PCI) during the index procedure vs. multistage percutaneous coronary intervention (MS-PCI)",
+          "sozluk_id": 55,
+          "kosul": "1-stage percutaneous coronary intervention (1S-PCI) during the index procedure vs. multistage percutaneous coronary intervention (MS-PCI)",
+          "iliski_notu": "Ortak PCI kimliği, çalışma kolları ayrı tutulur."
+        }
+      ]
+    },
+    {
+      "satir_hash": "fbeb5bf7c67d8b98084ae005e9097ca9fff0bda6030a6824b9f5d61a9ae0839e",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "initial invasive strategy",
+          "sozluk_id": 43,
+          "kosul": "an initial invasive strategy of medical therapy plus revascularization when feasible"
+        },
+        {
+          "kanit_bicimi": "medical therapy",
+          "sozluk_id": 46,
+          "kosul": "an initial conservative strategy of medical therapy alone"
+        }
+      ]
+    },
+    {
+      "satir_hash": "f00db558d13b85080206d76a987916a757d79f42d3ab2a0524c3ac56f7138a2f",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "Preventive PCI",
+          "sozluk_id": 55,
+          "belge_tanimi": {
+            "sayfa": 8,
+            "metin": "Percutaneous Coronary Intervention (PCI)"
+          },
+          "kosul": "preventive PCI plus optimal medical therapy"
+        },
+        {
+          "kanit_bicimi": "optimal medical therapy",
+          "sozluk_id": 52,
+          "kosul": "preventive PCI plus optimal medical therapy or optimal medical therapy alone",
+          "iliski_notu": "Bu tedavi her iki çalışma kolunda yer alır."
+        }
+      ]
+    },
+    {
+      "satir_hash": "927402ec7a6d1c5c636584d43a08186772f50d2071e93750a2d35fb46b02559c",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "PCI with sirolimus-eluting stents",
+          "sozluk_id": 55,
+          "belge_tanimi": {
+            "sayfa": 8,
+            "metin": "Percutaneous Coronary Intervention (PCI)"
+          },
+          "iliski_notu": "PCI bileşeni. Sirolimus salınımlı stent için ayrı varlık bu eşleşmenin kapsamında değil."
+        }
+      ]
+    },
+    {
+      "satir_hash": "df4e521d14261031b7fda637d97b1c7d30a903cf8e59cd31b63d47c815988b59",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "colchicine",
+          "kosul": "within 3 days after MI",
+          "sozluk_id": 18
+        }
+      ]
+    },
+    {
+      "satir_hash": "e91ea502699101ecf11de106405445bbbe37841bb300e06fe2179647a792c48a",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "colchicine",
+          "kosul": "administration of lower doses",
+          "sozluk_id": 18
+        }
+      ]
+    },
+    {
+      "satir_hash": "3a131420148a31d6235fa7304d17b9f9b1362fe80fef8735fef0ddb995bce756",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "PPCI",
+          "belge_tanimi": {
+            "sayfa": 9,
+            "metin": "primary PCI (PPCI)"
+          },
+          "sozluk_id": 58
+        }
+      ]
+    },
+    {
+      "satir_hash": "0528f9814fe2ed54203ba6d17ccbadb69344cf9bc1652ddbc077fc8c51667065",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "preventive PCI",
+          "sozluk_id": 55,
+          "belge_tanimi": {
+            "sayfa": 8,
+            "metin": "Percutaneous Coronary Intervention (PCI)"
+          }
+        }
+      ]
+    },
+    {
+      "satir_hash": "4af001b46f20b6d7f67ebb19157d9c0e12b925e0d86518359686499b1cac1287",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "complete revascularization strategy",
+          "sozluk_id": 20
+        },
+        {
+          "kanit_bicimi": "conservative management",
+          "sozluk_id": 22,
+          "kosul": "conservative management of non-culprit lesions"
+        }
+      ]
+    },
+    {
+      "satir_hash": "f96c082532a175f74f2268877b05cbab5f403f1576609d415fa9e20171fa7d28",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "statin",
+          "sozluk_id": 65
+        },
+        {
+          "kanit_bicimi": "ezetimibe",
+          "sozluk_id": 38
+        }
+      ]
+    },
+    {
+      "satir_hash": "b74dd1cdfbc2fc23554c1474b432fbb7691cab3e767fc2b15d4c134bb427dd6d",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "statin",
+          "sozluk_id": 65
+        }
+      ]
+    },
+    {
+      "satir_hash": "3c47feb00d66bb0fbb088d495e92a63cf2e018e05a596438b853d2de05b566d0",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "ECO",
+          "belge_tanimi": {
+            "sayfa": 2,
+            "metin": "echocardiography (ECO)"
+          },
+          "sozluk_id": 23,
+          "sozluge_ekle": true
+        }
+      ]
+    },
+    {
+      "satir_hash": "928123e0f049e1d7b0c8d8bfabb76122e176c653e73c272497eb357c94d07e58",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "acute or chronic infection",
+          "sozluk_id": 3,
+          "olumsuzluk": "dışlama ölçütü",
+          "kosul": "Patients were excluded if they had an acute or chronic infection",
+          "iliski_notu": "Yalnız akut enfeksiyon bileşeni. Kronik enfeksiyon veya hastalık varlığı olarak yorumlanmaz."
+        }
+      ]
+    },
+    {
+      "satir_hash": "5da661ddb51d79e871fd6167c6be4dd3fb1ff954a1158a4810ecdb78244c7098",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "electrocardiography (ECG)",
+          "sozluk_id": 24
+        },
+        {
+          "kanit_bicimi": "cardiac biomarkers",
+          "sozluk_id": 9
+        }
+      ]
+    },
+    {
+      "satir_hash": "6160993e6c52ca1af68e319094c8fc43ea129aff3194d00fcaeb17806e3e88c4",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "ECG",
+          "belge_tanimi": {
+            "sayfa": 1,
+            "metin": "electrocar- diography (ECG)"
+          },
+          "sozluk_id": 24
+        },
+        {
+          "kanit_bicimi": "echocardiography",
+          "sozluk_id": 23
+        }
+      ]
+    },
+    {
+      "satir_hash": "9c16c26fc4503af79277dfdfeb6c2a2a2c8254d2e0c1adde7c18a85078a62431",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "complete blood count",
+          "yeni_ad": "Complete blood count"
+        },
+        {
+          "kanit_bicimi": "metabolic panel",
+          "yeni_ad": "Metabolic panel",
+          "bekletme_nedeni": "Aynı sözlük türünde bu kavramı destekleyen ayrılabilir kaynak aday kimliği bulunmadı."
+        },
+        {
+          "kanit_bicimi": "thyroid function",
+          "yeni_ad": "Thyroid function testing",
+          "bekletme_nedeni": "Aynı sözlük türünde bu kavramı destekleyen ayrılabilir kaynak aday kimliği bulunmadı."
+        }
+      ]
+    },
+    {
+      "satir_hash": "101f7a75635ad1c9b9a8c93d617f7063d14024b2e62ff10252bdc23fc385b560",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "3d, in which AF was treated successfully with catheter ablation",
+          "yeni_ad": "AF stage 3d"
+        }
+      ]
+    },
+    {
+      "satir_hash": "851a61bb493303641b5ed996efe70949083f2565bd67dcaec1f987210c5d545f",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "flecainide",
+          "yeni_ad": "Flecainide"
+        },
+        {
+          "kanit_bicimi": "propafenone",
+          "yeni_ad": "Propafenone"
+        }
+      ]
+    },
+    {
+      "satir_hash": "c9403974484fc16e16da687d7cc1072f703af842b4c7a31009614726fd535548",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "quit smoking",
+          "yeni_ad": "Smoking cessation"
+        }
+      ]
+    },
+    {
+      "satir_hash": "1c27ee4903938a852257ae982345957aa360ef1474f4f31b3a942be00fd57a85",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "minimize<br>or eliminate alcohol<br>consumption",
+          "yeni_ad": "Alcohol consumption reduction or cessation"
+        }
+      ]
+    },
+    {
+      "satir_hash": "0c431c9101e05f707b88a3926ff277ea2d49a316003ce909371c9a299925e854",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "Optimal blood pressure<br>control",
+          "yeni_ad": "Blood pressure control"
+        }
+      ]
+    },
+    {
+      "satir_hash": "1683a1400df721521a1fa820f468214a6e910d3ac65549d1f8a5da4ccee52ffd",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "coronary flow reserve (CFR)",
+          "yeni_ad": "Coronary flow reserve"
+        },
+        {
+          "kanit_bicimi": "index of microvascular resistance (IMR)",
+          "yeni_ad": "Index of microvascular resistance"
+        }
+      ]
+    },
+    {
+      "satir_hash": "47ee5585e41399d9bd824c3544e13c9d7c62b770d965388334c93bd2e3857a97",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "everolimus-eluting stents",
+          "yeni_ad": "Everolimus-eluting stent",
+          "kosul": "everolimus-eluting stents in the EXCEL"
+        },
+        {
+          "kanit_bicimi": "biolimus eluting stent (BES)",
+          "yeni_ad": "Biolimus-eluting stent",
+          "kosul": "biolimus eluting stent (BES) in the NOBLE"
+        },
+        {
+          "yeni_ad": "First-generation drug-eluting stents",
+          "kanit_bicimi": "first generation DES",
+          "belge_tanimi": {
+            "sayfa": 15,
+            "metin": "drug-eluting stents (DES)"
+          },
+          "bekletme_nedeni": "Birinci nesli tekil olarak destekleyen ayrı ve kabul edilmiş bir kaynak aday kimliği bulunmadı."
+        }
+      ]
+    },
+    {
+      "satir_hash": "6fd6930f40ce3d231a7af9ec55f1ead7020ce87256bafac3db758e617840f194",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "angiotensin II receptor blockers (ARB)",
+          "yeni_ad": "Angiotensin II receptor blockers"
+        },
+        {
+          "kanit_bicimi": "mineralocorticoid receptor antagonists (MRA)",
+          "yeni_ad": "Mineralocorticoid receptor antagonists"
+        },
+        {
+          "kanit_bicimi": "angiotensin receptor/neprilysin inhibitors (ARNI)",
+          "yeni_ad": "Angiotensin receptor–neprilysin inhibitors",
+          "bekletme_nedeni": "Aynı sözlük türünde bu kavramı destekleyen ayrılabilir kaynak aday kimliği bulunmadı."
+        },
+        {
+          "kanit_bicimi": "sodium/glucose co-transporter-2 inhibitors (SGLT-2i)",
+          "yeni_ad": "Sodium-glucose cotransporter 2 inhibitors",
+          "bekletme_nedeni": "Aynı sözlük türünde bu kavramı destekleyen ayrılabilir kaynak aday kimliği bulunmadı."
+        }
+      ]
+    },
+    {
+      "satir_hash": "151e5ecd4bb22b7af3e5472bf5fbeafefa228dc7eb05b5f9c4784500cc8a0c28",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "thrombospiration",
+          "yeni_ad": "Thrombus aspiration",
+          "kosul": "in the context of this amplified thrombotic burden"
+        }
+      ]
+    },
+    {
+      "satir_hash": "24c4942d32dc6848083d60084ed4a53ba8d1c704eb3fb0e777e8bc2278196224",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "fasting serum glucose value ≥ 126 mg/dL, HbA1c ≥ 6.5%, or using DM medication",
+          "yeni_ad": "Diabetes mellitus study definition"
+        }
+      ]
+    },
+    {
+      "satir_hash": "19dc6da3d3f0d4a7c0f8dcab7c5228f0d81a7cf32f06f6c791b242edf3553417",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "mitral valve gradient  <5 mmHg",
+          "kosul": "In patients with rheumatic valve disease",
+          "yeni_ad": "Mitral valve gradient <5 mmHg"
+        }
+      ]
+    },
+    {
+      "satir_hash": "2d137e0f34302adba1fbf5d9589ddb481c4fb7bc849ecdd245592d0795c3a695",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "≥ 70% CAS",
+          "belge_tanimi": {
+            "sayfa": 1,
+            "metin": "Carotid artery stenosis (CAS)"
+          },
+          "yeni_ad": "Carotid artery stenosis ≥70%"
+        }
+      ]
+    },
+    {
+      "satir_hash": "0ab7caeb10e94273dadfaffe3fbae0dd9e5f91f2cae88b7596dc153c71e30d3b",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "ELR",
+          "belge_tanimi": {
+            "sayfa": 1,
+            "metin": "eosinophil-to-lymphocyte ratio (ELR)"
+          },
+          "yeni_ad": "Eosinophil-to-lymphocyte ratio"
+        },
+        {
+          "kanit_bicimi": "PLR",
+          "belge_tanimi": {
+            "sayfa": 1,
+            "metin": "platelet-to-lymphocyte ratio (PLR)"
+          },
+          "yeni_ad": "Platelet-to-lymphocyte ratio"
+        }
+      ]
+    },
+    {
+      "satir_hash": "3fdb690aa20be4df2f14d85db45d408e247ce5484ab141ec7777bc30c0e30492",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "increase or decrease in the troponin value",
+          "yeni_ad": "Rise or fall in troponin"
+        }
+      ]
+    },
+    {
+      "satir_hash": "dc94eda8020abf95391dc9e6cff4c07fe50f65735f772fcd0fa67a46bcf0f9ed",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "AAD",
+          "belge_tanimi": {
+            "sayfa": 7,
+            "metin": "antiarrhythmic drugs (AADs)"
+          },
+          "sozluk_id": 3
+        },
+        {
+          "kanit_bicimi": "radiofrequency ablation",
+          "yeni_ad": "Radiofrequency ablation"
+        }
+      ]
+    },
+    {
+      "satir_hash": "a78aaeed116d83d06a5aeb300cdfa98c9dadb6c137ce08bc1d3f6eea8399096a",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "AAD",
+          "belge_tanimi": {
+            "sayfa": 7,
+            "metin": "antiarrhythmic drugs (AADs)"
+          },
+          "sozluk_id": 3
+        },
+        {
+          "kanit_bicimi": "cryoablation",
+          "yeni_ad": "Cryoablation"
+        }
+      ]
+    },
+    {
+      "satir_hash": "5d3bb2d7196b6843c1d7bd5b72f19df44bf4633a83e6edf9077a5e30bdb93505",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "coronary computed tomography angiography (CCTA)",
+          "sozluk_id": 15
+        },
+        {
+          "kanit_bicimi": "stress echocardiography (SE)",
+          "sozluk_id": 54
+        },
+        {
+          "kanit_bicimi": "cardiac magnetic resonance (CMR)",
+          "sozluk_id": 11
+        },
+        {
+          "kanit_bicimi": "stress-CMR",
+          "sozluk_id": 53,
+          "belge_tanimi": {
+            "sayfa": 3,
+            "metin": "cardiac magnetic resonance (CMR)"
+          }
+        },
+        {
+          "kanit_bicimi": "CT-derived fractional flow reserve (FFR-CT)",
+          "sozluk_id": 28
+        },
+        {
+          "kanit_bicimi": "stress CCTA",
+          "belge_tanimi": {
+            "sayfa": 2,
+            "metin": "Coronary Computed Tomography Angiography (CCTA)"
+          },
+          "yeni_ad": "Stress coronary computed tomography angiography"
+        },
+        {
+          "kanit_bicimi": "nuclear imaging",
+          "yeni_ad": "Nuclear imaging",
+          "bekletme_nedeni": "Aynı sözlük türünde bu kavramı destekleyen ayrılabilir kaynak aday kimliği bulunmadı."
+        }
+      ]
+    },
+    {
+      "satir_hash": "e5630e05aefc6c8dc51ab4b93f306a1b837a034212fd970f18451dec9e4ba3c6",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "DAT for up to 12 months",
+          "kosul": "in patients with high ischemic risk or other anatomical/procedural characteristics that outweigh the bleeding risk",
+          "belge_tanimi": {
+            "sayfa": 20,
+            "metin": "dual antithrombotic therapy (DAT)"
+          },
+          "sozluk_id": 31
+        },
+        {
+          "kanit_bicimi": "TAT should be prolonged up to 1 month",
+          "kosul": "in patients with high ischemic risk or other anatomical/procedural characteristics that outweigh the bleeding risk",
+          "belge_tanimi": {
+            "sayfa": 21,
+            "metin": "triple antithrombotic therapy (TAT)"
+          },
+          "yeni_ad": "Triple antithrombotic therapy"
+        }
+      ]
+    },
+    {
+      "satir_hash": "7d778da3ba26b6ea4ae744f18e4459fc6cadaee3d523717c42f4bf4045b0456a",
+      "bilesenler": [
+        {
+          "kanit_bicimi": "ECGs",
+          "belge_tanimi": {
+            "sayfa": 1,
+            "metin": "electrocar- diography (ECG)"
+          },
+          "sozluk_id": 24
+        },
+        {
+          "kanit_bicimi": "Blood was drawn 3 times for troponin value",
+          "yeni_ad": "Serial troponin measurement"
+        }
+      ]
+    }
+  ]
+}

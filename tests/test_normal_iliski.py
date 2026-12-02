@@ -66,6 +66,77 @@ def neden(out, c, tablo=None):
             if r['satir_hash'] == h(c) and (tablo is None or r['tablo'] == tablo)]
 
 
+class BilesenEntegrasyonTest(unittest.TestCase):
+    def test_unstable_angina_does_not_link_as_symptom(self):
+        forms = {1: ['angina', 'stable angina']}
+        self.assertFalse(R.semptom_bahisleri('ACS includes unstable angina pectoris.', forms))
+        self.assertTrue(R.bahisler('ACS includes unstable angina pectoris.', {98: ['unstable angina']}))
+        c = aday('semptom', 'angina', 'ACS includes unstable angina pectoris.')
+        self.assertEqual(R._kendi_varlik(c, 'semptom', 1, {'semptom': forms}),
+                         (None, 'kendi_varlik_metinde_yok'))
+        mixed = 'Unlike unstable angina, stable angina is present.'
+        self.assertEqual([mixed[s:e] for _, s, e, _ in R.semptom_bahisleri(mixed, forms)], ['stable angina'])
+        self.assertTrue(R.semptom_bahisleri('Patients presented with angina.', forms))
+
+    def test_esikteki_olcu_ile_esikten_bagimsiz_auc(self):
+        from src.normal_sonuc_inceleme import troponin_denetle
+
+        sutun = 'Delta HS Trop I 3h-1h %'
+        table = ('Table II: Delta HS Trop I 1h-0h % Delta HS Trop I 3h-0h % Delta HS Trop I 3h-1h % '
+                 '(A) (B) (C) Cut oﬀ >66.7 >148.3 >47.2 Specificity 79.8% 85.1% 89.4% '
+                 'AUC±SE. 0.755 ± 0.072 0.809 ± 0.074 0.838 ± 0.066 Table III:')
+        def kayit(olcu, deger, kanit):
+            return aday('olcum', olcu, kanit, mudahale_en=sutun, deger=deger,
+                        taslak_notu={'tablo_no': 2, 'degisken': olcu, 'sutun': sutun, 'ust_baslik': sutun})
+
+        specificity = kayit('Specificity', '89.4%', '|Specificity|79.8%|85.1%|89.4%|')
+        self.assertTrue(troponin_denetle(specificity, 'Delta >47.2%', table)[0])
+        auc = kayit('AUC±SE.', '0.838', '|AUC±SE.|0.755 ± 0.072|0.809 ± 0.074|0.838 ± 0.066|')
+        self.assertFalse(troponin_denetle(auc, 'Delta >47.2%', table)[0])
+        with self.assertRaises(R.IliskiHatasi):
+            troponin_denetle(specificity, 'Delta >66.7%', table)
+
+    def test_tablo_satir_adi_yan_hucreden_oncelikli(self):
+        c = aday('olcum', 'CCTA', '|CCTA|96%|Functional assessment (CT-FFR)|',
+                 mudahale_en='CT-FFR', kanit_turu='tablo')
+        forms = {'tani': {15: ['CCTA'], 28: ['CT-FFR']}}
+        self.assertTrue(R.varlik_iliskisi(c, 'tani', 15, forms, {'tablo_hucre': 'gecti'})[0])
+        self.assertEqual(R.varlik_iliskisi(c, 'tani', 28, forms, {'tablo_hucre': 'gecti'}),
+                         (False, 'baska_varlik_tablo_satir_adi'))
+        self.assertFalse(R.varlik_iliskisi(c, 'tani', 15, forms, {'tablo_hucre': 'belirsiz'})[0])
+
+    def test_ayni_aday_iki_yeni_satir_ve_mevcut_satir(self):
+        from src.normal_iliski_bilesen import bilesenleri_ekle
+
+        tablo = 'hastalik_tani'
+        kanit = 'ECG, ultrasound, and cardiac biomarkers were evaluated.'
+        eski = aday('teshis_yontemi', 'ECG', kanit)
+        yeni = aday('teshis_yontemi', 'ECG, ultrasound, and cardiac biomarkers', kanit)
+        us = aday('teshis_yontemi', 'ultrasound', 'Ultrasound was evaluated.')
+        bio = aday('teshis_yontemi', 'cardiac biomarkers', 'Cardiac biomarkers were evaluated.')
+        voc = {'tani': [(1, 'ECG', ['ECG'], [eski]), (2, 'Ultrasound', ['ultrasound'], [us]),
+                        (3, 'Cardiac biomarkers', ['cardiac biomarkers'], [bio])]}
+        base = kur([eski], voc)
+        base['inceleme'].append({'asama': 'sozluk_id_yok', 'tablo': tablo, 'satir_hash': h(yeni)})
+        before = copy.deepcopy(base)
+        adaylar = {h(c): {'aday': c, 'document_id': DOC, 'makale_id': 'M-1', 'dogrulama': durum(c)}
+                   for c in (eski, yeni, us, bio)}
+        ortak = dict(satir_hash=h(yeni), hedef_tablo=tablo, sozluk_turu='tani', makale_id='M-1',
+                     document_id=DOC, aday_metni=yeni['klinik_bilgi_en'], kanit_cumle=kanit, sayfa=1,
+                     sayfa_bitis=1, baglam='study_finding', olumsuzluk='olumlu')
+        liste = {'bicim': 'normal-sozluk-kurtarma-eslesme-v1', 'bekleyen_bilesenler': [],
+                 'eslesmeler': [dict(ortak, sozluk_id=1, kanit_bicimi='ECG', durum='mevcut_iliski', mevcut_satir_no=[1]),
+                                dict(ortak, sozluk_id=2, kanit_bicimi='ultrasound', durum='potansiyel'),
+                                dict(ortak, sozluk_id=3, kanit_bicimi='cardiac biomarkers', durum='potansiyel')]}
+        out = bilesenleri_ekle(base, sozluk(voc), adaylar, MAKALE, {DOC: {1: kanit}}, liste,
+                               {'bicim': 'normal-iliski-bilesen-karar-v1', 'kararlar': []})
+        self.assertEqual(base, before)
+        self.assertEqual(out['satirlar'][tablo][0], base['satirlar'][tablo][0])
+        self.assertEqual([(r['satir_no'], r['tani_id']) for r in out['satirlar'][tablo]], [(1, 1), (2, 2), (3, 3)])
+        self.assertEqual([(r['satir_hash'], r['bilesen']['sozluk_id']) for r in out['eslesme'][1:]],
+                         [(h(yeni), 2), (h(yeni), 3)])
+
+
 class ArticleDiseaseTests(unittest.TestCase):
     def test_several_diseases_in_one_article_each_from_its_own_candidate(self):
         af = aday('tani', 'atrial fibrillation', 'Atrial fibrillation is the most common arrhythmia.', sayfa=2)

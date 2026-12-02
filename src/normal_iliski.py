@@ -187,6 +187,9 @@ def kisaltmalar(metinler, varliklar):
             if len(v) == 1 and ABBR.match(a) and known.get(a.lower(), next(iter(v))) == next(iter(v))}
 
 
+_ISTATISTIK_SE = re.compile(r'(?:\bAUC\s*[±+−-]\s*SE\b|\bOdds\s+Ratio\s*\(\s*SE\b)', re.I)
+
+
 def bahisler(text, varliklar):
     """Metindeki varlık bahisleri: [(varlık_id, başlangıç, bitiş, olumsuz_mu)]. Uzun biçim önce; örtüşen kısa bahis
     atlanır. Olumsuzluk: aynı yan cümlede bahisten önce (en çok 8 sözcük) olumsuzluk / dışlama ifadesi, 'non-' öneki
@@ -198,6 +201,8 @@ def bahisler(text, varliklar):
     for f, vid in forms:
         for m in _kalip(f).finditer(text):
             s, e = m.span()
+            if f == 'SE' and any(x.start() <= s < x.end() for x in _ISTATISTIK_SE.finditer(text)):
+                continue
             if any(s < te and ts < e for ts, te in taken):
                 continue
             taken.append((s, e))
@@ -499,18 +504,42 @@ def _varlik_indeksi(sozluk):
     return by_hash, forms
 
 
+_UNSTABLE_ANGINA = re.compile(r'\bunstable[\s\-–‑]+angina\b', re.I)
+
+
+def semptom_bahisleri(text, varliklar):
+    """Hastalık ifadesinin içindeki anjina, semptom bahsi olarak sayılmaz."""
+    hastalik = [m.span() for m in _UNSTABLE_ANGINA.finditer(text or '')]
+    return [b for b in bahisler(text, varliklar) if not any(b[1] < e and s < b[2] for s, e in hastalik)]
+
+
 def _kendi_varlik(cand, kind, vid, forms):
     """Adayın sözlükteki kendi varlığı metninde olumsuzlanmadan geçiyor mu: (aralık | None, sorun | None)."""
     one = {vid: forms[kind].get(vid, [])}
-    em = bahisler(cand.get('kanit_cumle') or '', one)
+    ara = semptom_bahisleri if kind == 'semptom' else bahisler
+    kanit = cand.get('kanit_cumle') or ''
+    em = ara(kanit, one)
     if em:                                    # kanıtta geçiyorsa karar kanıta göre: olumsuz bahis desteklemez
         pos = [b for b in em if not b[3]]
         return ((pos[0][1], pos[0][2]), None) if pos else (None, 'kendi_varlik_olumsuz')
+    if (kind == 'semptom' and _UNSTABLE_ANGINA.search(kanit)
+            and any(re.search(r'\bangina\b', bicim, re.I) for bicim in one[vid])):
+        return None, 'kendi_varlik_metinde_yok'
     for field in ('klinik_bilgi_en', 'mudahale_en', 'sonuc_olcutu_tr'):   # tablo kaydı: varlık satır / sütun adında
-        ms = bahisler(cand.get(field) or '', one)
+        ms = ara(cand.get(field) or '', one)
         if ms:
             return (None, None) if any(not neg for *_, neg in ms) else (None, 'kendi_varlik_olumsuz')
     return None, 'kendi_varlik_metinde_yok'
+
+
+def tablo_satir_bicimi(cand, kontroller):
+    if cand.get('kanit_turu') == 'tablo' and kontroller.get('tablo_hucre') == 'gecti':
+        satir = cand.get('kanit_cumle') or ''
+        if satir.startswith('|'):
+            baslik = satir.split('|', 2)[1].strip()
+            if baslik in (cand.get('klinik_bilgi_en'), cand.get('mudahale_en')):
+                return baslik
+    return ''
 
 
 def varlik_iliskisi(cand, kind, vid, forms, kontroller):
@@ -522,6 +551,10 @@ def varlik_iliskisi(cand, kind, vid, forms, kontroller):
     if cand.get('kanit_turu') == 'tablo':
         if kontroller.get('tablo_hucre') != 'gecti':
             return False, 'tablo_hucre_dogrulanmadi'
+        satir = tablo_satir_bicimi(cand, kontroller)
+        satir_idleri = {v for v, s, e, neg in bahisler(satir, forms[kind]) if not neg and (s, e) == (0, len(satir))}
+        if len(satir_idleri) == 1 and vid not in satir_idleri:
+            return False, 'baska_varlik_tablo_satir_adi'
         if any(bahisler(cand.get(f) or '', one) for f in ('mudahale_en', 'klinik_bilgi_en', 'sonuc_olcutu_tr')):
             return True, 'tablo_hucresi+tablo_hucre'
         return False, 'varlik_hucre_satir_adinda_degil'
@@ -558,7 +591,7 @@ def aktarim_denetle(cand, row):
     return None
 
 
-def iliski_kur(adaylar, sozluk, makale_eslesme, dogrulama, sayfalar=None):
+def iliski_kur(adaylar, sozluk, makale_eslesme, dogrulama, sayfalar=None, kayit_defteri=None):
     """adaylar: {document_id: [aday]} (aday dosyası sırası); sozluk: normal-sozluk-v1; makale_eslesme: {pdf_sha256:
     makale_id} (yalnız doğrulanmış); dogrulama: {satir_hash: durum} (dogrulama_durumlari; satıra yalnız 'kabul' kararlı
     adaylar girer); sayfalar: {document_id: {sayfa: metin}} verilirse kanıt rag_aktarim.source_check ile yeniden denetlenir
@@ -585,6 +618,11 @@ def iliski_kur(adaylar, sozluk, makale_eslesme, dogrulama, sayfalar=None):
             for h in hashes:
                 kayit(h, doc, 'makale', 'PDF SHA-256 doğrulanmış bir makale kimliğiyle eşleşmiyor')
             continue
+        belge_forms = forms
+        if kayit_defteri is not None:
+            from src.normal_sozluk import belge_yuzey_bicimleri
+            belge_forms = {**forms, **{tur: {vid: [*fs, *belge_yuzey_bicimleri(kayit_defteri, tur, vid, doc)]
+                                          for vid, fs in forms[tur].items()} for tur in ('tedavi', 'tani', 'semptom')}}
         texts = [c.get('kanit_cumle') or '' for c in cands] + [c.get('klinik_bilgi_en') or '' for c in cands]
         hastaliklar = {vid: list(fs) for vid, fs in forms['hastalik'].items()}
         for abbr, vid in kisaltmalar(texts, forms['hastalik']).items():
@@ -624,7 +662,7 @@ def iliski_kur(adaylar, sozluk, makale_eslesme, dogrulama, sayfalar=None):
                     if vid is None:
                         kayit(h, doc, 'sozluk_id_yok', f'{own_kind} sözlüğünde bu adaya eşlenen varlık yok', tablo)
                         continue
-                    own_span, sorun = _kendi_varlik(c, own_kind, vid, forms)
+                    own_span, sorun = _kendi_varlik(c, own_kind, vid, belge_forms)
                     if sorun and not (tablo == 'makale_hastalik' and sorun == 'kendi_varlik_olumsuz'
                                       and c.get('baglam') == 'exclusion_criterion'):
                         kayit(h, doc, sorun, f'{own_kind} varlığı {vid} adayın metninde kanıtla desteklenmiyor', tablo)
@@ -651,7 +689,7 @@ def iliski_kur(adaylar, sozluk, makale_eslesme, dogrulama, sayfalar=None):
                     for kind in (() if ek_sonuc else ('tedavi', 'tani')):
                         vid = by_hash[kind].get(h)
                         if vid is not None:
-                            destek, neden = varlik_iliskisi(c, kind, vid, forms, kontroller)
+                            destek, neden = varlik_iliskisi(c, kind, vid, belge_forms, kontroller)
                             baglantilar[kind] = neden
                             if not destek:
                                 kayit(h, doc, f'{kind}_null', neden, tablo)
@@ -861,8 +899,19 @@ def main(argv=None):
     k.add_argument('--kaynak-dogrulama', action='store_true', help='kanıtı PDF sayfalarında yeniden denetle')
     k.add_argument('--inceleme', help='insan incelemesi listesi (normal-iliski-inceleme-v1): listedeki alanlar NULL yazılır')
     k.add_argument('--onceki-aktarim', help='satır anahtarları ve alanları korunacak önceki ilişki çıktısı')
+    k.add_argument('--sozluk-eslesmeleri', help='önceki aktarıma eklenecek incelenmiş sözlük bileşenleri')
+    k.add_argument('--bilesen-kararlari', help='sözlük bileşenlerinin kapsam ve ilişki kararları')
     k.add_argument('--cikti', required=True)
     args = p.parse_args(argv)
+    if args.sozluk_eslesmeleri:
+        if not args.onceki_aktarim or not args.bilesen_kararlari or args.inceleme:
+            p.error('sözlük bileşenleri için önceki aktarım ve bileşen kararları gerekli; önceki inceleme kararları korunur')
+    elif args.bilesen_kararlari:
+        p.error('bileşen kararları için sözlük eşleşmeleri gerekli')
+
+    def oku(path):
+        return json.loads(Path(path).read_text(encoding='utf-8'))
+
     pdfs = NS.pdf_kimlikleri(args.pdf_klasoru)
     ok, _ = NS.dogrulanan_makaleler(NS.kaynak_oku(), set(pdfs))
     kume = aday_kumesi(args.adaylar)
@@ -871,12 +920,26 @@ def main(argv=None):
     for doc, mid in kume['makale'].items():       # dosyadaki makale_id yalnız PDF doğrulamasıyla aynıysa geçerli
         if makale.get(doc) != mid:
             raise IliskiHatasi(f'{doc[:12]}: dosyadaki makale_id {mid!r} PDF SHA-256 doğrulamasıyla eşleşmiyor')
+    if args.sozluk_eslesmeleri:
+        from src.normal_iliski_bilesen import bilesenleri_ekle
+        from src.pilot_clinical import pdf_pages
+        liste = oku(args.sozluk_eslesmeleri)
+        belgeler = {b['document_id'] for b in liste['eslesmeler'] if b['durum'] == 'potansiyel'}
+        sayfalar = {doc: pdf_pages(str(Path(args.pdf_klasoru) / pdfs[doc]))[1] for doc in sorted(belgeler)}
+        out = bilesenleri_ekle(oku(args.onceki_aktarim), oku(args.sozluk),
+                               {a['satir_hash']: a for a in kume['kayitlar']}, makale, sayfalar, liste,
+                               oku(args.bilesen_kararlari))
+        with open(args.cikti, 'x', encoding='utf-8') as handle:
+            json.dump(out, handle, ensure_ascii=False, indent=1)
+        print(json.dumps(out['ozet'], ensure_ascii=False, indent=1))
+        return
     sayfalar = None
     if args.kaynak_dogrulama:
         from src.pilot_clinical import pdf_pages
         sayfalar = {doc: pdf_pages(str(Path(args.pdf_klasoru) / pdfs[doc]))[1] for doc in adaylar if doc in pdfs}
     durumlar = cli_dogrulama(kume, args.rapor, args.semantik, args.hash_esleme)
-    out = iliski_kur(adaylar, json.loads(Path(args.sozluk).read_text(encoding='utf-8')), makale, durumlar, sayfalar)
+    from src.normal_sozluk import KAYIT_YOLU, kayit_oku
+    out = iliski_kur(adaylar, oku(args.sozluk), makale, durumlar, sayfalar, kayit_defteri=kayit_oku(KAYIT_YOLU))
     if args.inceleme:
         from src.rag_aktarim import satir_hash
         belge = {satir_hash(doc, c): doc for doc, cands in adaylar.items() for c in cands}

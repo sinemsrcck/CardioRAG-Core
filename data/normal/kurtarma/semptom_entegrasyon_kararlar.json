@@ -1,0 +1,837 @@
+{
+  "bicim": "semptom-entegrasyon-kararlari-v1",
+  "tarih": "2026-12-03",
+  "aciklama": "Zehra semptom incelemesinin kaynak PDF ve kabul edilmiş RAG adayları üzerinden salt okunur doğrulaması. Hiçbir ilişki uygulanmadı; önerilen satırlar hastalik_semptom şemasına uygundur (iliski NULL).",
+  "kaynaklar": {
+    "adaylar": {
+      "yol": "data/normal/rag_kabul_adaylar.json",
+      "sha256": "3c90827019217ac1adbf1d6ebb630cf40dccf8e2840142abdc24455df7248fe0"
+    },
+    "aktarim_guncel": {
+      "yol": "data/normal/aktarim/iliski_sozluk_kurtarma.json",
+      "sha256": "4d2a502efd03b95340bca1e0acaaadc9a6080ce43173bf5161280831e9686944"
+    },
+    "sozluk_aktarimda": {
+      "yol": "data/normal/yeniden/sozluk.json",
+      "sha256": "45864bd9060b2931f380cd4723ec639c498dd37ba3e8ff48ceeb2afd4eebff7d"
+    },
+    "sozluk_kurtarma": {
+      "yol": "data/normal/kurtarma/sozluk_kurtarma.json",
+      "sha256": "2fc8763316ca069ec77022e884917feba13d96b015e9402ec3d43011f184fda7"
+    },
+    "zehra_karar": {
+      "yol": "C:/CardioRAG-Core/zehra_semptom_inceleme.json",
+      "sha256": "709ed5c5d6567819a0b77e2a031ac1979b4e6516b791a2d4025857f15b0e1f84"
+    }
+  },
+  "kurallar": [
+    "Yalnız dogrulama_karari = kabul adaylar; kanıt PDF sayfasında source_check ile ve yüzey biçimi PDF metninde aranarak doğrulandı.",
+    "Klinik nitelik (stable/refractory/acute) yüzey biçimi ve klinik_nitelik alanında korunur; semptom varlığı mevcut ID (1 Angina, 3 Chest pain).",
+    "hastalik_id yalnız kanıt semptomu bir hastalığa açıkça bağlıyorsa önerilir; hasta grubu veya tedavi/test endikasyonu yeterli değil.",
+    "Mükerrerlik: (makale_id, semptom_id, kanıt cümlesi) güncel aktarımdaki hastalik_semptom satırlarıyla ve öneriler arasında.",
+    "Angina pectoris (hastalik 8) ve Tachycardia (hastalik 94) hastalık kaydı olarak kalır; Asymptomatic, symptoms, ischemic symptoms için semptom oluşturulmaz."
+  ],
+  "ozet": {
+    "dogrulanan_yeni_semptom_iliskisi": 10,
+    "kavram_dagilimi": {
+      "Acute chest pain": 3,
+      "Stable chest pain": 5,
+      "Stable angina": 1,
+      "Refractory angina": 1,
+      "Refractory angina episodes": 1
+    },
+    "hastalik_bagli_oneri": 0,
+    "mukerrer": 2,
+    "elenen": 9,
+    "mevcut_semptom_iliskisi": 11
+  },
+  "dogrulanan_iliskiler": [
+    {
+      "kavram": "Acute chest pain",
+      "satir_hash": "35963da42ceffc75a8fb5fb98f3e090b43094d493732007194955bb48e2c17f3",
+      "makale_id": "JCM-2024-13-4600",
+      "document_id": "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21",
+      "pdf": "pubM-Clinical Updates in Coronary Artery Disease A comprehensive review.pdf",
+      "bilgi_turu": "teshis_yontemi",
+      "baglam": "recommendation",
+      "kanit_turu": "tablo",
+      "kanit_sayfa": "7",
+      "kanit_cumle": "|1|A|For intermediate-risk patients with acute chest pain and no known CAD eligible<br>for diagnostic testing after a negative or inconclusive evaluation for ACS, CCTA<br>is useful for exclusion of atherosclerotic plaque and obstructive CAD.|",
+      "klinik_bilgi_en": "For intermediate-risk patients with acute chest pain and no known CAD eligible<br>for diagnostic testing after a negative or inconclusive evaluation for ACS, CCTA<br>is useful for exclusion of atherosclerotic plaque and obstructive CAD.",
+      "yuzey_bicimi": "acute chest pain",
+      "semptom_id": 3,
+      "semptom_ad_en": "Chest pain",
+      "semptom_ad_tr": "Göğüs ağrısı",
+      "dogrulama_karari": "kabul",
+      "pdf_kaynak_dogrulamasi": {
+        "source_check": "gecti",
+        "yuzey_pdf_sayfasinda": true
+      },
+      "kavram_aday_bilgi_metninde": true,
+      "mevcut_aktarim_satirlari": [
+        {
+          "tablo": "hastalik_tani",
+          "satir_no": 24
+        }
+      ],
+      "klinik_nitelik": "acute",
+      "onerilen_iliski": {
+        "tablo": "hastalik_semptom",
+        "makale_id": "JCM-2024-13-4600",
+        "semptom_id": 3,
+        "hastalik_id": null,
+        "iliski": null,
+        "kanit_sayfa": "7",
+        "kanit_cumle": "|1|A|For intermediate-risk patients with acute chest pain and no known CAD eligible<br>for diagnostic testing after a negative or inconclusive evaluation for ACS, CCTA<br>is useful for exclusion of atherosclerotic plaque and obstructive CAD.|"
+      },
+      "hastalik_karari": {
+        "hastalik_id": null,
+        "gerekce": "Kılavuz önerisinin hasta grubu; CAD olumsuz (\"no known CAD\"), ACS değerlendirmesi negatif/sonuçsuz. Semptomun hastalığa bağlanması desteklenmiyor."
+      },
+      "kavramlar": [
+        "Acute chest pain"
+      ],
+      "yuzey_bicimleri_ek": [
+        "acute chest pain"
+      ]
+    },
+    {
+      "kavram": "Acute chest pain",
+      "satir_hash": "bcdbab84d9ed004d756a7ae42d8a27f6344815e7e59a101a82d22b7a8734a284",
+      "makale_id": "JCM-2024-13-4600",
+      "document_id": "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21",
+      "pdf": "pubM-Clinical Updates in Coronary Artery Disease A comprehensive review.pdf",
+      "bilgi_turu": "teshis_yontemi",
+      "baglam": "recommendation",
+      "kanit_turu": "tablo",
+      "kanit_sayfa": "7",
+      "kanit_cumle": "|2a|B-NR|For intermediate-risk patients with acute chest pain and known nonobstructive<br>CAD, CCTA can be useful to determine progression of atherosclerotic plaque<br>and obstructive CAD.|",
+      "klinik_bilgi_en": "For intermediate-risk patients with acute chest pain and known nonobstructive<br>CAD, CCTA can be useful to determine progression of atherosclerotic plaque<br>and obstructive CAD.",
+      "yuzey_bicimi": "acute chest pain",
+      "semptom_id": 3,
+      "semptom_ad_en": "Chest pain",
+      "semptom_ad_tr": "Göğüs ağrısı",
+      "dogrulama_karari": "kabul",
+      "pdf_kaynak_dogrulamasi": {
+        "source_check": "gecti",
+        "yuzey_pdf_sayfasinda": true
+      },
+      "kavram_aday_bilgi_metninde": true,
+      "mevcut_aktarim_satirlari": [
+        {
+          "tablo": "hastalik_tani",
+          "satir_no": 25
+        }
+      ],
+      "klinik_nitelik": "acute",
+      "onerilen_iliski": {
+        "tablo": "hastalik_semptom",
+        "makale_id": "JCM-2024-13-4600",
+        "semptom_id": 3,
+        "hastalik_id": null,
+        "iliski": null,
+        "kanit_sayfa": "7",
+        "kanit_cumle": "|2a|B-NR|For intermediate-risk patients with acute chest pain and known nonobstructive<br>CAD, CCTA can be useful to determine progression of atherosclerotic plaque<br>and obstructive CAD.|"
+      },
+      "hastalik_karari": {
+        "hastalik_id": null,
+        "gerekce": "Kılavuz önerisinin hasta grubu (\"known nonobstructive CAD\" ile birlikte); semptomun CAD belirtisi olduğu söylenmiyor, yalnız test endikasyonu."
+      },
+      "kavramlar": [
+        "Acute chest pain"
+      ],
+      "yuzey_bicimleri_ek": [
+        "acute chest pain"
+      ]
+    },
+    {
+      "kavram": "Stable chest pain",
+      "satir_hash": "c9c3ea00a2f5e29b3b5d31548041a5607307c403629e316a6c04405921789e09",
+      "makale_id": "JCM-2024-13-4600",
+      "document_id": "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21",
+      "pdf": "pubM-Clinical Updates in Coronary Artery Disease A comprehensive review.pdf",
+      "bilgi_turu": "teshis_yontemi",
+      "baglam": "recommendation",
+      "kanit_turu": "tablo",
+      "kanit_sayfa": "7",
+      "kanit_cumle": "|2a|B-NR|For intermediate–high risk patients with stable chest pain and no known CAD<br>undergoing stress testing, the addition of CAC testing can be useful.|",
+      "klinik_bilgi_en": "For intermediate–high risk patients with stable chest pain and no known CAD<br>undergoing stress testing, the addition of CAC testing can be useful.",
+      "yuzey_bicimi": "stable chest pain",
+      "semptom_id": 3,
+      "semptom_ad_en": "Chest pain",
+      "semptom_ad_tr": "Göğüs ağrısı",
+      "dogrulama_karari": "kabul",
+      "pdf_kaynak_dogrulamasi": {
+        "source_check": "gecti",
+        "yuzey_pdf_sayfasinda": true
+      },
+      "kavram_aday_bilgi_metninde": true,
+      "mevcut_aktarim_satirlari": [
+        {
+          "tablo": "hastalik_tani",
+          "satir_no": 42
+        }
+      ],
+      "klinik_nitelik": "stable",
+      "onerilen_iliski": {
+        "tablo": "hastalik_semptom",
+        "makale_id": "JCM-2024-13-4600",
+        "semptom_id": 3,
+        "hastalik_id": null,
+        "iliski": null,
+        "kanit_sayfa": "7",
+        "kanit_cumle": "|2a|B-NR|For intermediate–high risk patients with stable chest pain and no known CAD<br>undergoing stress testing, the addition of CAC testing can be useful.|"
+      },
+      "hastalik_karari": {
+        "hastalik_id": null,
+        "gerekce": "Kılavuz önerisinin hasta grubu; CAD olumsuz (\"no known CAD\")."
+      },
+      "kavramlar": [
+        "Stable chest pain"
+      ],
+      "yuzey_bicimleri_ek": [
+        "stable chest pain"
+      ]
+    },
+    {
+      "kavram": "Stable chest pain",
+      "satir_hash": "cebec3cf9243e6edd24a2dea8c02a15203e62bf296c52fb17bae5db55ae8d958",
+      "makale_id": "JCM-2024-13-4600",
+      "document_id": "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21",
+      "pdf": "pubM-Clinical Updates in Coronary Artery Disease A comprehensive review.pdf",
+      "bilgi_turu": "teshis_yontemi",
+      "baglam": "recommendation",
+      "kanit_turu": "tablo",
+      "kanit_sayfa": "7",
+      "kanit_cumle": "|1|A|For intermediate-high risk patients with stable chest pain and no known CAD,<br>CCTA is effective for diagnosis of CAD, for risk stratification, and for guiding<br>treatment decisions.|",
+      "klinik_bilgi_en": "For intermediate-high risk patients with stable chest pain and no known CAD,<br>CCTA is effective for diagnosis of CAD, for risk stratification, and for guiding<br>treatment decisions.",
+      "yuzey_bicimi": "stable chest pain",
+      "semptom_id": 3,
+      "semptom_ad_en": "Chest pain",
+      "semptom_ad_tr": "Göğüs ağrısı",
+      "dogrulama_karari": "kabul",
+      "pdf_kaynak_dogrulamasi": {
+        "source_check": "gecti",
+        "yuzey_pdf_sayfasinda": true
+      },
+      "kavram_aday_bilgi_metninde": true,
+      "mevcut_aktarim_satirlari": [
+        {
+          "tablo": "hastalik_tani",
+          "satir_no": 40
+        }
+      ],
+      "klinik_nitelik": "stable",
+      "onerilen_iliski": {
+        "tablo": "hastalik_semptom",
+        "makale_id": "JCM-2024-13-4600",
+        "semptom_id": 3,
+        "hastalik_id": null,
+        "iliski": null,
+        "kanit_sayfa": "7",
+        "kanit_cumle": "|1|A|For intermediate-high risk patients with stable chest pain and no known CAD,<br>CCTA is effective for diagnosis of CAD, for risk stratification, and for guiding<br>treatment decisions.|"
+      },
+      "hastalik_karari": {
+        "hastalik_id": null,
+        "gerekce": "Kılavuz önerisinin hasta grubu; CAD olumsuz (\"no known CAD\")."
+      },
+      "kavramlar": [
+        "Stable chest pain"
+      ],
+      "yuzey_bicimleri_ek": [
+        "stable chest pain"
+      ]
+    },
+    {
+      "kavram": "Stable chest pain",
+      "satir_hash": "8c790e09b176bf5588427d6878bedf4152573d0fef2661a50cfc21dd6220107a",
+      "makale_id": "JCM-2024-13-4600",
+      "document_id": "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21",
+      "pdf": "pubM-Clinical Updates in Coronary Artery Disease A comprehensive review.pdf",
+      "bilgi_turu": "teshis_yontemi",
+      "baglam": "recommendation",
+      "kanit_turu": "tablo",
+      "kanit_sayfa": "7",
+      "kanit_cumle": "|||For patients with stable chest pain and no known CAD categorized as low risk,|\n|2a|B-R|CAC testing is reasonable as a first-line test for excluding calcified plaque and<br>identifying patients with a low likelihood of obstructive CAD.|",
+      "klinik_bilgi_en": "CAC testing is reasonable as a first-line test for excluding calcified plaque and<br>identifying patients with a low likelihood of obstructive CAD.",
+      "yuzey_bicimi": "stable chest pain",
+      "semptom_id": 3,
+      "semptom_ad_en": "Chest pain",
+      "semptom_ad_tr": "Göğüs ağrısı",
+      "dogrulama_karari": "kabul",
+      "pdf_kaynak_dogrulamasi": {
+        "source_check": "gecti",
+        "yuzey_pdf_sayfasinda": true
+      },
+      "kavram_aday_bilgi_metninde": false,
+      "mevcut_aktarim_satirlari": [
+        {
+          "tablo": "hastalik_tani",
+          "satir_no": 41
+        }
+      ],
+      "klinik_nitelik": "stable",
+      "onerilen_iliski": {
+        "tablo": "hastalik_semptom",
+        "makale_id": "JCM-2024-13-4600",
+        "semptom_id": 3,
+        "hastalik_id": null,
+        "iliski": null,
+        "kanit_sayfa": "7",
+        "kanit_cumle": "|||For patients with stable chest pain and no known CAD categorized as low risk,|\n|2a|B-R|CAC testing is reasonable as a first-line test for excluding calcified plaque and<br>identifying patients with a low likelihood of obstructive CAD.|"
+      },
+      "hastalik_karari": {
+        "hastalik_id": null,
+        "gerekce": "Kılavuz önerisinin hasta grubu; CAD olumsuz (\"no known CAD\")."
+      },
+      "kavramlar": [
+        "Stable chest pain"
+      ],
+      "yuzey_bicimleri_ek": [
+        "stable chest pain"
+      ]
+    },
+    {
+      "kavram": "Stable chest pain",
+      "satir_hash": "9be00aeaa73f3ff8fac35c57e5f477e382644638ccfb3c039335b8b37d060178",
+      "makale_id": "JCM-2024-13-4600",
+      "document_id": "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21",
+      "pdf": "pubM-Clinical Updates in Coronary Artery Disease A comprehensive review.pdf",
+      "bilgi_turu": "teshis_yontemi",
+      "baglam": "recommendation",
+      "kanit_turu": "tablo",
+      "kanit_sayfa": "7",
+      "kanit_cumle": "|||For patients who have stable chest pain with previous coronary|\n|2a|B-NR|revascularization, CCTA is reasonable to evaluate bypass graft or stent patency<br>(for stents_≥_3 mm).|",
+      "klinik_bilgi_en": "revascularization, CCTA is reasonable to evaluate bypass graft or stent patency<br>(for stents_≥_3 mm).",
+      "yuzey_bicimi": "stable chest pain",
+      "semptom_id": 3,
+      "semptom_ad_en": "Chest pain",
+      "semptom_ad_tr": "Göğüs ağrısı",
+      "dogrulama_karari": "kabul",
+      "pdf_kaynak_dogrulamasi": {
+        "source_check": "gecti",
+        "yuzey_pdf_sayfasinda": true
+      },
+      "kavram_aday_bilgi_metninde": false,
+      "mevcut_aktarim_satirlari": [
+        {
+          "tablo": "hastalik_tani",
+          "satir_no": 26
+        }
+      ],
+      "klinik_nitelik": "stable",
+      "onerilen_iliski": {
+        "tablo": "hastalik_semptom",
+        "makale_id": "JCM-2024-13-4600",
+        "semptom_id": 3,
+        "hastalik_id": null,
+        "iliski": null,
+        "kanit_sayfa": "7",
+        "kanit_cumle": "|||For patients who have stable chest pain with previous coronary|\n|2a|B-NR|revascularization, CCTA is reasonable to evaluate bypass graft or stent patency<br>(for stents_≥_3 mm).|"
+      },
+      "hastalik_karari": {
+        "hastalik_id": null,
+        "gerekce": "Kılavuz önerisinin hasta grubu (\"previous coronary revascularization\"); hastalık adı ve semptom-hastalık ilişkisi yok."
+      },
+      "kavramlar": [
+        "Stable chest pain"
+      ],
+      "yuzey_bicimleri_ek": [
+        "stable chest pain"
+      ]
+    },
+    {
+      "kavram": "Acute chest pain",
+      "satir_hash": "0ffccffd3e89bbf61148ff6f640f8699b47f0128fba1589684f982704031453d",
+      "makale_id": "JCM-2024-13-4600",
+      "document_id": "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21",
+      "pdf": "pubM-Clinical Updates in Coronary Artery Disease A comprehensive review.pdf",
+      "bilgi_turu": "tedavi",
+      "baglam": "recommendation",
+      "kanit_turu": "metin",
+      "kanit_sayfa": "8",
+      "kanit_cumle": "Moreover, the recent AHA/ACC/American Society of Echocardiography (ASE)/American College of Chest Physicians (CHEST)/Society for Academy Emergency Medicine (SAEM)/Society of Cardiovascular Computed Tomography (SCCT)/Society for Cardiovascular Magnetic Resonance (SCMR) guideline for the evaluation and diagnosis of chest pain classifies FFR-CT as a class IIa recommendation for intermediate-high risk patients presenting with acute or stable chest pain and exhibiting coronary stenosis of 40% to 90% in a proximal or middle coronary segment on CCTA.",
+      "klinik_bilgi_en": "classifies FFR-CT as a class IIa recommendation for intermediate-high risk patients presenting with acute or stable chest pain and exhibiting coronary stenosis of 40% to 90% in a proximal or middle coronary segment on CCTA",
+      "yuzey_bicimi": "acute or stable chest pain",
+      "semptom_id": 3,
+      "semptom_ad_en": "Chest pain",
+      "semptom_ad_tr": "Göğüs ağrısı",
+      "dogrulama_karari": "kabul",
+      "pdf_kaynak_dogrulamasi": {
+        "source_check": "gecti",
+        "yuzey_pdf_sayfasinda": true
+      },
+      "kavram_aday_bilgi_metninde": true,
+      "mevcut_aktarim_satirlari": [],
+      "klinik_nitelik": "acute or stable",
+      "onerilen_iliski": {
+        "tablo": "hastalik_semptom",
+        "makale_id": "JCM-2024-13-4600",
+        "semptom_id": 3,
+        "hastalik_id": null,
+        "iliski": null,
+        "kanit_sayfa": "8",
+        "kanit_cumle": "Moreover, the recent AHA/ACC/American Society of Echocardiography (ASE)/American College of Chest Physicians (CHEST)/Society for Academy Emergency Medicine (SAEM)/Society of Cardiovascular Computed Tomography (SCCT)/Society for Cardiovascular Magnetic Resonance (SCMR) guideline for the evaluation and diagnosis of chest pain classifies FFR-CT as a class IIa recommendation for intermediate-high risk patients presenting with acute or stable chest pain and exhibiting coronary stenosis of 40% to 90% in a proximal or middle coronary segment on CCTA."
+      },
+      "hastalik_karari": {
+        "hastalik_id": null,
+        "gerekce": "FFR-CT endikasyonunun hasta grubu (\"coronary stenosis of 40% to 90%\"); tedavi/test endikasyonu tek başına yeterli değil."
+      },
+      "yuzey_bicimleri_ek": [
+        "acute or stable chest pain"
+      ],
+      "kavramlar": [
+        "Acute chest pain",
+        "Stable chest pain"
+      ]
+    },
+    {
+      "kavram": "Stable angina",
+      "satir_hash": "5498936733deac43dd806f3e77d5051a9b26678b1e351df70d7f7531cf547a73",
+      "makale_id": "JCM-2024-13-4600",
+      "document_id": "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21",
+      "pdf": "pubM-Clinical Updates in Coronary Artery Disease A comprehensive review.pdf",
+      "bilgi_turu": "hasta_grubu",
+      "baglam": "literature_background",
+      "kanit_turu": "metin",
+      "kanit_sayfa": "14",
+      "kanit_cumle": "The FAME II (The Fractional Flow Reserve vs. Angiography for Multivessel Evaluation) trial showed that in patients with angiographic evidence of CAD, FFR-guided PCI in addition to medical therapy was superior to medical therapy alone in the management of patients with stable angina.",
+      "klinik_bilgi_en": "patients with stable angina",
+      "yuzey_bicimi": "stable angina",
+      "semptom_id": 1,
+      "semptom_ad_en": "Angina",
+      "semptom_ad_tr": "Anjina",
+      "dogrulama_karari": "kabul",
+      "pdf_kaynak_dogrulamasi": {
+        "source_check": "gecti",
+        "yuzey_pdf_sayfasinda": true
+      },
+      "kavram_aday_bilgi_metninde": true,
+      "mevcut_aktarim_satirlari": [],
+      "klinik_nitelik": "stable",
+      "onerilen_iliski": {
+        "tablo": "hastalik_semptom",
+        "makale_id": "JCM-2024-13-4600",
+        "semptom_id": 1,
+        "hastalik_id": null,
+        "iliski": null,
+        "kanit_sayfa": "14",
+        "kanit_cumle": "The FAME II (The Fractional Flow Reserve vs. Angiography for Multivessel Evaluation) trial showed that in patients with angiographic evidence of CAD, FFR-guided PCI in addition to medical therapy was superior to medical therapy alone in the management of patients with stable angina."
+      },
+      "hastalik_karari": {
+        "hastalik_id": null,
+        "gerekce": "Stable angina yalnız FAME II hasta grubunu tanımlıyor (\"management of patients with stable angina\"); CAD ile semptom-hastalık ilişkisi cümlede kurulmuyor (CAD ayrı bir hasta grubu öbeğinde: \"angiographic evidence of CAD\")."
+      },
+      "kavramlar": [
+        "Stable angina"
+      ],
+      "yuzey_bicimleri_ek": [
+        "stable angina"
+      ]
+    },
+    {
+      "kavram": "Refractory angina",
+      "satir_hash": "c80f21eaa510fcff36a312135dcb3ea0c7c1203cff91e570724a31f9ba5b2e13",
+      "makale_id": "JCM-2024-13-4600",
+      "document_id": "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21",
+      "pdf": "pubM-Clinical Updates in Coronary Artery Disease A comprehensive review.pdf",
+      "bilgi_turu": "tedavi",
+      "baglam": "recommendation",
+      "kanit_turu": "metin",
+      "kanit_sayfa": "15",
+      "kanit_cumle": "In this context, an invasive treatment should be limited only to functionally significant lesions, or to those causing refractory angina despite anti-anginal medications.",
+      "klinik_bilgi_en": "an invasive treatment should be limited only to functionally significant lesions, or to those causing refractory angina despite anti-anginal medications",
+      "yuzey_bicimi": "refractory angina",
+      "semptom_id": 1,
+      "semptom_ad_en": "Angina",
+      "semptom_ad_tr": "Anjina",
+      "dogrulama_karari": "kabul",
+      "pdf_kaynak_dogrulamasi": {
+        "source_check": "gecti",
+        "yuzey_pdf_sayfasinda": true
+      },
+      "kavram_aday_bilgi_metninde": true,
+      "mevcut_aktarim_satirlari": [],
+      "klinik_nitelik": "refractory",
+      "onerilen_iliski": {
+        "tablo": "hastalik_semptom",
+        "makale_id": "JCM-2024-13-4600",
+        "semptom_id": 1,
+        "hastalik_id": null,
+        "iliski": null,
+        "kanit_sayfa": "15",
+        "kanit_cumle": "In this context, an invasive treatment should be limited only to functionally significant lesions, or to those causing refractory angina despite anti-anginal medications."
+      },
+      "hastalik_karari": {
+        "hastalik_id": null,
+        "gerekce": "Refrakter anjinaya \"lesions\" neden oluyor; sözlükte bir hastalık varlığı adlandırılmıyor. Tedavi endikasyonu (invaziv tedavi) bağlamı tek başına yeterli değil."
+      },
+      "kavramlar": [
+        "Refractory angina"
+      ],
+      "yuzey_bicimleri_ek": [
+        "refractory angina"
+      ]
+    },
+    {
+      "kavram": "Refractory angina episodes",
+      "satir_hash": "ca3c83ea04e2159fe78dd9c32cae7694d5db4374bf73c6163e0428588a59996e",
+      "makale_id": "JCM-2024-13-4600",
+      "document_id": "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21",
+      "pdf": "pubM-Clinical Updates in Coronary Artery Disease A comprehensive review.pdf",
+      "bilgi_turu": "tedavi",
+      "baglam": "recommendation",
+      "kanit_turu": "metin",
+      "kanit_sayfa": "15",
+      "kanit_cumle": "However, these findings suggest that medical therapy in asymptomatic or mildly symptomatic patients might be the best initial strategy, whereas invasive strategy would be a reasonable complementary approach for symptomatic patients with frequent refractory angina episodes.",
+      "klinik_bilgi_en": "invasive strategy would be a reasonable complementary approach for symptomatic patients with frequent refractory angina episodes",
+      "yuzey_bicimi": "refractory angina episodes",
+      "semptom_id": 1,
+      "semptom_ad_en": "Angina",
+      "semptom_ad_tr": "Anjina",
+      "dogrulama_karari": "kabul",
+      "pdf_kaynak_dogrulamasi": {
+        "source_check": "gecti",
+        "yuzey_pdf_sayfasinda": true
+      },
+      "kavram_aday_bilgi_metninde": true,
+      "mevcut_aktarim_satirlari": [
+        {
+          "tablo": "hastalik_tedavi",
+          "satir_no": 14
+        }
+      ],
+      "klinik_nitelik": "refractory",
+      "onerilen_iliski": {
+        "tablo": "hastalik_semptom",
+        "makale_id": "JCM-2024-13-4600",
+        "semptom_id": 1,
+        "hastalik_id": null,
+        "iliski": null,
+        "kanit_sayfa": "15",
+        "kanit_cumle": "However, these findings suggest that medical therapy in asymptomatic or mildly symptomatic patients might be the best initial strategy, whereas invasive strategy would be a reasonable complementary approach for symptomatic patients with frequent refractory angina episodes."
+      },
+      "hastalik_karari": {
+        "hastalik_id": null,
+        "gerekce": "Yalnız invaziv strateji endikasyonu olan hasta grubu (\"symptomatic patients with frequent refractory angina episodes\"); cümlede hastalık adı yok."
+      },
+      "kavramlar": [
+        "Refractory angina episodes"
+      ],
+      "yuzey_bicimleri_ek": [
+        "refractory angina episodes"
+      ]
+    }
+  ],
+  "yuzey_bicimleri": {
+    "Acute chest pain": {
+      "semptom_id": 3,
+      "semptom_ad_en": "Chest pain",
+      "onerilen_yuzey_bicimi": "acute chest pain",
+      "mevcut_yuzey_bicimleri": [
+        "chest pain"
+      ],
+      "kanit_adaylari": [
+        "35963da42ceffc75a8fb5fb98f3e090b43094d493732007194955bb48e2c17f3",
+        "bcdbab84d9ed004d756a7ae42d8a27f6344815e7e59a101a82d22b7a8734a284",
+        "0ffccffd3e89bbf61148ff6f640f8699b47f0128fba1589684f982704031453d"
+      ]
+    },
+    "Stable chest pain": {
+      "semptom_id": 3,
+      "semptom_ad_en": "Chest pain",
+      "onerilen_yuzey_bicimi": "stable chest pain",
+      "mevcut_yuzey_bicimleri": [
+        "chest pain"
+      ],
+      "kanit_adaylari": [
+        "c9c3ea00a2f5e29b3b5d31548041a5607307c403629e316a6c04405921789e09",
+        "cebec3cf9243e6edd24a2dea8c02a15203e62bf296c52fb17bae5db55ae8d958",
+        "8c790e09b176bf5588427d6878bedf4152573d0fef2661a50cfc21dd6220107a",
+        "9be00aeaa73f3ff8fac35c57e5f477e382644638ccfb3c039335b8b37d060178",
+        "0ffccffd3e89bbf61148ff6f640f8699b47f0128fba1589684f982704031453d"
+      ]
+    },
+    "Stable angina": {
+      "semptom_id": 1,
+      "semptom_ad_en": "Angina",
+      "onerilen_yuzey_bicimi": "stable angina",
+      "mevcut_yuzey_bicimleri": [
+        "angina"
+      ],
+      "kanit_adaylari": [
+        "5498936733deac43dd806f3e77d5051a9b26678b1e351df70d7f7531cf547a73"
+      ]
+    },
+    "Refractory angina": {
+      "semptom_id": 1,
+      "semptom_ad_en": "Angina",
+      "onerilen_yuzey_bicimi": "refractory angina",
+      "mevcut_yuzey_bicimleri": [
+        "angina"
+      ],
+      "kanit_adaylari": [
+        "c80f21eaa510fcff36a312135dcb3ea0c7c1203cff91e570724a31f9ba5b2e13"
+      ]
+    },
+    "Refractory angina episodes": {
+      "semptom_id": 1,
+      "semptom_ad_en": "Angina",
+      "onerilen_yuzey_bicimi": "refractory angina episodes",
+      "mevcut_yuzey_bicimleri": [
+        "angina"
+      ],
+      "kanit_adaylari": [
+        "ca3c83ea04e2159fe78dd9c32cae7694d5db4374bf73c6163e0428588a59996e"
+      ]
+    }
+  },
+  "mukerrer_kayitlar": [
+    {
+      "kavram": "Stable angina",
+      "satir_hash": "6358e9f8a5e0068851c0b6b101d7be256e2d3f045cb30d4d06a0c836a081a54a",
+      "makale_id": "JCM-2024-13-4600",
+      "document_id": "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21",
+      "pdf": "pubM-Clinical Updates in Coronary Artery Disease A comprehensive review.pdf",
+      "bilgi_turu": "hasta_grubu",
+      "baglam": "literature_background",
+      "kanit_turu": "metin",
+      "kanit_sayfa": "14",
+      "kanit_cumle": "The FAME II (The Fractional Flow Reserve vs. Angiography for Multivessel Evaluation) trial showed that in patients with angiographic evidence of CAD, FFR-guided PCI in addition to medical therapy was superior to medical therapy alone in the management of patients with stable angina.",
+      "klinik_bilgi_en": "patients with angiographic evidence of CAD",
+      "yuzey_bicimi": "stable angina",
+      "semptom_id": 1,
+      "semptom_ad_en": "Angina",
+      "semptom_ad_tr": "Anjina",
+      "dogrulama_karari": "kabul",
+      "pdf_kaynak_dogrulamasi": {
+        "source_check": "gecti",
+        "yuzey_pdf_sayfasinda": true
+      },
+      "kavram_aday_bilgi_metninde": false,
+      "mevcut_aktarim_satirlari": [],
+      "mukerrer_turu": "ayni_kanit_kardes_aday",
+      "tercih_edilen": "5498936733deac43dd806f3e77d5051a9b26678b1e351df70d7f7531cf547a73",
+      "gerekce": "Aynı makale, semptom ve kanıt cümlesi başka adaydan öneriliyor."
+    },
+    {
+      "kavram": "Refractory angina episodes",
+      "satir_hash": "9de005c39539a906bdb9464ac019fd8835fccde0ca54683d2fbcffa6ed57b4a0",
+      "makale_id": "JCM-2024-13-4600",
+      "document_id": "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21",
+      "pdf": "pubM-Clinical Updates in Coronary Artery Disease A comprehensive review.pdf",
+      "bilgi_turu": "tedavi",
+      "baglam": "recommendation",
+      "kanit_turu": "metin",
+      "kanit_sayfa": "15",
+      "kanit_cumle": "However, these findings suggest that medical therapy in asymptomatic or mildly symptomatic patients might be the best initial strategy, whereas invasive strategy would be a reasonable complementary approach for symptomatic patients with frequent refractory angina episodes.",
+      "klinik_bilgi_en": "medical therapy in asymptomatic or mildly symptomatic patients might be the best initial strategy",
+      "yuzey_bicimi": "refractory angina episodes",
+      "semptom_id": 1,
+      "semptom_ad_en": "Angina",
+      "semptom_ad_tr": "Anjina",
+      "dogrulama_karari": "kabul",
+      "pdf_kaynak_dogrulamasi": {
+        "source_check": "gecti",
+        "yuzey_pdf_sayfasinda": true
+      },
+      "kavram_aday_bilgi_metninde": false,
+      "mevcut_aktarim_satirlari": [
+        {
+          "tablo": "hastalik_tedavi",
+          "satir_no": 13
+        }
+      ],
+      "mukerrer_turu": "ayni_kanit_kardes_aday",
+      "tercih_edilen": "ca3c83ea04e2159fe78dd9c32cae7694d5db4374bf73c6163e0428588a59996e",
+      "gerekce": "Aynı makale, semptom ve kanıt cümlesi başka adaydan öneriliyor."
+    }
+  ],
+  "elenen_adaylar": [
+    {
+      "satir_hash": "046827a0ba291d9806eac9ee99e5eb9e4ff27fba530cda46811eaeb4bde4829d",
+      "makale_id": "JCM-2024-13-4600",
+      "bilgi_turu": "tani",
+      "kanit_sayfa": 1,
+      "kanit_cumle": "Acute coronary syndromes (ACS) include unstable angina (UA), non–ST-segment elevation myocardial infarction (NSTEMI), and ST-segment elevation myocardial infarction (STEMI).",
+      "yuzey": "unstable angina",
+      "gerekce": "Metin eşleşmesi 'unstable angina' içinden geliyor; unstable angina ACS altında bir hastalık (hastalik sözlüğünde 'Unstable angina'), 'stable angina' semptom kavramı değil."
+    },
+    {
+      "satir_hash": "7591d43e81915ed71ed8bff9bca75990c0d8e950c81769c4f835540b182deede",
+      "makale_id": "JCM-2024-13-4600",
+      "bilgi_turu": "tani",
+      "kanit_sayfa": 1,
+      "kanit_cumle": "Acute coronary syndromes (ACS) include unstable angina (UA), non–ST-segment elevation myocardial infarction (NSTEMI), and ST-segment elevation myocardial infarction (STEMI).",
+      "yuzey": "unstable angina",
+      "gerekce": "Metin eşleşmesi 'unstable angina' içinden geliyor; unstable angina ACS altında bir hastalık (hastalik sözlüğünde 'Unstable angina'), 'stable angina' semptom kavramı değil."
+    },
+    {
+      "satir_hash": "7aadfced11329a19054a98b2865817ca182fb263fd121b50e9e0efcf9b8edb0b",
+      "makale_id": "JCM-2024-13-4600",
+      "bilgi_turu": "tani",
+      "kanit_sayfa": 1,
+      "kanit_cumle": "Acute coronary syndromes (ACS) include unstable angina (UA), non–ST-segment elevation myocardial infarction (NSTEMI), and ST-segment elevation myocardial infarction (STEMI).",
+      "yuzey": "unstable angina",
+      "gerekce": "Metin eşleşmesi 'unstable angina' içinden geliyor; unstable angina ACS altında bir hastalık (hastalik sözlüğünde 'Unstable angina'), 'stable angina' semptom kavramı değil."
+    },
+    {
+      "satir_hash": "a64bfb51aab729dec3e4796a939e23195f2a9f0495aeadd05e2d8b535b3b64f9",
+      "makale_id": "JCM-2024-13-4600",
+      "bilgi_turu": "tani",
+      "kanit_sayfa": 1,
+      "kanit_cumle": "Acute coronary syndromes (ACS) include unstable angina (UA), non–ST-segment elevation myocardial infarction (NSTEMI), and ST-segment elevation myocardial infarction (STEMI).",
+      "yuzey": "unstable angina",
+      "gerekce": "Metin eşleşmesi 'unstable angina' içinden geliyor; unstable angina ACS altında bir hastalık (hastalik sözlüğünde 'Unstable angina'), 'stable angina' semptom kavramı değil."
+    },
+    {
+      "satir_hash": "0f61a7fad281400ef433d5a50a189fc03f9b8678b43ba0c1ba7f0f01719155b6",
+      "makale_id": "JCPSP-2020-30-9",
+      "bilgi_turu": "tani",
+      "kanit_sayfa": 1,
+      "kanit_cumle": "The diseases that cause the oxygenation of myocardial cells to deteriorate are acute coronary syndrome (ACS), which can be defined as a whole; sudden cardiac death consists of the subtitles of unstable angina pectoris, ST segment elevated myocardial infarction (STEMI) and non-ST segment elevation myocardial infarction (NSTEMI).",
+      "yuzey": "unstable angina",
+      "gerekce": "Metin eşleşmesi 'unstable angina' içinden geliyor; unstable angina ACS altında bir hastalık (hastalik sözlüğünde 'Unstable angina'), 'stable angina' semptom kavramı değil."
+    },
+    {
+      "satir_hash": "27a682a1558e19f4bf780b4b0d8c01e8658ab916f933abcd22f5afd915a01781",
+      "makale_id": "JCPSP-2020-30-9",
+      "bilgi_turu": "tani",
+      "kanit_sayfa": 1,
+      "kanit_cumle": "The diseases that cause the oxygenation of myocardial cells to deteriorate are acute coronary syndrome (ACS), which can be defined as a whole; sudden cardiac death consists of the subtitles of unstable angina pectoris, ST segment elevated myocardial infarction (STEMI) and non-ST segment elevation myocardial infarction (NSTEMI).",
+      "yuzey": "unstable angina",
+      "gerekce": "Metin eşleşmesi 'unstable angina' içinden geliyor; unstable angina ACS altında bir hastalık (hastalik sözlüğünde 'Unstable angina'), 'stable angina' semptom kavramı değil."
+    },
+    {
+      "satir_hash": "37e17bbadf2565835295ea37fb49c82a5b5d1ac2ba1cca87445e9c2a0f291cd7",
+      "makale_id": "JCPSP-2020-30-9",
+      "bilgi_turu": "tani",
+      "kanit_sayfa": 1,
+      "kanit_cumle": "The diseases that cause the oxygenation of myocardial cells to deteriorate are acute coronary syndrome (ACS), which can be defined as a whole; sudden cardiac death consists of the subtitles of unstable angina pectoris, ST segment elevated myocardial infarction (STEMI) and non-ST segment elevation myocardial infarction (NSTEMI).",
+      "yuzey": "unstable angina",
+      "gerekce": "Metin eşleşmesi 'unstable angina' içinden geliyor; unstable angina ACS altında bir hastalık (hastalik sözlüğünde 'Unstable angina'), 'stable angina' semptom kavramı değil."
+    },
+    {
+      "satir_hash": "4182e045f791a93ad5423118444348daa8185db51cfc5ca66271d32b16ee7c88",
+      "makale_id": "JCPSP-2020-30-9",
+      "bilgi_turu": "tani",
+      "kanit_sayfa": 1,
+      "kanit_cumle": "The diseases that cause the oxygenation of myocardial cells to deteriorate are acute coronary syndrome (ACS), which can be defined as a whole; sudden cardiac death consists of the subtitles of unstable angina pectoris, ST segment elevated myocardial infarction (STEMI) and non-ST segment elevation myocardial infarction (NSTEMI).",
+      "yuzey": "unstable angina",
+      "gerekce": "Metin eşleşmesi 'unstable angina' içinden geliyor; unstable angina ACS altında bir hastalık (hastalik sözlüğünde 'Unstable angina'), 'stable angina' semptom kavramı değil."
+    },
+    {
+      "satir_hash": "8768c4eee55d845ab1eea961dd4f3f80000857bbc3b85157d992b26fbd5a281e",
+      "makale_id": "JCPSP-2020-30-9",
+      "bilgi_turu": "tani",
+      "kanit_sayfa": 1,
+      "kanit_cumle": "The diseases that cause the oxygenation of myocardial cells to deteriorate are acute coronary syndrome (ACS), which can be defined as a whole; sudden cardiac death consists of the subtitles of unstable angina pectoris, ST segment elevated myocardial infarction (STEMI) and non-ST segment elevation myocardial infarction (NSTEMI).",
+      "yuzey": "unstable angina",
+      "gerekce": "Metin eşleşmesi 'unstable angina' içinden geliyor; unstable angina ACS altında bir hastalık (hastalik sözlüğünde 'Unstable angina'), 'stable angina' semptom kavramı değil."
+    }
+  ],
+  "degismeyen_kararlar": [
+    {
+      "kavram": "Angina pectoris",
+      "karar": "hastalik 8 olarak kalır; semptom ilişkisi önerilmedi"
+    },
+    {
+      "kavram": "Tachycardia",
+      "karar": "hastalik 94 olarak kalır; semptom ilişkisi önerilmedi"
+    },
+    {
+      "kavram": "Asymptomatic",
+      "karar": "semptom yokluğu; yeni semptom oluşturulmadı"
+    },
+    {
+      "kavram": "symptoms",
+      "karar": "genel ifade; yeni semptom oluşturulmadı"
+    },
+    {
+      "kavram": "ischemic symptoms",
+      "karar": "genel ifade; yeni semptom oluşturulmadı"
+    }
+  ],
+  "uyari": [
+    "Semptom 1'in mevcut 'angina' yüzey biçimi 'unstable angina' içinde de eşleşir; entegrasyonda unstable angina semptoma bağlanmamalı (hastalık kaydı)."
+  ],
+  "mevcut_semptom_iliskileri": [
+    {
+      "satir_hash": "539ea1086fb47c9935a0723bc12c4082b2a1b6cdf36d002bb0329848ca8357c8",
+      "makale_id": "JAMA-2025-333-329",
+      "satir_no": 1,
+      "semptom_id": 7,
+      "kanit_cumle": "Symptoms of AF include palpitations, dyspnea, chest pain, presyncope, exertional intolerance, and fatigue, although approximately 10% to 40% of people with AF are"
+    },
+    {
+      "satir_hash": "f810e85580e5da9dd299fcdaf02c589d3e0c15dba9c868b853afb9d075aa6bca",
+      "makale_id": "JAMA-2025-333-329",
+      "satir_no": 2,
+      "semptom_id": 4,
+      "kanit_cumle": "Symptoms of AF include palpitations, dyspnea, chest pain, presyncope, exertional intolerance, and fatigue, although approximately 10% to 40% of people with AF are"
+    },
+    {
+      "satir_hash": "b991f3da7ff130c1b3e67aaa887c2b96d06a087b205d4e1dac62291c4d31f1bd",
+      "makale_id": "JAMA-2025-333-329",
+      "satir_no": 3,
+      "semptom_id": 3,
+      "kanit_cumle": "Symptoms of AF include palpitations, dyspnea, chest pain, presyncope, exertional intolerance, and fatigue, although approximately 10% to 40% of people with AF are"
+    },
+    {
+      "satir_hash": "cd5e33698256db153de9bb821dbe59eac87f44bdae4cc46c35cc1463cbdef7e5",
+      "makale_id": "JAMA-2025-333-329",
+      "satir_no": 4,
+      "semptom_id": 8,
+      "kanit_cumle": "Symptoms of AF include palpitations, dyspnea, chest pain, presyncope, exertional intolerance, and fatigue, although approximately 10% to 40% of people with AF are"
+    },
+    {
+      "satir_hash": "b673c34a9808ae9edafad6941959dc82526f12b84f10549e1470dc734a60d25a",
+      "makale_id": "JAMA-2025-333-329",
+      "satir_no": 5,
+      "semptom_id": 5,
+      "kanit_cumle": "Symptoms of AF include palpitations, dyspnea, chest pain, presyncope, exertional intolerance, and fatigue, although approximately 10% to 40% of people with AF are"
+    },
+    {
+      "satir_hash": "1b549e54a96e69de2f82d0ee8bb822b2de7c3fcbeb0a9f94a2f38adecf68ee3e",
+      "makale_id": "JAMA-2025-333-329",
+      "satir_no": 6,
+      "semptom_id": 6,
+      "kanit_cumle": "Symptoms of AF include palpitations, dyspnea, chest pain, presyncope, exertional intolerance, and fatigue, although approximately 10% to 40% of people with AF are"
+    },
+    {
+      "satir_hash": "91bc93165e5eac24523052080eb3585e3bb3272c935237d9f06ba9b63fa722af",
+      "makale_id": "JCM-2024-13-4600",
+      "satir_no": 1,
+      "semptom_id": 2,
+      "kanit_cumle": "This includes patients with suspected CAD and either “stable” anginal symptoms/dyspnea, or with new onset of heart failure (HF) or left ventricular (LV) dysfunction, and patients with stabilized symptoms < 1 year after an ACS or recent revascularization."
+    },
+    {
+      "satir_hash": "ce6dfcdc02d0ea942ffeef2caea9b62cc1dd89d6c9277d4eacc2c247e94f6a66",
+      "makale_id": "JCM-2024-13-4600",
+      "satir_no": 2,
+      "semptom_id": 4,
+      "kanit_cumle": "This includes patients with suspected CAD and either “stable” anginal symptoms/dyspnea, or with new onset of heart failure (HF) or left ventricular (LV) dysfunction, and patients with stabilized symptoms < 1 year after an ACS or recent revascularization."
+    },
+    {
+      "satir_hash": "9f499ec653d560dec34c011fa1f2a0840b8df5134afab330b8eb2b73e55d8361",
+      "makale_id": "JCM-2024-13-4600",
+      "satir_no": 3,
+      "semptom_id": 1,
+      "kanit_cumle": "However, CCS includes patients with angina and suspected vasospastic or microvascular disease and asymptomatic subjects in whom CAD is detected at screening."
+    },
+    {
+      "satir_hash": "b11f747d2d029e24c4861be1a31cf49ca9b54db64ad8d7c4122fe1d0e3661d5b",
+      "makale_id": "JCM-2024-13-4600",
+      "satir_no": 4,
+      "semptom_id": 1,
+      "kanit_cumle": "Another key difference existed in the populations enrolled: While REVIVED patients presented mainly with NYHA I and II class and were slightly symptomatic for angina, STICH patients had generally worse clinical presentation."
+    },
+    {
+      "satir_hash": "f8dd3969727c56ce4adbd733bc4bb8ea9048ad263fe585dd5b4f08fd2a830778",
+      "makale_id": "JCM-2024-13-4600",
+      "satir_no": 5,
+      "semptom_id": 2,
+      "kanit_cumle": "Moreover, when obstructive CAD is excluded, consideration should be given to evaluating functional coronary microvascular dysfunction, which may contribute to angina symptoms observed in clinical entities such as MI with non-obstructive coronary arteries (MINOCA) and angina with non-obstructive CAD (ANOCA) [36]."
+    }
+  ]
+}
