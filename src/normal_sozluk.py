@@ -15,7 +15,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from src.normal_iliski import ABBR, bahisler, varlik_iliskisi
+from src.normal_iliski import ABBR, bahisler, tablo_satir_bicimi, varlik_iliskisi
 from src import normal_sema as NS
 from src.normal_sema import ARAYUZ_SURUMU, SOZLUK_TABLOLARI, referans_icd10, sozluk_dogrula
 
@@ -50,7 +50,7 @@ GENEL = {'symptom', 'disease', 'disorder', 'condition', 'illness', 'sign', 'como
 # Okuma
 # ---------------------------------------------------------------------------
 
-def adaylari_oku(path):
+def adaylari_oku(path, makale_id_dahil=False):
     """Adayların tek giriş noktası; okuma ve denetim ortak okuyucuda (normal_sema.aday_kumesi_oku).
     Dönüş: [{satir_hash, document_id, sozluk_turu, bilgi_turu, klinik_bilgi_en, kanit_cumle, kanit_parcalari: [metin],
              aday: {kaynaktaki aday kaydının tamamı}, dogrulama}]."""
@@ -67,6 +67,8 @@ def adaylari_oku(path):
                                         if isinstance(p, dict) and isinstance(p.get('metin'), str) and p['metin']],
                     'bilgi_turu': aday.get('bilgi_turu') or a.get('bilgi_turu'), 'aday': aday,
                     'dogrulama': a.get('dogrulama')})
+        if makale_id_dahil:
+            out[-1]['makale_id'] = a.get('makale_id')
     return out
 
 
@@ -285,11 +287,21 @@ def kayit_denetle(kayit, icd10_kodlari):
     değerlerde olmalı. Dönüş: hata listesi (tür / id ile)."""
     hatalar = []
     for tur in SOZLUK_TABLOLARI:
+        kapsamli = set()
         for e in kayit[tur]['varliklar']:
             if tur == 'hastalik' and e.get('icd10') is not None and e['icd10'] not in icd10_kodlari:
                 hatalar.append(f"{tur} id={e['id']}: icd10 {e['icd10']!r} referans icd10_who'da yok")
             if tur in TUR_DEGERLERI and e.get('tur') is not None and e['tur'] not in TUR_DEGERLERI[tur]:
                 hatalar.append(f"{tur} id={e['id']}: tur {e['tur']!r} izinli değerlerde değil")
+            for doc, bicimler in e.get('belge_yuzey_bicimleri', {}).items():
+                if not re.fullmatch(r'[0-9a-f]{64}', doc) or not isinstance(bicimler, list) or not bicimler:
+                    hatalar.append(f"{tur} id={e['id']}: belge kapsamlı yüzey biçimi geçersiz")
+                    continue
+                for b in bicimler:
+                    if not isinstance(b, str) or not b.strip() or (doc, b.casefold()) in kapsamli:
+                        hatalar.append(f"{tur} id={e['id']}: boş veya tekrarlanan belge yüzey biçimi")
+                    else:
+                        kapsamli.add((doc, b.casefold()))
     return hatalar
 
 
@@ -416,6 +428,8 @@ def _kisaltma_belgede_gecerli(bicim, doc, tur, vid, kayit, tanimlar, varlik_belg
     """Yalnız kısaltmayla bulunan varlık bu belgede sayılır mı: (a) kısaltma belgede tanımlı ve tanım bu varlığa
     gidiyor, (b) varlığın kendi kaynak adaylarından biri aynı belgede, (c) biçim türün kendi_adi listesinde."""
     kt = kayit[tur]
+    if bicim in belge_yuzey_bicimleri(kayit, tur, vid, doc):
+        return True
     if bicim in set(kt.get('kendi_adi') or []):                                          # (c)
         return True
     if doc in varlik_belgeleri.get(vid, set()):                                          # (b)
@@ -426,6 +440,12 @@ def _kisaltma_belgede_gecerli(bicim, doc, tur, vid, kayit, tanimlar, varlik_belg
         if any(hedef_anahtar(k, birlestir) == anahtar_ for k in tanimlar.get(doc, {}).get(ad, {})):
             return True
     return False
+
+
+def belge_yuzey_bicimleri(kayit, tur, vid, doc):
+    """Kayıt defterindeki yüzey biçimleri yalnız onaylı PDF kimliğinde kullanılır."""
+    varlik = next((v for v in kayit[tur]['varliklar'] if v['id'] == vid), {})
+    return varlik.get('belge_yuzey_bicimleri', {}).get(doc, [])
 
 
 def sonuclari_bagla(adaylar, sozluk, kayit=None, tanimlar=None):
@@ -449,7 +469,9 @@ def sonuclari_bagla(adaylar, sozluk, kayit=None, tanimlar=None):
             varliklar = {v[idcol]: v for v in sozluk[tur]}
             if any(a['satir_hash'] in v['kaynak_adaylar'] for v in varliklar.values()):
                 continue                                     # zaten bu türde bir varlığa bağlı
-            bicimler = {vid: v['yuzey_bicimleri'] for vid, v in varliklar.items()}
+            doc = a['document_id']
+            bicimler = {vid: [*v['yuzey_bicimleri'], *belge_yuzey_bicimleri(kayit, tur, vid, doc)]
+                        for vid, v in varliklar.items()}
             eslesen = defaultdict(set)                       # vid -> eşleşen yüzey biçimleri (olumsuz olmayan bahisler)
             for f in SONUC_ALANLARI:
                 metin = cand.get(f) or ''
@@ -464,6 +486,10 @@ def sonuclari_bagla(adaylar, sozluk, kayit=None, tanimlar=None):
                     bulunan.append(vid)
                 else:
                     belge_disi.append(vid)
+            satir_adi = tablo_satir_bicimi(cand, kontroller)
+            satir_idleri = [vid for vid in bulunan if any(b.casefold() == satir_adi.casefold() for b in eslesen[vid])]
+            if len(satir_idleri) == 1:
+                bulunan = satir_idleri
             if not bulunan and not belge_disi:
                 continue
             kayit_ = {'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'bilgi_turu': a.get('bilgi_turu'),
@@ -488,6 +514,124 @@ def sonuclari_bagla(adaylar, sozluk, kayit=None, tanimlar=None):
 # ---------------------------------------------------------------------------
 # Dosya katmanı
 # ---------------------------------------------------------------------------
+
+def kurtarma_kur(adaylar, sozluk, kayit, onceki, kararlar, sayfalar):
+    """İncelenmiş kavramları sözlük kopyasına ve bileşen bazlı eşleşme listesine uygular."""
+    from src.normal_iliski import KENDI_VARLIK, dogrulama_karari
+
+    if kararlar.get('bicim') != 'normal-sozluk-kurtarma-karar-v1':
+        raise SozlukHatasi('sözlük kurtarma karar biçimi geçersiz')
+    sozluk, kayit = copy.deepcopy((sozluk, kayit))
+    by_hash = {a['satir_hash']: a for a in adaylar}
+    eksik = {i['satir_hash']: i['tablo'] for i in onceki['inceleme'] if i['asama'] == 'sozluk_id_yok'}
+    icd = referans_icd10()
+    hatalar = sozluk_dogrula(sozluk, icd, by_hash) + kayit_denetle(kayit, icd)
+    if hatalar:
+        raise SozlukHatasi('; '.join(hatalar))
+    varliklar = {t: {r[SOZLUK_TABLOLARI[t]]: r for r in sozluk[t]} for t in ISLENEN}
+    kullanilan = {t: {h for r in sozluk[t] for h in r['kaynak_adaylar']} for t in ISLENEN}
+    yeni = {}
+    for v in sorted(kararlar['yeni_varliklar'], key=lambda v: (v['sozluk_turu'], anahtar(v['ad_en']))):
+        tur, key = v['sozluk_turu'], anahtar(v['ad_en'])
+        kt = kayit[tur]
+        h = v['kaynak_aday']
+        a = by_hash[h]
+        if ((tur, key) in yeni or key in kt['reddet'] or key in kt['birlestir']
+                or any(key == anahtar(e['ad_en']) for e in sozluk[tur])):
+            raise SozlukHatasi(f'{tur}: yeni ad mevcut veya ayrılmış bir kavramla çakışıyor ({key})')
+        if (h in kullanilan[tur] or dogrulama_karari(a['dogrulama'])[0] != 'kabul'
+                or not kanittaki_bicimler(v['kanit_bicimi'], a['kanit_cumle'])):
+            raise SozlukHatasi(f'{key}: yeni varlık için benzersiz kabul edilmiş kaynak kanıtı yok')
+        ek = {c: v.get(c) for c in EK_SUTUNLAR[tur]}
+        adlar = {c: v[c] for c in ('ad_en', 'ad_tr')}
+        alanlar = {'anahtar': key, **adlar, 'icd10': ek.get('icd10'), 'tur': ek.get('tur')}
+        kayitli = next((e for e in kt['varliklar'] if e['anahtar'] == key), None)
+        if kayitli:
+            vid = kayitli['id']
+            if vid in varliklar[tur] or any(kayitli.get(k) != v for k, v in alanlar.items()):
+                raise SozlukHatasi(f'{key}: kayıtlı kimlik veya adlar kurtarma kararıyla çakışıyor')
+        else:
+            vid = max([kt['son_id'], *varliklar[tur], *(e['id'] for e in kt['varliklar'])]) + 1
+            kt['varliklar'].append({'id': vid, **alanlar})
+            kt['son_id'] = vid
+        row = {SOZLUK_TABLOLARI[tur]: vid, **adlar, **ek, 'kaynak_adaylar': [h],
+               'yuzey_bicimleri': [v['kanit_bicimi']]}
+        sozluk[tur].append(row)
+        varliklar[tur][vid] = row
+        kullanilan[tur].add(h)
+        yeni[tur, key] = (vid, a['document_id'])
+
+    onceki_satirlar = {(t, r['makale_id'], r['satir_no']): r for t, rs in onceki['satirlar'].items() for r in rs}
+    eslesmeler, bekleyen, gorulen = [], [], set()
+    for karar in kararlar['adaylar']:
+        h = karar['satir_hash']
+        a = by_hash[h]
+        c = a['aday']
+        tablo = eksik.get(h)
+        tur = KENDI_VARLIK.get(tablo)
+        if not tur or h in gorulen or dogrulama_karari(a['dogrulama'])[0] != 'kabul':
+            raise SozlukHatasi(f'{h}: tekil ve kabul edilmiş bir eşleşmeyen aday gerekli')
+        gorulen.add(h)
+        hedefler = set()
+        for b in karar['bilesenler']:
+            bicim = b['kanit_bicimi']
+            kosul = b.get('kosul', '')
+            makale = a['makale_id']
+            kapsam = b.get('olumsuzluk', 'olumlu')
+            if a['sozluk_turu'] != tur or not makale or kapsam not in {'olumlu', 'olumsuz', 'dışlama ölçütü'}:
+                raise SozlukHatasi(f'{h}: hedef, makale veya olumsuzluk kapsamı geçersiz')
+            if not kanittaki_bicimler(bicim, c['kanit_cumle']) or (kosul and kosul not in c['kanit_cumle']):
+                raise SozlukHatasi(f'{h}: bileşen veya koşul kayıtlı kanıtta yok')
+            tanim = b.get('belge_tanimi')
+            if tanim and tanim['metin'] not in sayfalar.get(a['document_id'], {}).get(tanim['sayfa'], ''):
+                raise SozlukHatasi(f'{h}: belge içi açık tanım sayfada bulunamadı')
+            vid = b.get('sozluk_id')
+            if 'yeni_ad' in b and not b.get('bekletme_nedeni'):
+                vid, doc = yeni[tur, anahtar(b['yeni_ad'])]
+                if doc != a['document_id']:
+                    raise SozlukHatasi(f'{h}: yeni varlığın kaynak kanıtı başka belgede')
+            hedef = vid if vid is not None else b['yeni_ad']
+            if hedef in hedefler:
+                raise SozlukHatasi(f'{h}: aynı bileşen tekrar ediyor ({hedef})')
+            hedefler.add(hedef)
+            durum = 'potansiyel'
+            if vid is None:
+                durum = 'beklemede'
+            elif kapsam == 'olumsuz':
+                durum = 'olumsuz_denetim'
+            else:
+                row = varliklar[tur][vid]
+                if anahtar(row['ad_en']) in kayit[tur]['reddet']:
+                    raise SozlukHatasi(f'{h}: reddedilmiş varlığa eşleşme')
+                mevcutlar = [
+                    r['satir_no'] for (t, m, _), r in onceki_satirlar.items()
+                    if (t, m) == (tablo, makale) and r[SOZLUK_TABLOLARI[tur]] == vid
+                    and (r['kanit_cumle'] == c['kanit_cumle']
+                         or (tablo == 'hastalik_semptom' and b.get('hastalik_id') is not None
+                             and r['hastalik_id'] == b['hastalik_id']))
+                ]
+                if mevcutlar:
+                    durum = 'mevcut_iliski'
+                if b.get('sozluge_ekle'):
+                    if len(karar['bilesenler']) != 1 or h in kullanilan[tur] or durum != 'potansiyel':
+                        raise SozlukHatasi(f'{h}: doğrudan sözlük eşleşmesi tekil olmalı')
+                    row['kaynak_adaylar'].append(h)
+                    kullanilan[tur].add(h)
+                    if bicim not in row['yuzey_bicimleri']:
+                        row['yuzey_bicimleri'].append(bicim)
+            hedef_liste = bekleyen if vid is None else eslesmeler
+            hedef_liste.append({**b, 'satir_hash': h, 'makale_id': makale, 'document_id': a['document_id'],
+                                'hedef_tablo': tablo, 'sozluk_turu': tur, 'sozluk_id': vid, 'durum': durum,
+                                'olumsuzluk': kapsam, 'kosul': kosul or None, 'baglam': c['baglam'],
+                                'aday_metni': c['klinik_bilgi_en'], 'kanit_cumle': c['kanit_cumle'],
+                                'sayfa': c['sayfa'], 'sayfa_bitis': c.get('sayfa_bitis') or c['sayfa'],
+                                'mevcut_satir_no': mevcutlar if durum == 'mevcut_iliski' else []})
+    hatalar = sozluk_dogrula(sozluk, icd, by_hash) + kayit_denetle(kayit, icd)
+    if hatalar:
+        raise SozlukHatasi('; '.join(hatalar))
+    return sozluk, kayit, {'bicim': 'normal-sozluk-kurtarma-eslesme-v1', 'eslesmeler': eslesmeler,
+                           'bekleyen_bilesenler': bekleyen}
+
 
 def _yaz(path, data):
     path = Path(path)
@@ -552,8 +696,36 @@ def main(argv=None):
     k.add_argument('--kayit', default=str(KAYIT_YOLU), help='kayıt defteri yolu')
     k.add_argument('--kayit-guncelle', action='store_true')
     k.add_argument('--nihai', action='store_true')
+    r = sub.add_parser('kurtar', help='incelenmiş kurtarma kararlarından ayrı sözlük ve eşleşme çıktıları üret')
+    for ad in ('adaylar', 'sozluk', 'onceki-iliski', 'kararlar', 'cikti-dizini'):
+        r.add_argument(f'--{ad}', required=True)
+    r.add_argument('--kayit', default=str(KAYIT_YOLU))
     args = p.parse_args(argv)
     try:
+        if args.komut == 'kurtar':
+            import pymupdf
+
+            def oku(p):
+                return json.loads(Path(p).read_text(encoding='utf-8'))
+
+            adaylar = adaylari_oku(args.adaylar, makale_id_dahil=True)
+            doclar = {a['document_id'] for a in adaylar}
+            pdf_dizin = ROOT / 'data' / 'pdfs'
+            pdfler = NS.pdf_kimlikleri(pdf_dizin)
+            sayfalar = {}
+            for doc in doclar:
+                with pymupdf.open(pdf_dizin / pdfler[doc]) as pdf:
+                    sayfalar[doc] = {n: ' '.join(p.get_text().split()) for n, p in enumerate(pdf, 1)}
+            sonuc = kurtarma_kur(adaylar, oku(args.sozluk), kayit_oku(args.kayit), oku(args.onceki_iliski),
+                                 oku(args.kararlar), sayfalar)
+            adlar = ('sozluk_kurtarma.json', 'sozluk_kurtarma_kayit.json', 'sozluk_kurtarma_eslesme.json')
+            hedefler = [Path(args.cikti_dizini) / ad for ad in adlar]
+            for hedef in hedefler:
+                if hedef.exists():
+                    raise SozlukHatasi(f'kurtarma çıktısı zaten var: {hedef}')
+            for hedef, veri in zip(hedefler, sonuc):
+                _yaz(hedef, veri)
+            return 0
         return kur(args.adaylar, args.cikti_dizini, args.kayit, args.kayit_guncelle, args.nihai,
                    terimler_yolu=args.terimler)
     except SozlukHatasi as exc:

@@ -42,6 +42,7 @@ _READ = re.compile(r'^\s*(?:SELECT|SHOW)\b', re.I)
 _INSERT = re.compile(r'^\s*INSERT\s+INTO\s+`(\w+)`\s*\(', re.I)
 _UPDATE = re.compile(r'^\s*UPDATE\s+`makaleler`\s+SET\s+[^;]+\s+WHERE\s+`makale_id`\s*=\s*%s\s*$', re.I | re.S)
 _TAMAMLAMA = {'sonuc': {'etki_turu', 'deger', 'ci95', 'p'}, 'hastalik_tedavi': {'doz'}}
+_SONUC_BAGLANTI = {'tedavi_id', 'tani_id'}
 _ILISKI_UPDATE = re.compile(
     r'UPDATE `(sonuc|hastalik_tedavi)` SET (.+) WHERE `makale_id` = %s AND `satir_no` = %s AND (.+)'
 )
@@ -57,7 +58,8 @@ def _tamamlama_sorgusu(sql):
     if not all(alanlar):
         return False
     adlar = [alan[1] for alan in alanlar]
-    return (len(set(adlar)) == len(adlar) and set(adlar) <= _TAMAMLAMA[tablo]
+    izinli = _TAMAMLAMA[tablo] | (_SONUC_BAGLANTI if tablo == 'sonuc' else set())
+    return (len(set(adlar)) == len(adlar) and set(adlar) <= izinli
             and where_sql == ' AND '.join(f'`{alan}` IS NULL' for alan in adlar))
 
 
@@ -221,10 +223,14 @@ def kaynak_makaleleri(cur, db):
     return [dict(zip(cols, map(_txt, r))) for r in cur.fetchall()]
 
 
-def aktar(conn, plan, hedef=HEDEF, yaz=False, path=NS.KAYNAK_SQL):
+def aktar(conn, plan, hedef=HEDEF, yaz=False, path=NS.KAYNAK_SQL, yalniz_ekle=False, yalniz_sonuc_bagla=False):
     """Planı tek transaction'da uygular. conn: hedef veritabanına bağlı ham bağlantı (autocommit kapalı). Dönüş: rapor."""
     if hedef != HEDEF:
         raise AktarimHatasi(f'aktarım yalnız {HEDEF} veritabanına yapılır (verilen: {hedef!r})')
+    if yalniz_ekle and plan['makaleler']:
+        raise AktarimHatasi('yalnız ekleme planında makale metadata güncellemesi olamaz')
+    if yalniz_sonuc_bagla and (yalniz_ekle or plan['makaleler']):
+        raise AktarimHatasi('sonuç bağlama planı ekleme ve metadata değişikliği içeremez')
     NS.hedef_denetle(hedef)
     g = HedefBaglantisi(conn, commit_izni=yaz)
     cur = g.cursor()
@@ -248,7 +254,7 @@ def aktar(conn, plan, hedef=HEDEF, yaz=False, path=NS.KAYNAK_SQL):
             if t == 'makaleler':
                 rapor['makaleler'] = _makale_tamamla(cur, plan['makaleler'], kurulu)
                 continue
-            rapor['tablolar'][t] = _tablo_yaz(cur, t, sema[t], plan['satirlar'][t])
+            rapor['tablolar'][t] = _tablo_yaz(cur, t, sema[t], plan['satirlar'][t], yalniz_ekle, yalniz_sonuc_bagla)
         for t in plan['sira']:                                   # yazım sonrası okuma denetimi
             if t == 'makaleler':
                 continue
@@ -292,11 +298,14 @@ def _makale_tamamla(cur, makaleler, kurulu):
     return out
 
 
-def _tablo_yaz(cur, tablo, spec, rows):
+def _tablo_yaz(cur, tablo, spec, rows, yalniz_ekle=False, yalniz_sonuc_bagla=False):
     cols = [c['ad'] for c in spec['sutunlar']]
     pk = spec['pk']
     mevcut = _oku(cur, tablo, cols, kilitle=tablo in _TAMAMLAMA)
     by_pk = {tuple(r[c] for c in pk): r for r in mevcut}
+    if yalniz_sonuc_bagla and set(by_pk) != {tuple(r[c] for c in pk) for r in rows}:
+        raise AktarimHatasi(f'{tablo}: sonuç bağlama planında mevcut anahtarlar birebir eşleşmeli')
+    izinli = (_SONUC_BAGLANTI if tablo == 'sonuc' else ()) if yalniz_sonuc_bagla else _TAMAMLAMA.get(tablo, ())
     icerik = {}
     if tablo in ILISKI_TABLOLARI:                     # aynı içerik başka satir_no ile -> mükerrer
         for r in mevcut:
@@ -311,7 +320,7 @@ def _tablo_yaz(cur, tablo, spec, rows):
             if not fark:
                 atlanan += 1
                 continue
-            if any(c not in _TAMAMLAMA.get(tablo, ()) or onceki[c] is not None or row[c] is None for c in fark):
+            if yalniz_ekle or any(c not in izinli or onceki[c] is not None or row[c] is None for c in fark):
                 raise AktarimHatasi(f'{tablo} {k}: hedefte aynı anahtarlı farklı satır var (güncellenmez)')
             ck = tuple(row[c] for c in cols if c != 'satir_no')
             if ck in icerik:
@@ -370,6 +379,8 @@ def main(argv=None):
         k.add_argument('--pdf-klasoru', default=str(NS.ROOT / 'data' / 'pdfs'))
         if ad == 'aktar':
             k.add_argument('--yaz', action='store_true', help='COMMIT (verilmezse sonda ROLLBACK)')
+            k.add_argument('--yalniz-ekle', action='store_true', help='mevcut satırlar birebir eşleşmeli')
+            k.add_argument('--yalniz-sonuc-bagla', action='store_true', help='yalnız NULL sonuç tanı/tedavi bağlantılarını doldur')
     args = p.parse_args(argv)
     oku = lambda f: json.loads(Path(f).read_text(encoding='utf-8'))  # noqa: E731
     ok, _ = NS.dogrulanan_makaleler(NS.kaynak_oku(), set(NS.pdf_kimlikleri(args.pdf_klasoru)))
@@ -383,13 +394,16 @@ def main(argv=None):
     from src.rag_sunum_tablolari import baglanti
     raw = baglanti(HEDEF)
     try:
-        cur = HedefBaglantisi(raw).cursor()
-        try:
-            kaynak = kaynak_makaleleri(cur, get_db_config()['database'])
-        finally:
-            cur.close()
+        kaynak = None
+        if not (args.yalniz_ekle or args.yalniz_sonuc_bagla):
+            cur = HedefBaglantisi(raw).cursor()
+            try:
+                kaynak = kaynak_makaleleri(cur, get_db_config()['database'])
+            finally:
+                cur.close()
         plan = aktarim_plani(oku(args.sozluk), oku(args.iliski), eslesme, kaynak)
-        rapor = aktar(raw, plan, HEDEF, yaz=args.yaz)
+        rapor = aktar(raw, plan, HEDEF, yaz=args.yaz, yalniz_ekle=args.yalniz_ekle,
+                      yalniz_sonuc_bagla=args.yalniz_sonuc_bagla)
     finally:
         raw.close()
     rapor['uyarilar'] = plan['uyarilar']

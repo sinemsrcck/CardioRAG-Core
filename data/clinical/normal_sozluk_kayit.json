@@ -825,7 +825,14 @@
         "ad_en": "Angina",
         "ad_tr": "Anjina",
         "icd10": null,
-        "tur": null
+        "tur": null,
+        "belge_yuzey_bicimleri": {
+          "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21": [
+            "stable angina",
+            "refractory angina",
+            "refractory angina episodes"
+          ]
+        }
       },
       {
         "id": 2,
@@ -841,7 +848,13 @@
         "ad_en": "Chest pain",
         "ad_tr": "Göğüs ağrısı",
         "icd10": null,
-        "tur": null
+        "tur": null,
+        "belge_yuzey_bicimleri": {
+          "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21": [
+            "acute chest pain",
+            "stable chest pain"
+          ]
+        }
       },
       {
         "id": 4,
@@ -956,7 +969,12 @@
         "ad_en": "Coronary artery calcium (CAC) scoring",
         "ad_tr": "Koroner arter kalsiyum skorlaması",
         "icd10": null,
-        "tur": "risk / prognoz skoru"
+        "tur": "risk / prognoz skoru",
+        "belge_yuzey_bicimleri": {
+          "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21": [
+            "CACS"
+          ]
+        }
       },
       {
         "id": 9,
@@ -1004,7 +1022,12 @@
         "ad_en": "Coronary angiography",
         "ad_tr": "Koroner anjiyografi",
         "icd10": null,
-        "tur": "invaziv tanı işlemi"
+        "tur": "invaziv tanı işlemi",
+        "belge_yuzey_bicimleri": {
+          "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21": [
+            "ICA"
+          ]
+        }
       },
       {
         "id": 15,
@@ -1204,7 +1227,12 @@
         "ad_en": "Myocardial perfusion imaging with SPECT",
         "ad_tr": "SPECT ile miyokart perfüzyon görüntülemesi",
         "icd10": null,
-        "tur": "görüntüleme"
+        "tur": "görüntüleme",
+        "belge_yuzey_bicimleri": {
+          "1d5842c9f78b3edb071cd62429cafcfef2bd80e2048687e43b5a73c677515a21": [
+            "SPECT"
+          ]
+        }
       },
       {
         "id": 40,
@@ -1357,9 +1385,105 @@
         "ad_tr": "Giyilebilir cihazlar",
         "icd10": null,
         "tur": "EKG / ritim izlemi"
+      },
+      {
+        "id": 59,
+        "anahtar": "af stage 3d",
+        "ad_en": "AF stage 3d",
+        "ad_tr": "Atriyal fibrilasyon evre 3d",
+        "icd10": null,
+        "tur": "tanı ölçütü / eşik"
+      },
+      {
+        "id": 60,
+        "anahtar": "carotid artery stenosis ≥70%",
+        "ad_en": "Carotid artery stenosis ≥70%",
+        "ad_tr": "Karotis arter darlığı ≥%70",
+        "icd10": null,
+        "tur": "tanı ölçütü / eşik"
+      },
+      {
+        "id": 61,
+        "anahtar": "complete blood count",
+        "ad_en": "Complete blood count",
+        "ad_tr": "Tam kan sayımı",
+        "icd10": null,
+        "tur": "laboratuvar / biyobelirteç"
+      },
+      {
+        "id": 62,
+        "anahtar": "coronary flow reserve",
+        "ad_en": "Coronary flow reserve",
+        "ad_tr": "Koroner akım rezervi",
+        "icd10": null,
+        "tur": "invaziv tanı işlemi"
+      },
+      {
+        "id": 63,
+        "anahtar": "diabetes mellitus study definition",
+        "ad_en": "Diabetes mellitus study definition",
+        "ad_tr": "Çalışmanın diabetes mellitus tanımı",
+        "icd10": null,
+        "tur": "tanı ölçütü / eşik"
+      },
+      {
+        "id": 64,
+        "anahtar": "eosinophil to lymphocyte ratio",
+        "ad_en": "Eosinophil-to-lymphocyte ratio",
+        "ad_tr": "Eozinofil-lenfosit oranı",
+        "icd10": null,
+        "tur": "laboratuvar / biyobelirteç"
+      },
+      {
+        "id": 65,
+        "anahtar": "index of microvascular resistance",
+        "ad_en": "Index of microvascular resistance",
+        "ad_tr": "Mikrovasküler direnç indeksi",
+        "icd10": null,
+        "tur": "invaziv tanı işlemi"
+      },
+      {
+        "id": 66,
+        "anahtar": "mitral valve gradient <5 mmhg",
+        "ad_en": "Mitral valve gradient <5 mmHg",
+        "ad_tr": "Mitral kapak gradyanı <5 mmHg",
+        "icd10": null,
+        "tur": "tanı ölçütü / eşik"
+      },
+      {
+        "id": 67,
+        "anahtar": "platelet to lymphocyte ratio",
+        "ad_en": "Platelet-to-lymphocyte ratio",
+        "ad_tr": "Trombosit-lenfosit oranı",
+        "icd10": null,
+        "tur": "laboratuvar / biyobelirteç"
+      },
+      {
+        "id": 68,
+        "anahtar": "rize or fall in troponin",
+        "ad_en": "Rise or fall in troponin",
+        "ad_tr": "Troponin değerinde artış veya azalış",
+        "icd10": null,
+        "tur": "tanı ölçütü / eşik"
+      },
+      {
+        "id": 69,
+        "anahtar": "serial troponin measurement",
+        "ad_en": "Serial troponin measurement",
+        "ad_tr": "Seri troponin ölçümü",
+        "icd10": null,
+        "tur": "laboratuvar / biyobelirteç"
+      },
+      {
+        "id": 70,
+        "anahtar": "stress coronary computed tomography angiography",
+        "ad_en": "Stress coronary computed tomography angiography",
+        "ad_tr": "Stres koroner bilgisayarlı tomografi anjiyografisi",
+        "icd10": null,
+        "tur": "görüntüleme"
       }
     ],
-    "son_id": 58,
+    "son_id": 70,
     "birlestir": {
       "12 lead ecg": "electrocardiography",
       "cmr stress": "stress cmr",
@@ -1515,7 +1639,12 @@
         "ad_en": "Catheter ablation",
         "ad_tr": "Kateter ablasyonu",
         "icd10": null,
-        "tur": "girişimsel işlem"
+        "tur": "girişimsel işlem",
+        "belge_yuzey_bicimleri": {
+          "9d2187931548b45d5f73a8b48a843e1bc64e576da52998bedcb0a70dcd254a39": [
+            "Ablation"
+          ]
+        }
       },
       {
         "id": 17,
@@ -1956,9 +2085,113 @@
         "ad_tr": "Kilo verme",
         "icd10": null,
         "tur": "yaşam tarzı / rehabilitasyon"
+      },
+      {
+        "id": 72,
+        "anahtar": "alcohol consumption reduction or cessation",
+        "ad_en": "Alcohol consumption reduction or cessation",
+        "ad_tr": "Alkol tüketimini azaltma veya bırakma",
+        "icd10": null,
+        "tur": "yaşam tarzı / rehabilitasyon"
+      },
+      {
+        "id": 73,
+        "anahtar": "angiotensin ii receptor blocker",
+        "ad_en": "Angiotensin II receptor blockers",
+        "ad_tr": "Anjiyotensin II reseptör blokerleri",
+        "icd10": null,
+        "tur": "ilaç"
+      },
+      {
+        "id": 74,
+        "anahtar": "biolimus eluting stent",
+        "ad_en": "Biolimus-eluting stent",
+        "ad_tr": "Biolimus salınımlı stent",
+        "icd10": null,
+        "tur": "cihaz"
+      },
+      {
+        "id": 75,
+        "anahtar": "blood pressure control",
+        "ad_en": "Blood pressure control",
+        "ad_tr": "Kan basıncı kontrolü",
+        "icd10": null,
+        "tur": "diğer"
+      },
+      {
+        "id": 76,
+        "anahtar": "cryoablation",
+        "ad_en": "Cryoablation",
+        "ad_tr": "Kriyoablasyon",
+        "icd10": null,
+        "tur": "girişimsel işlem"
+      },
+      {
+        "id": 77,
+        "anahtar": "everolimus eluting stent",
+        "ad_en": "Everolimus-eluting stent",
+        "ad_tr": "Everolimus salınımlı stent",
+        "icd10": null,
+        "tur": "cihaz"
+      },
+      {
+        "id": 78,
+        "anahtar": "flecainide",
+        "ad_en": "Flecainide",
+        "ad_tr": "Flekainid",
+        "icd10": null,
+        "tur": "ilaç"
+      },
+      {
+        "id": 79,
+        "anahtar": "mineralocorticoid receptor antagonist",
+        "ad_en": "Mineralocorticoid receptor antagonists",
+        "ad_tr": "Mineralokortikoid reseptör antagonistleri",
+        "icd10": null,
+        "tur": "ilaç"
+      },
+      {
+        "id": 80,
+        "anahtar": "propafenone",
+        "ad_en": "Propafenone",
+        "ad_tr": "Propafenon",
+        "icd10": null,
+        "tur": "ilaç"
+      },
+      {
+        "id": 81,
+        "anahtar": "radiofrequency ablation",
+        "ad_en": "Radiofrequency ablation",
+        "ad_tr": "Radyofrekans ablasyonu",
+        "icd10": null,
+        "tur": "girişimsel işlem"
+      },
+      {
+        "id": 82,
+        "anahtar": "smoking cessation",
+        "ad_en": "Smoking cessation",
+        "ad_tr": "Sigara bırakma",
+        "icd10": null,
+        "tur": "yaşam tarzı / rehabilitasyon"
+      },
+      {
+        "id": 83,
+        "anahtar": "thrombus aspiration",
+        "ad_en": "Thrombus aspiration",
+        "ad_tr": "Trombüs aspirasyonu",
+        "icd10": null,
+        "tur": "girişimsel işlem"
+      },
+      {
+        "id": 84,
+        "anahtar": "triple antithrombotic therapy",
+        "ad_en": "Triple antithrombotic therapy",
+        "ad_tr": "Üçlü antitrombotik tedavi",
+        "icd10": null,
+        "tur": "diğer"
       }
     ],
-    "son_id": 71,
+    "son_id": 84,
     "birlestir": {
       "acetylsalicylic acid": "aspirin",
       "anticoagulant": "anticoagulation",

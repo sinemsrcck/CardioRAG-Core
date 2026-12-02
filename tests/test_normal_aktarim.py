@@ -241,6 +241,34 @@ class PlanCheckTests(unittest.TestCase):
 
 
 class TransferTests(unittest.TestCase):
+    def test_result_link_mode_only_completes_missing_links(self):
+        db = FakeDB()
+        eski = iliski()
+        eski['satirlar']['sonuc'][0]['tani_id'] = None
+        T.aktar(db, plan(ili=eski, kaynak=None), yaz=True)
+        snapshot = copy.deepcopy(db.tables)
+        yeni = copy.deepcopy(eski)
+        yeni['satirlar']['sonuc'][0]['tani_id'] = 1
+        rapor = T.aktar(db, plan(ili=yeni, kaynak=None), yalniz_sonuc_bagla=True)
+        self.assertEqual(rapor['tablolar']['sonuc']['guncellenen'], 1)
+        self.assertEqual(db.tables, snapshot)
+        yeni['satirlar']['sonuc'][0]['p'] = '0.05'
+        with self.assertRaises(T.AktarimHatasi):
+            T.aktar(db, plan(ili=yeni, kaynak=None), yalniz_sonuc_bagla=True)
+        self.assertEqual(db.tables, snapshot)
+
+    def test_insert_only_rejects_null_completion(self):
+        db = FakeDB()
+        eski = iliski()
+        eski['satirlar']['sonuc'][0]['p'] = None
+        T.aktar(db, plan(ili=eski, kaynak=None), yaz=True)
+        snapshot = copy.deepcopy(db.tables)
+        yeni = copy.deepcopy(eski)
+        yeni['satirlar']['sonuc'][0]['p'] = '<0.05'
+        with self.assertRaisesRegex(T.AktarimHatasi, 'aynı anahtarlı farklı satır'):
+            T.aktar(db, plan(ili=yeni, kaynak=None), yalniz_ekle=True)
+        self.assertEqual(db.tables, snapshot)
+
     def test_relationship_completion_rollback_and_filled_value_conflict(self):
         db = FakeDB()
         eski = iliski()

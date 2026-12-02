@@ -45,6 +45,62 @@ def gerekceler(s):
     return {i['klinik_bilgi_en']: i['gerekce'] for i in s['inceleme']}
 
 
+class KurtarmaTest(unittest.TestCase):
+    def test_yeni_kimlik_ve_belge_ici_tanim(self):
+        a = aday('CFR', 'Coronary physiology included CFR.', 'tani', no=2, bilgi_turu='teshis_yontemi')
+        h = a['satir_hash']
+        kayit = ns.bos_kayit()
+        kayit['tani']['son_id'] = 9
+        onceki = {'inceleme': [{'satir_hash': h, 'tablo': 'hastalik_tani', 'asama': 'sozluk_id_yok'}], 'satirlar': {}}
+        kararlar = {'bicim': 'normal-sozluk-kurtarma-karar-v1', 'yeni_varliklar': [
+            {'sozluk_turu': 'tani', 'ad_en': 'Coronary flow reserve', 'ad_tr': 'Koroner akım rezervi',
+             'kanit_bicimi': 'CFR', 'kaynak_aday': h}],
+            'adaylar': [{'satir_hash': h, 'bilesenler': [
+                {'yeni_ad': 'Coronary flow reserve', 'kanit_bicimi': 'CFR',
+                 'belge_tanimi': {'sayfa': 1, 'metin': 'Coronary flow reserve (CFR)'}}]}]}
+        sozluk = kur_saf([])['sozluk']
+        a = {**satir(a), 'makale_id': a['makale_id']}
+        sayfalar = {'d2': {1: 'Coronary flow reserve (CFR)'}}
+        with self.assertRaisesRegex(ns.SozlukHatasi, 'belge içi açık tanım'):
+            ns.kurtarma_kur([a], sozluk, kayit, onceki, kararlar, sayfalar)
+        sayfalar['d1'] = sayfalar['d2']
+        yeni, defter, cikti = ns.kurtarma_kur([a], sozluk, kayit, onceki, kararlar, sayfalar)
+        self.assertEqual(yeni['tani'][0]['tani_id'], 10)
+        self.assertEqual(defter['tani']['son_id'], 10)
+        self.assertEqual(cikti['eslesmeler'][0]['sozluk_id'], 10)
+        self.assertEqual(kayit['tani']['son_id'], 9)
+        self.assertFalse(sozluk['tani'])
+        self.assertEqual(ns.kurtarma_kur([a], sozluk, defter, onceki, kararlar, sayfalar),
+                         (yeni, defter, cikti))
+
+    def test_coklu_semptom_mevcut_satiri_korur(self):
+        a = aday('palpitations with or without dyspnea', 'AF: palpitations with or without dyspnea',
+                 'semptom', no=5, bilgi_turu='semptom')
+        kaynak = [aday('palpitations', 'palpitations', 'semptom'), aday('dyspnea', 'dyspnea', 'semptom')]
+        temel = kur_saf(kaynak)
+        sozluk = temel['sozluk']
+        for row in sozluk['semptom']:
+            row['ad_tr'] = row['ad_en']
+        h = a['satir_hash']
+        onceki = {'inceleme': [{'satir_hash': h, 'tablo': 'hastalik_semptom', 'asama': 'sozluk_id_yok'}],
+                  'satirlar': {'hastalik_semptom': [{'makale_id': a['makale_id'], 'satir_no': 1, 'hastalik_id': 14,
+                                                   'semptom_id': 1, 'kanit_cumle': 'dyspnea'}]}}
+        kararlar = {'bicim': 'normal-sozluk-kurtarma-karar-v1', 'yeni_varliklar': [],
+                    'adaylar': [{'satir_hash': h, 'bilesenler': [
+                        {'sozluk_id': 1, 'kanit_bicimi': 'dyspnea', 'kosul': 'with or without dyspnea', 'hastalik_id': 14},
+                        {'sozluk_id': 2, 'kanit_bicimi': 'palpitations', 'hastalik_id': 14}]}]}
+        girdiler = [{**satir(x), 'makale_id': x['makale_id']} for x in [a, *kaynak]]
+        yeni, _, cikti = ns.kurtarma_kur(girdiler, sozluk, temel['kayit'], onceki, kararlar, {})
+        self.assertEqual(yeni, sozluk)
+        bir, iki = cikti['eslesmeler']
+        self.assertEqual((bir['durum'], bir['mevcut_satir_no'], bir['kosul']),
+                         ('mevcut_iliski', [1], 'with or without dyspnea'))
+        self.assertEqual((iki['durum'], iki['satir_hash'], iki['sayfa']), ('potansiyel', h, 5))
+        kararlar['adaylar'][0]['bilesenler'][0]['kosul'] = 'unsupported condition'
+        with self.assertRaisesRegex(ns.SozlukHatasi, 'koşul kayıtlı kanıtta yok'):
+            ns.kurtarma_kur(girdiler, sozluk, temel['kayit'], onceki, kararlar, {})
+
+
 class TemelTest(unittest.TestCase):
     def test_ayir(self):
         self.assertEqual(ns.ayir('Atrial fibrillation (AF)'), ('Atrial fibrillation', 'AF'))
@@ -375,14 +431,18 @@ class SonucBaglamaTest(unittest.TestCase):
         se = aday('Stress echocardiography (SE) was performed', 'Stress echocardiography (SE) was performed.',
                   tur='tani', doc='d1')
         t = terimler(terim(se, t='Stress echocardiography (SE)'))
-        disari = sonuc('AUC±SE', 'AUC±SE.', doc='d2')
-        ayni = sonuc('AUC±SE', 'AUC±SE.', doc='d1')
+        disari = sonuc('SE showed high AUC', 'SE showed high AUC.', doc='d2')
+        ayni = sonuc('SE showed high AUC', 'SE showed high AUC.', doc='d1')
+        auc_se = sonuc('AUC±SE', 'AUC±SE.', doc='d1')
+        odds_se = sonuc('Odds Ratio (SE.)', 'Odds Ratio (SE.).', doc='d1')
         uzun = sonuc('stress echocardiography had high AUC', 'stress echocardiography had high AUC.', doc='d3')
-        s = kur_saf([se, disari, ayni, uzun], terimler=t)
+        s = kur_saf([se, disari, ayni, auc_se, odds_se, uzun], terimler=t)
         v = s['sozluk']['tani'][0]
         self.assertEqual(v['yuzey_bicimleri'], ['SE', 'Stress echocardiography'])
         self.assertNotIn(disari['satir_hash'], v['kaynak_adaylar'])
         self.assertIn(ayni['satir_hash'], v['kaynak_adaylar'])
+        self.assertNotIn(auc_se['satir_hash'], v['kaynak_adaylar'])
+        self.assertNotIn(odds_se['satir_hash'], v['kaynak_adaylar'])
         self.assertIn(uzun['satir_hash'], v['kaynak_adaylar'])                         # uzun ad: belge kapsamı yok
         self.assertEqual([(i['satir_hash'], i['gerekce'], i['varliklar']) for i in s['sonuc_inceleme']],
                          [(disari['satir_hash'], 'kisaltma_belge_disi', [1])])
