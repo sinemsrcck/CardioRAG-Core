@@ -14,6 +14,7 @@ Kullanım:
 import csv
 import json
 import re
+import unicodedata
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -179,6 +180,217 @@ def sozluk_karsilastir(bizim, diger):
     return {'ozet': ozet, 'satirlar': satirlar}
 
 
+# ---------------------------------------------------------------------------
+# İlişki karşılaştırması
+# ---------------------------------------------------------------------------
+
+VARLIK_SUTUNU = {'hastalik_id': 'hastalik', 'semptom_id': 'semptom', 'tani_id': 'tani', 'tedavi_id': 'tedavi'}
+ANA_VARLIK = {'makale_hastalik': ('hastalik_id',), 'hastalik_semptom': ('semptom_id',), 'hastalik_tani': ('tani_id',),
+              'hastalik_tedavi': ('tedavi_id',), 'sonuc': ('tedavi_id', 'tani_id')}   # eşleşme anahtarındaki varlıklar
+SAYISAL = ('deger', 'ci95', 'p')
+KANIT_ICERME_EN_KISA = 20       # içerme eşleşmesinde kısa olan kanıtın en az uzunluğu (normalize karakter)
+TIRE = re.compile(r'[‐-―−]')
+
+
+def varlik_anahtarlari(bizim, diger):
+    """Sözlük eşleşmesinden ortak varlık anahtarları: ({tür: {bizim_id: anahtar}}, {tür: {diger_id: anahtar}}, adlar).
+    Ortak varlıklar iki tarafta aynı anahtarı alır; eşleşmeyenler yalnız kendi tarafında geçerli bir anahtar alır."""
+    kb, kd, adlar = {}, {}, {}
+    for tur in SOZLUK:
+        idcol = NS.SOZLUK_TABLOLARI[tur]
+        ortak, yb, yd = eslestir(tur, bizim.get(tur) or [], diger.get(tur) or [])
+        kb[tur], kd[tur] = {}, {}
+        for _, b, d in ortak:
+            k = f"{tur}:{'|'.join(sorted({anahtar(b.get('ad_en') or b.get('ad_tr') or ''), anahtar(d.get('ad_en') or d.get('ad_tr') or '')}))}"
+            kb[tur][b[idcol]], kd[tur][d[idcol]] = k, k
+            adlar[k] = b.get('ad_en') or d.get('ad_en') or b.get('ad_tr')
+        for taraf, kalan, hedef in (('b', yb, kb), ('d', yd, kd)):
+            for r in kalan:
+                k = f'{tur}:yalniz-{taraf}:{r[idcol]}'
+                hedef[tur][r[idcol]] = k
+                adlar[k] = r.get('ad_en') or r.get('ad_tr')
+    return kb, kd, adlar
+
+
+def kanit_normalize(s):
+    s = unicodedata.normalize('NFKC', s or '').casefold()
+    return re.sub(r'[\W_]+', ' ', s).strip()
+
+
+def kanit_uyumu(a, b):
+    """'esit' | 'icerme' | None (normalize kanıtlar)."""
+    if not a or not b:
+        return None
+    if a == b:
+        return 'esit'
+    kisa, uzun = sorted((a, b), key=len)
+    return 'icerme' if len(kisa) >= KANIT_ICERME_EN_KISA and kisa in uzun else None
+
+
+def sayi_normalize(v):
+    """'0,36' = '0.36'; boşluk ve % atılır; tireler birleşir. Dönüş: karşılaştırılabilir demet ya da None."""
+    if v is None:
+        return None
+    s = TIRE.sub('-', str(v)).replace('%', '').replace(' ', '').replace(' ', '').replace(',', '.')
+    if not s:
+        return None
+    parca = re.findall(r'[<>≤≥=]|\d+(?:\.\d+)?|[A-Za-z]+', s)
+    return tuple(float(p) if p[0].isdigit() else p.lower() for p in parca) or (s,)
+
+
+def _durum(x, y):
+    if x is None and y is None:
+        return 'ikisinde_bos'
+    if x is None or y is None:
+        return 'birinde_bos'
+    return 'ayni' if x == y else 'farkli'
+
+
+def _sayfalar(v):
+    return frozenset(re.findall(r'\d+', str(v))) if v not in (None, '') else None
+
+
+def _metin(v):
+    return v.strip() if isinstance(v, str) and v.strip() else (None if v in (None, '') else v)
+
+
+def alan_uyumu(tablo, b, d):
+    out = {'kanit_sayfa': _durum(_sayfalar(b.get('kanit_sayfa')), _sayfalar(d.get('kanit_sayfa'))),
+           'baglam': _durum(_metin(b.get('baglam')), _metin(d.get('baglam')))}
+    if tablo != 'makale_hastalik':
+        out['hastalik'] = _durum(b['_v'].get('hastalik_id'), d['_v'].get('hastalik_id'))
+    if tablo == 'sonuc':
+        for k in SAYISAL:
+            out[k] = _durum(sayi_normalize(b.get(k)), sayi_normalize(d.get(k)))
+        for k in ('etki_turu', 'yon'):
+            out[k] = _durum(_metin(b.get(k)), _metin(d.get(k)))
+    return out
+
+
+def _hazirla(tablo, satirlar, anahtarlar):
+    out = []
+    for r in satirlar:
+        v = {c: (anahtarlar[VARLIK_SUTUNU[c]].get(r[c]) if r.get(c) is not None else None)
+             for c in VARLIK_SUTUNU if c in r or c in ANA_VARLIK[tablo]}
+        out.append({**r, '_v': v, '_k': kanit_normalize(r.get('kanit_cumle')),
+                    '_ana': tuple(v.get(c) for c in ANA_VARLIK[tablo])})
+    return out
+
+
+def _imza(r):
+    """Tarafa bağlı olmayan satır imzası (id / satir_no yok; varlıklar ortak anahtarla)."""
+    yansiz = lambda v: 'yalniz' if v and ':yalniz-' in v else v           # taraf etiketi sıraya girmesin
+    return json.dumps([r['_k'], [yansiz(v) for v in r['_ana']], sorted((k, yansiz(v)) for k, v in r['_v'].items() if v),
+                       str(r.get('kanit_sayfa')), str(r.get('baglam'))], ensure_ascii=False)
+
+
+def iliski_eslestir(tablo, bizim, diger):
+    """Bir makale × tablo grubunda tek-tek eşleşme: aynı makale + aynı ana varlık anahtarları + kanıt eşit / içerme.
+    Aday çiftler simetrik bir sıra anahtarıyla açgözlü seçilir: eşit kanıt önce, sonra ortak sayfa, sonra (aynı
+    cümleden birden çok satır varsa) alanları daha çok uyan çift. olcut hiçbir aşamada kullanılmaz."""
+    adaylar = []
+    for i, b in enumerate(bizim):
+        for j, d in enumerate(diger):
+            if b['_ana'] != d['_ana']:                       # sonuc: tedavi / tani ikisi de boşsa (None, None) eşit
+                continue
+            uyum = kanit_uyumu(b['_k'], d['_k'])
+            if uyum is None:
+                continue
+            sb, sd = _sayfalar(b.get('kanit_sayfa')) or frozenset(), _sayfalar(d.get('kanit_sayfa')) or frozenset()
+            uyan = sum(1 for v in alan_uyumu(tablo, b, d).values() if v == 'ayni')   # aynı cümlede birden çok satır
+            sira = (uyum != 'esit', 0 if sb & sd else 1, -uyan, *sorted([_imza(b), _imza(d)]),
+                    *sorted([str(b.get('satir_no')), str(d.get('satir_no'))]))
+            adaylar.append((sira, i, j, uyum))
+    adaylar.sort(key=lambda x: x[0])
+    kullanilan_b, kullanilan_d, ortak = set(), set(), []
+    for _, i, j, uyum in adaylar:
+        if i in kullanilan_b or j in kullanilan_d:
+            continue
+        kullanilan_b.add(i)
+        kullanilan_d.add(j)
+        ortak.append((uyum, bizim[i], diger[j]))
+    return (ortak, [r for i, r in enumerate(bizim) if i not in kullanilan_b],
+            [r for j, r in enumerate(diger) if j not in kullanilan_d])
+
+
+def iliski_karsilastir(bizim, diger):
+    """Makale × tablo bazında ilişki örtüşmesi. Dönüş: {'ozet': {...}, 'satirlar': {tablo: [csv satırı]},
+    'makale_tablo': [csv satırı]}."""
+    kb, kd, adlar = varlik_anahtarlari(bizim, diger)
+    ozet = {'not': 'Örtüşme / uyum raporu; hiçbir taraf referans değildir. sonuc.olcut eşleşmede kullanılmaz.',
+            'kanit_icerme_en_kisa': KANIT_ICERME_EN_KISA, 'tablolar': {}}
+    satirlar, makale_tablo = {}, []
+    for tablo in ILISKI_TABLOLARI:
+        B, D = _hazirla(tablo, bizim.get(tablo) or [], kb), _hazirla(tablo, diger.get(tablo) or [], kd)
+        gb, gd = defaultdict(list), defaultdict(list)
+        for r in B:
+            gb[r.get('makale_id')].append(r)
+        for r in D:
+            gd[r.get('makale_id')].append(r)
+        t = {'bizde': len(B), 'digerde': len(D), 'ortak': 0, 'yalniz_bizde': 0, 'yalniz_digerde': 0,
+             'eslesme': {'esit': 0, 'icerme': 0},
+             'varligi_ortak_olmayan': {'bizde': sum(1 for r in B if _yalniz_varlik(r)),
+                                       'digerde': sum(1 for r in D if _yalniz_varlik(r))},
+             'alan_uyumu': {}, 'makaleler': {}}
+        rows = []
+        for makale in sorted(set(gb) | set(gd), key=str):
+            ortak, yb, yd = iliski_eslestir(tablo, gb[makale], gd[makale])
+            m = {'bizde': len(gb[makale]), 'digerde': len(gd[makale]), 'ortak': len(ortak),
+                 'yalniz_bizde': len(yb), 'yalniz_digerde': len(yd),
+                 'ortusme_bizim_icinde': _oran(len(ortak), len(gb[makale])),
+                 'ortusme_diger_icinde': _oran(len(ortak), len(gd[makale]))}
+            t['makaleler'][makale] = m
+            makale_tablo.append({'makale_id': makale, 'tablo': tablo, **m})
+            for k in ('ortak', 'yalniz_bizde', 'yalniz_digerde'):
+                t[k] += m[k]
+            for uyum, b, d in ortak:
+                t['eslesme'][uyum] += 1
+                au = alan_uyumu(tablo, b, d)
+                for alan, durum in au.items():
+                    t['alan_uyumu'].setdefault(alan, {'ayni': 0, 'farkli': 0, 'birinde_bos': 0, 'ikisinde_bos': 0})
+                    t['alan_uyumu'][alan][durum] += 1
+                rows.append(_iliski_csv(tablo, 'ortak', uyum, b, d, au, adlar))
+            rows += [_iliski_csv(tablo, 'yalniz_bizde', '', b, None, {}, adlar) for b in yb]
+            rows += [_iliski_csv(tablo, 'yalniz_digerde', '', None, d, {}, adlar) for d in yd]
+        t['ortusme_bizim_icinde'] = _oran(t['ortak'], t['bizde'])
+        t['ortusme_diger_icinde'] = _oran(t['ortak'], t['digerde'])
+        ozet['tablolar'][tablo] = t
+        satirlar[tablo] = rows
+    return {'ozet': ozet, 'satirlar': satirlar, 'makale_tablo': makale_tablo}
+
+
+def _yalniz_varlik(r):
+    return any(v and ':yalniz-' in v for v in r['_ana'])
+
+
+def _iliski_alanlari(tablo):
+    alanlar = ['durum', 'makale_id', 'kanit_eslesmesi', 'varliklar', 'bizim_satir_no', 'diger_satir_no',
+               'bizim_kanit_sayfa', 'diger_kanit_sayfa', 'uyum_kanit_sayfa', 'bizim_baglam', 'diger_baglam', 'uyum_baglam']
+    if tablo != 'makale_hastalik':
+        alanlar += ['bizim_hastalik', 'diger_hastalik', 'uyum_hastalik']
+    if tablo == 'sonuc':
+        for k in ('olcut', *SAYISAL, 'etki_turu', 'yon'):
+            alanlar += [f'bizim_{k}', f'diger_{k}'] + ([f'uyum_{k}'] if k != 'olcut' else [])
+    return alanlar + ['bizim_kanit_cumle', 'diger_kanit_cumle']
+
+
+def _iliski_csv(tablo, durum, uyum, b, d, au, adlar):
+    ref = b or d
+    row = {'durum': durum, 'makale_id': ref.get('makale_id'), 'kanit_eslesmesi': uyum,
+           'varliklar': '; '.join(str(adlar.get(v, v)) for v in ref['_ana'] if v)}
+    for ad, r in (('bizim', b), ('diger', d)):
+        r = r or {}
+        row[f'{ad}_satir_no'] = r.get('satir_no', '')
+        for k in ('kanit_sayfa', 'baglam', 'kanit_cumle', 'olcut', *SAYISAL, 'etki_turu', 'yon'):
+            row[f'{ad}_{k}'] = '' if r.get(k) is None else r.get(k)
+        hv = (r.get('_v') or {}).get('hastalik_id')
+        row[f'{ad}_hastalik'] = adlar.get(hv, '') if hv else ''
+    for alan, durum_ in au.items():
+        row[f'uyum_{alan}'] = durum_
+    alanlar = _iliski_alanlari(tablo)
+    return {k: row.get(k, '') for k in alanlar}
+
+
 def _csv_satiri(tur, durum, yol, b, d, fark):
     idcol = NS.SOZLUK_TABLOLARI[tur]
     row = {'durum': durum, 'eslesme_yolu': yol or ''}
@@ -209,23 +421,55 @@ def kosu_dizini(kok, simdi=None):
     raise RuntimeError(f'{kok}: yeni koşu klasörü oluşturulamadı')
 
 
-def yaz(sonuc, kok, kaynaklar=None, simdi=None):
+def _csv_yaz(yol, alanlar, rows):
+    with open(yol, 'w', encoding='utf-8-sig', newline='') as f:            # BOM: Excel UTF-8'i tanır
+        w = csv.DictWriter(f, fieldnames=alanlar, extrasaction='ignore')
+        w.writeheader()
+        w.writerows(rows)
+
+
+def yaz(sonuc, kok, kaynaklar=None, simdi=None, iliski=None):
+    """sonuc: sozluk_karsilastir çıktısı (ya da None); iliski: iliski_karsilastir çıktısı (ya da None)."""
     d = kosu_dizini(kok, simdi)
-    ozet = {**sonuc['ozet'], 'kaynaklar': kaynaklar or {}}
+    ozet = {**(sonuc['ozet'] if sonuc else {}), **({'iliski': iliski['ozet']} if iliski else {}),
+            'kaynaklar': kaynaklar or {}}
     (d / 'ozet.json').write_text(json.dumps(ozet, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    for tur, rows in sonuc['satirlar'].items():
+    for tur, rows in (sonuc['satirlar'] if sonuc else {}).items():
         alanlar = ['durum', 'eslesme_yolu', 'bizim_id', 'diger_id']
         for k in ('ad_en', 'ad_tr', *EK_ALAN[tur]):
             alanlar += [f'bizim_{k}', f'diger_{k}']
-        alanlar.append('farklar')
-        with open(d / f'{tur}.csv', 'w', encoding='utf-8-sig', newline='') as f:   # BOM: Excel UTF-8'i tanır
-            w = csv.DictWriter(f, fieldnames=alanlar)
-            w.writeheader()
-            w.writerows(rows)
+        _csv_yaz(d / f'{tur}.csv', alanlar + ['farklar'], rows)
+    if iliski:
+        for tablo, rows in iliski['satirlar'].items():
+            _csv_yaz(d / f'iliski_{tablo}.csv', _iliski_alanlari(tablo), rows)
+        _csv_yaz(d / 'iliski_makale_tablo.csv', ['makale_id', 'tablo', 'bizde', 'digerde', 'ortak', 'yalniz_bizde',
+                                                 'yalniz_digerde', 'ortusme_bizim_icinde', 'ortusme_diger_icinde'],
+                 iliski['makale_tablo'])
     return d
 
 
-def main(argv=None, log=print):
+def _girdiler(args, baglanti_fabrikasi=None):
+    """(bizim, diger, kaynaklar): dosyalardan ya da --mysql BIZIM_DB DIGER_DB (yalnız SELECT)."""
+    if args.mysql:
+        if baglanti_fabrikasi is None:
+            from src.database import get_connection as baglanti_fabrikasi
+        conn = baglanti_fabrikasi()
+        try:
+            bizim, diger = mysqlden(conn, args.mysql[0]), mysqlden(conn, args.mysql[1])
+        finally:
+            conn.close()
+        return bizim, diger, {'bizim': f'mysql:{args.mysql[0]}', 'diger': f'mysql:{args.mysql[1]}'}
+    if not args.bizim_json or not args.diger_sql:
+        raise SystemExit('girdi: --bizim-json ve --diger-sql ya da --mysql BIZIM_DB DIGER_DB gerekli')
+    if args.komut != 'sozluk' and not args.bizim_iliski_json:
+        raise SystemExit(f'{args.komut}: dosya girdisinde --bizim-iliski-json gerekli')
+    kaynaklar = {'bizim': str(args.bizim_json), 'diger': str(args.diger_sql)}
+    if args.bizim_iliski_json:
+        kaynaklar['bizim_iliski'] = str(args.bizim_iliski_json)
+    return json_dosyalarindan(args.bizim_json, args.bizim_iliski_json), sql_dosyasindan(args.diger_sql), kaynaklar
+
+
+def main(argv=None, log=print, baglanti_fabrikasi=None):
     import argparse
     import sys
     for stream in (sys.stdout, sys.stderr):
@@ -235,18 +479,24 @@ def main(argv=None, log=print):
             pass
     p = argparse.ArgumentParser(prog='python -m src.normal_karsilastir')
     sub = p.add_subparsers(dest='komut', required=True)
-    s = sub.add_parser('sozluk', help='sözlük örtüşmesi (bizim JSON / diğer SQL dump)')
-    s.add_argument('--bizim-json', required=True)
-    s.add_argument('--bizim-iliski-json')
-    s.add_argument('--diger-sql', required=True)
-    s.add_argument('--cikti-dizini', default='data/review/karsilastirma')
+    for ad, yardim in (('sozluk', 'sözlük örtüşmesi'), ('iliski', 'ilişki tablosu örtüşmesi (makale × tablo)'),
+                       ('hepsi', 'sözlük + ilişki')):
+        s = sub.add_parser(ad, help=yardim)
+        s.add_argument('--bizim-json')
+        s.add_argument('--bizim-iliski-json')
+        s.add_argument('--diger-sql')
+        s.add_argument('--mysql', nargs=2, metavar=('BIZIM_DB', 'DIGER_DB'), help='iki veritabanı (yalnız SELECT)')
+        s.add_argument('--cikti-dizini', default='data/review/karsilastirma')
     args = p.parse_args(argv)
-    bizim = json_dosyalarindan(args.bizim_json, args.bizim_iliski_json)
-    diger = sql_dosyasindan(args.diger_sql)
-    sonuc = sozluk_karsilastir(bizim, diger)
-    d = yaz(sonuc, args.cikti_dizini, {'bizim': str(args.bizim_json), 'diger': str(args.diger_sql)})
-    log(json.dumps({t: {k: v[k] for k in ('bizde', 'digerde', 'ortak', 'yalniz_bizde', 'yalniz_digerde')}
-                    for t, v in sonuc['ozet']['turler'].items()}, ensure_ascii=False))
+    bizim, diger, kaynaklar = _girdiler(args, baglanti_fabrikasi)
+    sozluk = sozluk_karsilastir(bizim, diger) if args.komut in ('sozluk', 'hepsi') else None
+    iliski = iliski_karsilastir(bizim, diger) if args.komut in ('iliski', 'hepsi') else None
+    d = yaz(sozluk, args.cikti_dizini, kaynaklar, iliski=iliski)
+    sayilar = ('bizde', 'digerde', 'ortak', 'yalniz_bizde', 'yalniz_digerde')
+    if sozluk:
+        log(json.dumps({t: {k: v[k] for k in sayilar} for t, v in sozluk['ozet']['turler'].items()}, ensure_ascii=False))
+    if iliski:
+        log(json.dumps({t: {k: v[k] for k in sayilar} for t, v in iliski['ozet']['tablolar'].items()}, ensure_ascii=False))
     log(f'çıktı: {d}')
     return 0
 

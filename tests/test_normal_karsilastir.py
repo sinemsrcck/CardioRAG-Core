@@ -1,6 +1,7 @@
 import csv
 import hashlib
 import json
+import re
 import tempfile
 import unittest
 from datetime import datetime
@@ -191,6 +192,188 @@ class CiktiTest(unittest.TestCase):
             b = K.kosu_dizini(tmp, an)
             self.assertNotEqual(a, b)
             self.assertEqual((a / 'ozet.json').read_text(encoding='utf-8'), '{}')
+
+
+def iliski_taraflari():
+    """Aynı varlıklar farklı id'lerle; ilişki satırları farklı satir_no'larla."""
+    a = taraf([h(1, 'Atrial fibrillation', 'Atriyal fibrilasyon', 'I48')],
+              [t(1, 'Warfarin', 'Varfarin'), t(2, 'Apixaban', 'Apiksaban')])
+    b = taraf([h(70, 'atrial fibrillation', 'Atriyal fibrilasyon', 'I48')],
+              [t(9, 'warfarin', 'Varfarin'), t(8, 'Dabigatran', 'Dabigatran')])
+    a['makale_hastalik'] = [
+        {'makale_id': 'M1', 'satir_no': 1, 'hastalik_id': 1, 'baglam': 'literatür', 'kanit_sayfa': '1',
+         'kanit_cumle': 'AF affects 10 million adults.'}]
+    b['makale_hastalik'] = [
+        {'makale_id': 'M1', 'satir_no': 4, 'hastalik_id': 70, 'baglam': 'literatür', 'kanit_sayfa': '1',
+         'kanit_cumle': 'In the US, AF affects 10 million adults in total.'}]
+    a['hastalik_tedavi'] = [
+        {'makale_id': 'M1', 'satir_no': 1, 'hastalik_id': 1, 'tedavi_id': 1, 'baglam': 'literatür', 'kanit_sayfa': '2',
+         'kanit_cumle': 'Warfarin is used in AF.'},
+        {'makale_id': 'M1', 'satir_no': 2, 'hastalik_id': 1, 'tedavi_id': 2, 'baglam': 'literatür', 'kanit_sayfa': '2',
+         'kanit_cumle': 'Apixaban is used in AF.'}]
+    b['hastalik_tedavi'] = [
+        {'makale_id': 'M1', 'satir_no': 7, 'hastalik_id': 70, 'tedavi_id': 9, 'baglam': 'çalışma bulgusu',
+         'kanit_sayfa': '2', 'kanit_cumle': 'Warfarin is used in AF.'},
+        {'makale_id': 'M1', 'satir_no': 8, 'hastalik_id': None, 'tedavi_id': 8, 'baglam': 'literatür',
+         'kanit_sayfa': '2', 'kanit_cumle': 'Apixaban is used in AF.'}]               # farklı tedavi: ortak değil
+    a['sonuc'] = [
+        {'makale_id': 'M1', 'satir_no': 1, 'hastalik_id': 1, 'tedavi_id': 1, 'tani_id': None, 'olcut': 'Stroke risk',
+         'etki_turu': 'HR', 'deger': '0,36', 'ci95': '0,2–0,5', 'p': '<0,001', 'yon': 'olumlu', 'baglam': 'çalışma bulgusu',
+         'kanit_sayfa': '3', 'kanit_cumle': 'Warfarin lowered stroke risk (HR 0.36).'}]
+    b['sonuc'] = [
+        {'makale_id': 'M1', 'satir_no': 3, 'hastalik_id': None, 'tedavi_id': 9, 'tani_id': None,
+         'olcut': 'İnme riski — varfarin', 'etki_turu': 'HR', 'deger': '0.36', 'ci95': '0.2-0.5', 'p': '< 0.01',
+         'yon': 'olumlu', 'baglam': 'çalışma bulgusu', 'kanit_sayfa': '3',
+         'kanit_cumle': 'Warfarin lowered stroke risk (HR 0.36).'},
+        {'makale_id': 'M2', 'satir_no': 1, 'hastalik_id': None, 'tedavi_id': None, 'tani_id': None, 'olcut': 'x',
+         'etki_turu': None, 'deger': None, 'ci95': None, 'p': None, 'yon': None, 'baglam': None, 'kanit_sayfa': '1',
+         'kanit_cumle': 'Mortality was 5%.'}]
+    return a, b
+
+
+def tablo_ozeti(s, tablo):
+    return s['ozet']['tablolar'][tablo]
+
+
+def iliski_ciftleri(s, tablo, ters=False):
+    return {(r['bizim_satir_no'], r['diger_satir_no'])[::-1 if ters else 1]
+            for r in s['satirlar'][tablo] if r['durum'] == 'ortak'}
+
+
+class IliskiTest(unittest.TestCase):
+    def test_kanit_icerme_eslesmesi(self):
+        a, b = iliski_taraflari()
+        s = K.iliski_karsilastir(a, b)
+        o = tablo_ozeti(s, 'makale_hastalik')
+        self.assertEqual((o['ortak'], o['eslesme']), (1, {'esit': 0, 'icerme': 1}))
+        self.assertEqual(K.kanit_uyumu(K.kanit_normalize('AF.'), K.kanit_normalize('AF is common in adults.')), None)
+        self.assertEqual(K.kanit_uyumu(K.kanit_normalize('Warfarin  is used.'), K.kanit_normalize('warfarin is USED')),
+                         'esit')
+
+    def test_id_farkli_ad_ayni_iliski_ortak(self):
+        a, b = iliski_taraflari()
+        s = K.iliski_karsilastir(a, b)
+        o = tablo_ozeti(s, 'hastalik_tedavi')
+        self.assertEqual((o['ortak'], o['yalniz_bizde'], o['yalniz_digerde']), (1, 1, 1))
+        self.assertEqual(iliski_ciftleri(s, 'hastalik_tedavi'), {(1, 7)})
+        self.assertEqual(o['alan_uyumu']['hastalik']['ayni'], 1)
+        self.assertEqual(o['alan_uyumu']['baglam']['farkli'], 1)
+        self.assertEqual(o['varligi_ortak_olmayan'], {'bizde': 1, 'digerde': 1})
+        r = next(r for r in s['satirlar']['hastalik_tedavi'] if r['durum'] == 'ortak')
+        self.assertEqual(r['varliklar'], 'Warfarin')
+
+    def test_sayisal_normalize(self):
+        n = K.sayi_normalize
+        self.assertEqual(n('0,36'), n('0.36'))
+        self.assertEqual(n('0.360'), n('0.36'))
+        self.assertEqual(n('12 %'), n('12%'))
+        self.assertEqual(n('0,2–0,5'), n('0.2-0.5'))
+        self.assertEqual(n('<0,001'), n('< 0.001'))
+        self.assertNotEqual(n('0.36'), n('0.37'))
+        self.assertIsNone(n(None))
+        a, b = iliski_taraflari()
+        o = tablo_ozeti(K.iliski_karsilastir(a, b), 'sonuc')
+        self.assertEqual(o['ortak'], 1)                                    # olcut farklı ama eşleşme olcut'a bakmaz
+        u = {k: next(d for d, n_ in v.items() if n_) for k, v in o['alan_uyumu'].items()}
+        self.assertEqual(u, {'kanit_sayfa': 'ayni', 'baglam': 'ayni', 'hastalik': 'birinde_bos', 'deger': 'ayni',
+                             'ci95': 'ayni', 'p': 'farkli', 'etki_turu': 'ayni', 'yon': 'ayni'})
+
+    def test_simetri(self):
+        a, b = iliski_taraflari()
+        ab, ba = K.iliski_karsilastir(a, b), K.iliski_karsilastir(b, a)
+        for tablo in K.ILISKI_TABLOLARI:
+            x, y = tablo_ozeti(ab, tablo), tablo_ozeti(ba, tablo)
+            self.assertEqual((x['ortak'], x['yalniz_bizde'], x['yalniz_digerde']),
+                             (y['ortak'], y['yalniz_digerde'], y['yalniz_bizde']))
+            self.assertEqual(x['alan_uyumu'], y['alan_uyumu'])
+            self.assertEqual(iliski_ciftleri(ab, tablo), iliski_ciftleri(ba, tablo, ters=True))
+            self.assertEqual(x['ortusme_bizim_icinde'], y['ortusme_diger_icinde'])
+
+    def test_ayni_cumleden_birden_cok_sonuc_alan_uyumuyla_eslesir(self):
+        a, b = taraf(), taraf()
+        satir = lambda no, deger: {'makale_id': 'M', 'satir_no': no, 'hastalik_id': None, 'tedavi_id': None,
+                                   'tani_id': None, 'olcut': 'o', 'etki_turu': 'HR', 'deger': deger, 'ci95': None,
+                                   'p': None, 'yon': None, 'baglam': None, 'kanit_sayfa': '1',
+                                   'kanit_cumle': 'HR was 0.5 and 0.7 respectively.'}
+        a['sonuc'] = [satir(1, '0,5'), satir(2, '0,7')]
+        b['sonuc'] = [satir(9, '0.7'), satir(8, '0.5')]
+        s = K.iliski_karsilastir(a, b)
+        self.assertEqual(iliski_ciftleri(s, 'sonuc'), {(1, 8), (2, 9)})
+        self.assertEqual(tablo_ozeti(s, 'sonuc')['alan_uyumu']['deger']['ayni'], 2)
+
+    def test_makale_tablo_raporu_ve_dil(self):
+        a, b = iliski_taraflari()
+        s = K.iliski_karsilastir(a, b)
+        m2 = tablo_ozeti(s, 'sonuc')['makaleler']['M2']
+        self.assertEqual(m2, {'bizde': 0, 'digerde': 1, 'ortak': 0, 'yalniz_bizde': 0, 'yalniz_digerde': 1,
+                              'ortusme_bizim_icinde': None, 'ortusme_diger_icinde': 0.0})
+        self.assertIn({'makale_id': 'M1', 'tablo': 'hastalik_tedavi', 'bizde': 2, 'digerde': 2, 'ortak': 1,
+                       'yalniz_bizde': 1, 'yalniz_digerde': 1, 'ortusme_bizim_icinde': 0.5,
+                       'ortusme_diger_icinde': 0.5}, s['makale_tablo'])
+        metin = json.dumps(s['ozet'], ensure_ascii=False).lower()
+        for yasak in ('doğruluk', 'dogruluk', 'precision', 'recall', 'accuracy'):
+            self.assertNotIn(yasak, metin)
+
+    def test_hepsi_mysql_yalniz_select_ve_csv(self):
+        a, b = iliski_taraflari()
+        dbs = {'bizim_db': a, 'diger_db': b}
+
+        class Imlec:
+            def __init__(self, sorgular):
+                self.sorgular, self.son = sorgular, None
+
+            def execute(self, sql):
+                self.sorgular.append(sql)
+                m = re.match(r'SELECT \* FROM `(\w+)`\.`(\w+)`$', sql)
+                self.son = dbs[m.group(1)][m.group(2)]
+
+            def fetchall(self):
+                return [dict(r) for r in self.son]
+
+            def close(self):
+                pass
+
+        class Baglanti:
+            sorgular = []
+            kapandi = False
+
+            def cursor(self, dictionary=False):
+                return Imlec(self.sorgular)
+
+            def close(self):
+                Baglanti.kapandi = True
+
+        with tempfile.TemporaryDirectory() as tmp:
+            kod = K.main(['hepsi', '--mysql', 'bizim_db', 'diger_db', '--cikti-dizini', tmp],
+                         log=lambda *_: None, baglanti_fabrikasi=Baglanti)
+            self.assertEqual(kod, 0)
+            d = next(Path(tmp).iterdir())
+            adlar = sorted(p.name for p in d.iterdir())
+            ozet_ = json.loads((d / 'ozet.json').read_text(encoding='utf-8'))
+            mt = list(csv.DictReader((d / 'iliski_makale_tablo.csv').open(encoding='utf-8-sig')))
+            ht = list(csv.DictReader((d / 'iliski_hastalik_tedavi.csv').open(encoding='utf-8-sig')))
+        self.assertTrue(all(q.startswith('SELECT ') for q in Baglanti.sorgular))
+        self.assertEqual(len(Baglanti.sorgular), 2 * len(K.TABLOLAR))
+        self.assertTrue(Baglanti.kapandi)
+        self.assertIn('iliski_sonuc.csv', adlar)
+        self.assertIn('hastalik.csv', adlar)
+        self.assertEqual(ozet_['kaynaklar'], {'bizim': 'mysql:bizim_db', 'diger': 'mysql:diger_db'})
+        self.assertEqual(ozet_['turler']['tedavi']['ortak'], 1)
+        self.assertEqual(ozet_['iliski']['tablolar']['hastalik_tedavi']['ortak'], 1)
+        self.assertEqual(len(mt), 4)
+        self.assertEqual(sorted(r['durum'] for r in ht), ['ortak', 'yalniz_bizde', 'yalniz_digerde'])
+
+    def test_workbench_sorgulari_salt_okunur(self):
+        kok = Path(__file__).resolve().parents[1] / 'sql' / 'karsilastirma'
+        dosyalar = sorted(kok.glob('*.sql'))
+        self.assertEqual(len(dosyalar), 3)
+        yazan = re.compile(r'\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|TRUNCATE|REPLACE|GRANT|RENAME)\b', re.I)
+        for p in dosyalar:
+            sql = '\n'.join(l for l in p.read_text(encoding='utf-8').splitlines() if not l.lstrip().startswith('--'))
+            self.assertIsNone(yazan.search(sql), p.name)
+            self.assertIn('{{BIZIM_DB}}', sql)
+            self.assertIn('{{DIGER_DB}}', sql)
+        self.assertTrue((kok / 'README.md').exists())
 
 
 if __name__ == '__main__':
