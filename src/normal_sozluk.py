@@ -403,7 +403,7 @@ def sozluk_kur(adaylar, kayit, terimler=None):
             'ad_tr_eksik': sum(1 for v in varliklar if not v['ad_tr']),
             'icd10_dolu': sum(1 for v in varliklar if v['ek'].get('icd10') is not None),
             'inceleme': dict(sorted(Counter(i['gerekce'] for i in turun_incelemesi).items()))}
-    sonuc_bagli, sonuc_inceleme = sonuclari_bagla(adaylar, sozluk)
+    sonuc_bagli, sonuc_inceleme = sonuclari_bagla(adaylar, sozluk, yeni_kayit, tanimlar)
     ozet['inceleme'] = len(inceleme)
     ozet['cevrilecek'] = len(cevrilecek)
     ozet['sonuc_bagli'] = sonuc_bagli
@@ -412,10 +412,32 @@ def sozluk_kur(adaylar, kayit, terimler=None):
             'sonuc_inceleme': sonuc_inceleme}
 
 
-def sonuclari_bagla(adaylar, sozluk):
+def _kisaltma_belgede_gecerli(bicim, doc, tur, vid, kayit, tanimlar, varlik_belgeleri):
+    """Yalnız kısaltmayla bulunan varlık bu belgede sayılır mı: (a) kısaltma belgede tanımlı ve tanım bu varlığa
+    gidiyor, (b) varlığın kendi kaynak adaylarından biri aynı belgede, (c) biçim türün kendi_adi listesinde."""
+    kt = kayit[tur]
+    if bicim in set(kt.get('kendi_adi') or []):                                          # (c)
+        return True
+    if doc in varlik_belgeleri.get(vid, set()):                                          # (b)
+        return True
+    anahtar_ = next((e['anahtar'] for e in kt['varliklar'] if e['id'] == vid), None)
+    birlestir = kt.get('birlestir') or {}
+    for ad in [bicim] + [t for t in [tekil_abbr(bicim)] if t]:                          # (a)
+        if any(hedef_anahtar(k, birlestir) == anahtar_ for k in tanimlar.get(doc, {}).get(ad, {})):
+            return True
+    return False
+
+
+def sonuclari_bagla(adaylar, sozluk, kayit=None, tanimlar=None):
     """bilgi_turu klinik_sonuc / olcum adaylarını kurulmuş tani / tedavi varlıklarına bağlar (yerinde: kaynak_adaylar).
     Yeni varlık oluşmaz; id, ad, yuzey_bicimleri değişmez. Bir aday bir türde en çok bir varlığa.
-    Dönüş: ({tani: n, tedavi: n}, sonuc_inceleme kayıtları)."""
+    Varlık yalnız kısaltma biçimiyle bulunuyorsa belge kapsamı aranır (_kisaltma_belgede_gecerli); yoksa
+    'kisaltma_belge_disi'. Dönüş: ({tani: n, tedavi: n}, sonuc_inceleme kayıtları)."""
+    kayit = kayit or bos_kayit()
+    tanimlar = tanimlar if tanimlar is not None else belge_tanimlari(adaylar)
+    belge = {a['satir_hash']: a['document_id'] for a in adaylar}
+    varlik_belgeleri = {tur: {v[SOZLUK_TABLOLARI[tur]]: {belge.get(h) for h in v['kaynak_adaylar']} for v in sozluk[tur]}
+                        for tur in TERIM_TURLERI}                                        # sonuç bağlamadan önceki kaynaklar
     bagli, inceleme = {t: 0 for t in TERIM_TURLERI}, []
     for a in sorted(adaylar, key=lambda a: a['satir_hash']):
         if a.get('bilgi_turu') not in SONUC_BILGI_TURLERI:
@@ -428,19 +450,34 @@ def sonuclari_bagla(adaylar, sozluk):
             if any(a['satir_hash'] in v['kaynak_adaylar'] for v in varliklar.values()):
                 continue                                     # zaten bu türde bir varlığa bağlı
             bicimler = {vid: v['yuzey_bicimleri'] for vid, v in varliklar.items()}
-            bulunan = sorted({vid for f in SONUC_ALANLARI
-                              for vid, _, _, olumsuz in bahisler(cand.get(f) or '', bicimler) if not olumsuz})
-            if not bulunan:
+            eslesen = defaultdict(set)                       # vid -> eşleşen yüzey biçimleri (olumsuz olmayan bahisler)
+            for f in SONUC_ALANLARI:
+                metin = cand.get(f) or ''
+                for vid, s, e, olumsuz in bahisler(metin, bicimler):
+                    if not olumsuz:
+                        eslesen[vid] |= {b for b in bicimler[vid] if b.casefold() == metin[s:e].casefold()}
+            bulunan, belge_disi = [], []
+            for vid in sorted(eslesen):
+                if any(not ABBR.match(b) for b in eslesen[vid]) or any(  # uzun ad eşleşmesi: belge kapsamı aranmaz
+                        _kisaltma_belgede_gecerli(b, a['document_id'], tur, vid, kayit, tanimlar, varlik_belgeleri[tur])
+                        for b in eslesen[vid]):
+                    bulunan.append(vid)
+                else:
+                    belge_disi.append(vid)
+            if not bulunan and not belge_disi:
                 continue
-            kayit = {'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'bilgi_turu': a.get('bilgi_turu'),
-                     'tur': tur, 'klinik_bilgi_en': a['klinik_bilgi_en'], 'varliklar': bulunan}
+            kayit_ = {'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'bilgi_turu': a.get('bilgi_turu'),
+                      'tur': tur, 'klinik_bilgi_en': a['klinik_bilgi_en'], 'varliklar': bulunan or belge_disi}
+            if not bulunan:
+                inceleme.append({**kayit_, 'gerekce': 'kisaltma_belge_disi'})
+                continue
             if len(bulunan) > 1:
-                inceleme.append({**kayit, 'gerekce': f'birden_fazla_{tur}'})
+                inceleme.append({**kayit_, 'gerekce': f'birden_fazla_{tur}'})
                 continue
             vid = bulunan[0]
             destek, neden = varlik_iliskisi(cand, tur, vid, {tur: bicimler}, kontroller)
             if not destek:
-                inceleme.append({**kayit, 'gerekce': f'{tur}_{neden}'})
+                inceleme.append({**kayit_, 'gerekce': f'{tur}_{neden}'})
                 continue
             v = varliklar[vid]
             v['kaynak_adaylar'] = sorted(v['kaynak_adaylar'] + [a['satir_hash']])

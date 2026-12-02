@@ -363,6 +363,37 @@ class SonucBaglamaTest(unittest.TestCase):
         hashler = {a['satir_hash'] for a in self.temel + ekler}
         self.assertEqual(sozluk_dogrula(sozluk, referans_icd10(), hashler), [])
 
+    def test_kisaltma_belge_kapsami(self):
+        se = aday('Stress echocardiography (SE) was performed', 'Stress echocardiography (SE) was performed.',
+                  tur='tani', doc='d1')
+        t = terimler(terim(se, t='Stress echocardiography (SE)'))
+        disari = sonuc('AUC±SE', 'AUC±SE.', doc='d2')
+        ayni = sonuc('AUC±SE', 'AUC±SE.', doc='d1')
+        uzun = sonuc('stress echocardiography had high AUC', 'stress echocardiography had high AUC.', doc='d3')
+        s = kur_saf([se, disari, ayni, uzun], terimler=t)
+        v = s['sozluk']['tani'][0]
+        self.assertEqual(v['yuzey_bicimleri'], ['SE', 'Stress echocardiography'])
+        self.assertNotIn(disari['satir_hash'], v['kaynak_adaylar'])
+        self.assertIn(ayni['satir_hash'], v['kaynak_adaylar'])
+        self.assertIn(uzun['satir_hash'], v['kaynak_adaylar'])                         # uzun ad: belge kapsamı yok
+        self.assertEqual([(i['satir_hash'], i['gerekce'], i['varliklar']) for i in s['sonuc_inceleme']],
+                         [(disari['satir_hash'], 'kisaltma_belge_disi', [1])])
+
+    def test_kendi_adi_kisaltma_belge_disinda_baglanir(self):
+        pci = aday('PCI was performed', 'PCI was performed.', tur='tedavi', doc='d1')
+        r = sonuc('reduced mortality by 20%', 'PCI reduced mortality by 20%.', doc='d2')
+        kayit = ns.bos_kayit()
+        kayit['tedavi']['kendi_adi'] = ['PCI']
+        s = kur_saf([pci, r], kayit, terimler(terim(pci, t='PCI')))
+        self.assertEqual(s['sozluk']['tedavi'][0]['kaynak_adaylar'], sorted([pci['satir_hash'], r['satir_hash']]))
+        self.assertEqual(s['sonuc_inceleme'], [])
+        kayit['tedavi']['kendi_adi'] = []
+        kayit['tedavi']['varliklar'] = []
+        pci_tanim = aday('percutaneous coronary intervention (PCI)', 'percutaneous coronary intervention (PCI) was done.',
+                         tur='tedavi', doc='d1')
+        s = kur_saf([pci_tanim, r], kayit, terimler(terim(pci_tanim, t='percutaneous coronary intervention (PCI)')))
+        self.assertEqual([i['gerekce'] for i in s['sonuc_inceleme']], ['kisaltma_belge_disi'])
+
     def test_sonuc_inceleme_ayri_dosya(self):
         r = sonuc('reduced stroke risk', 'Warfarin and apixaban reduced stroke risk.')
         with tempfile.TemporaryDirectory() as t:
