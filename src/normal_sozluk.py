@@ -1,0 +1,346 @@
+"""Doğrulanmış RAG adaylarından (normal-aday-v1) hastalık / semptom sözlüğü kurar.
+
+Deterministiktir: LLM, veritabanı ve bulanık eşleme yoktur. Aynı anahtar = aynı varlık.
+Kimlikler kayıt defterinde (data/clinical/normal_sozluk_kayit.json) tutulur; yalnız --kayit-guncelle ile yazılır.
+
+Kullanım:
+    python -m src.normal_sozluk kur --adaylar <dosya> --cikti-dizini data/review/normal [--kayit-guncelle] [--nihai]
+"""
+import copy
+import json
+import re
+import unicodedata
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from src.normal_iliski import ABBR
+from src.normal_sema import ARAYUZ_SURUMU, SOZLUK_TABLOLARI, referans_icd10, sozluk_dogrula
+
+ROOT = Path(__file__).resolve().parents[1]
+KAYIT_YOLU = ROOT / 'data' / 'clinical' / 'normal_sozluk_kayit.json'
+ADAY_BICIMI = 'normal-aday-v1'
+KAYIT_BICIMI = 'normal-sozluk-kayit-v1'
+ISLENEN = ('hastalik', 'semptom')                     # bu sürümde tani / tedavi boş liste
+EK_SUTUNLAR = {'hastalik': ('icd10',), 'semptom': (), 'tani': ('tur',), 'tedavi': ('tur',)}   # bu sürümde NULL
+
+ISARET = re.compile(r'<br\s*/?>|</?mark>|</?sup>|\*\*|_', re.I)
+TIRE_BOSLUK = re.compile(r'[\s\-­‐-―−]+')
+SON_NOKTALAMA = re.compile(r'[\s.,;:!?]+$')
+OLUMSUZ = re.compile(r'^(?:no|without|non)(?: |$)')
+LISTE = re.compile(r'(?:^| )(?:and|or)(?: |$)|[,;&/]')
+YAZIM = ((re.compile(r'aemia'), 'emia'), (re.compile(r'oe'), 'e'), (re.compile(r'isation'), 'ization'),
+         (re.compile(r'ise$'), 'ize'))                # İngiliz -> Amerikan yazım birliği (kelime başına)
+GENEL = {'symptom', 'disease', 'disorder', 'condition', 'illness', 'sign', 'comorbidity', 'complication', 'finding'}
+
+
+# ---------------------------------------------------------------------------
+# Okuma
+# ---------------------------------------------------------------------------
+
+def adaylari_oku(path):
+    """Aday dosyasını okuyan tek yer. Dönüş: [{satir_hash, document_id, sozluk_turu, klinik_bilgi_en, kanit_cumle}]."""
+    with open(path, encoding='utf-8') as f:
+        data = json.load(f)
+    if data.get('bicim') != ADAY_BICIMI:
+        raise ValueError(f"aday biçimi {data.get('bicim')!r}, beklenen {ADAY_BICIMI!r}")
+    out = []
+    for a in data.get('adaylar') or []:
+        aday = a.get('aday') or {}
+        out.append({'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'sozluk_turu': a.get('sozluk_turu'),
+                    'klinik_bilgi_en': aday.get('klinik_bilgi_en') or '', 'kanit_cumle': aday.get('kanit_cumle') or ''})
+    return out
+
+
+def bos_kayit():
+    return {'bicim': KAYIT_BICIMI, **{t: {'varliklar': [], 'son_id': 0, 'birlestir': {}, 'reddet': [],
+                                                        'olumsuz_degil': [], 'kendi_adi': []} for t in SOZLUK_TABLOLARI}}
+
+
+def kayit_oku(path):
+    kayit = bos_kayit()
+    p = Path(path)
+    if p.exists():
+        with open(p, encoding='utf-8') as f:
+            data = json.load(f)
+        if data.get('bicim') != KAYIT_BICIMI:
+            raise ValueError(f"kayıt biçimi {data.get('bicim')!r}, beklenen {KAYIT_BICIMI!r}")
+        for t in SOZLUK_TABLOLARI:
+            kayit[t].update(data.get(t) or {})
+    return kayit
+
+
+# ---------------------------------------------------------------------------
+# Ad, anahtar, kısaltma
+# ---------------------------------------------------------------------------
+
+def temizle(s):
+    s = ISARET.sub(lambda m: ' ' if m.group(0).lower().startswith('<br') else '', s or '')
+    return SON_NOKTALAMA.sub('', re.sub(r'\s+', ' ', s)).strip()
+
+
+def anahtar(s):
+    """NFKC + casefold + tire/boşluk birliği + sondaki noktalama silinir + son kelimede basit çoğul -s (ss/is/us hariç)
+    + İngiliz/Amerikan yazım birliği (aemia->emia, oe->e, isation->ization, kelime sonunda ise->ize)."""
+    s = TIRE_BOSLUK.sub(' ', unicodedata.normalize('NFKC', temizle(s))).strip()
+    s = SON_NOKTALAMA.sub('', s)
+    kelimeler = s.split(' ') if s else []
+    if kelimeler:
+        son = kelimeler[-1]
+        if not ABBR.match(son) and len(son) > 2 and son.casefold().endswith('s') and not son.casefold().endswith(('ss', 'is', 'us')):
+            kelimeler[-1] = son[:-1]
+    kelimeler = [k.casefold() for k in kelimeler]
+    for i, k in enumerate(kelimeler):
+        for kalip, yerine in YAZIM:
+            k = kalip.sub(yerine, k)
+        kelimeler[i] = k
+    return ' '.join(kelimeler)
+
+
+def ayir(ad):
+    """'Uzun ad (ABBR)' / 'ABBR (uzun ad)' / 'ABBR' / 'ad' -> (uzun, abbr)."""
+    m = re.fullmatch(r'(.+?)\s*\(\s*([^()]+?)\s*\)', ad)
+    if m:
+        dis, ic = m.group(1).strip(), m.group(2).strip()
+        if ABBR.match(ic) and not ABBR.match(dis):
+            return dis, ic
+        if ABBR.match(dis) and not ABBR.match(ic):
+            return ic, dis
+    if ABBR.match(ad):
+        return None, ad
+    return ad, None
+
+
+def uzun_bicim(kisa, onceki):
+    """'uzun ad (KISA)' tanımında parantezden önceki metinden uzun adı bulur (Schwartz-Hearst)."""
+    onceki = re.split(r'[()\[\];:]', onceki)[-1].strip()
+    kelimeler = onceki.split()
+    uzun = ' '.join(kelimeler[-min(len(kisa) + 5, 2 * len(kisa)):])
+    s, l = len(kisa) - 1, len(uzun) - 1
+    while s >= 0:
+        c = kisa[s].lower()
+        if not c.isalnum():
+            s -= 1
+            continue
+        while l >= 0 and (uzun[l].lower() != c or (s == 0 and l > 0 and uzun[l - 1].isalnum())):
+            l -= 1
+        if l < 0:
+            return None
+        l -= 1
+        s -= 1
+    sonuc = SON_NOKTALAMA.sub('', uzun[uzun.rfind(' ', 0, l + 1) + 1:]).strip()
+    if len(sonuc) <= len(kisa) or ABBR.match(sonuc):
+        return None
+    return sonuc
+
+
+def belge_tanimlari(adaylar):
+    """{document_id: {ABBR: {anahtar: Counter(uzun biçim)}}} — aynı belgedeki tüm adayların kanit_cumle'sinden."""
+    out = defaultdict(lambda: defaultdict(lambda: defaultdict(Counter)))
+    for doc, kanit in sorted({(a['document_id'], a['kanit_cumle']) for a in adaylar}):
+        metin = temizle(kanit)
+        for m in re.finditer(r'\(\s*([A-Za-z0-9-]{2,8})\s*\)', metin):
+            kisa = m.group(1)
+            if not ABBR.match(kisa):
+                continue
+            uzun = uzun_bicim(kisa, metin[:m.start()])
+            if uzun:
+                out[doc][kisa][anahtar(uzun)][uzun] += 1
+    return out
+
+
+def en_sik(sayac):
+    return sorted(sayac.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+
+
+def elek(uzun, olumsuz_degil=frozenset()):
+    k = anahtar(uzun)
+    if OLUMSUZ.match(k) and k not in olumsuz_degil:
+        return 'olumsuz'
+    if LISTE.search(k):
+        return 'liste'
+    if k in GENEL or k.startswith(('all other ', 'other ')):
+        return 'genel_ifade'
+    return None
+
+
+def kanittaki_bicimler(bicim, metin):
+    """Biçimin kanıtta birebir geçtiği metin parçaları. Kısaltma harf duyarlı, uzun ad harf duyarsız aranır;
+    dönen parça her durumda kanıttaki yazımın kendisidir."""
+    bayrak = 0 if ABBR.match(bicim) else re.I
+    return {m.group(0) for m in re.finditer(r'(?<![A-Za-z0-9])' + re.escape(bicim) + r'(?![A-Za-z0-9])', metin, bayrak)}
+
+
+def hedef_anahtar(k, birlestir):
+    gorulen = set()
+    while k in birlestir and k not in gorulen:
+        gorulen.add(k)
+        k = birlestir[k]
+    return k
+
+
+# ---------------------------------------------------------------------------
+# Kurulum (saf)
+# ---------------------------------------------------------------------------
+
+def baglanti(a, tanimlar, birlestir=None, olumsuz_degil=frozenset(), kendi_adi=frozenset()):
+    """Dönüş: ('bagli', anahtar, uzun, abbr) ya da ('inceleme', gerekce, detay).
+    kendi_adi: kısaltma kalıbına uysa da tanım aranmayan biçimler (ör. COVID-19)."""
+    ad = temizle(a['klinik_bilgi_en'])
+    if not ad:
+        return 'inceleme', 'bos_ad', None
+    uzun, abbr = (ad, None) if ad in kendi_adi else ayir(ad)
+    if uzun is None:
+        tanim = tanimlar.get(a['document_id'], {}).get(abbr, {})
+        if not tanim:
+            return 'inceleme', 'abbr_tanim_yok', None
+        varliga = defaultdict(Counter)                   # birden çok tanım birlestir sonrası tek varlığa gidiyorsa çok anlamlı değil
+        for k, c in tanim.items():
+            varliga[hedef_anahtar(k, birlestir or {})].update(c)
+        if len(varliga) > 1:
+            return 'inceleme', 'abbr_cok_anlamli', sorted(en_sik(c) for c in tanim.values())
+        uzun = en_sik(next(iter(varliga.values())))
+    gerekce = elek(uzun, olumsuz_degil)
+    if gerekce:
+        return 'inceleme', gerekce, uzun
+    return 'bagli', anahtar(uzun), uzun, abbr
+
+
+def sozluk_kur(adaylar, kayit):
+    """Saf kurulum. Dönüş: {sozluk, inceleme, cevrilecek, ozet, kayit}."""
+    tanimlar = belge_tanimlari(adaylar)
+    yeni_kayit = copy.deepcopy(kayit)
+    sozluk = {'arayuz_surumu': ARAYUZ_SURUMU, **{t: [] for t in SOZLUK_TABLOLARI}}
+    inceleme, cevrilecek = [], []
+    ozet = {'aday': len(adaylar), 'islenmeyen_tur': dict(sorted(Counter(
+        str(a['sozluk_turu']) for a in adaylar if a['sozluk_turu'] not in ISLENEN).items())), 'turler': {}}
+
+    def incele(a, tur, gerekce, detay=None, k=None):
+        inceleme.append({'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'sozluk_turu': tur,
+                         'klinik_bilgi_en': a['klinik_bilgi_en'], 'gerekce': gerekce, 'anahtar': k, 'detay': detay})
+
+    for tur in ISLENEN:
+        kt = yeni_kayit[tur]
+        birlestir, reddet = kt.get('birlestir') or {}, set(kt.get('reddet') or [])
+        olumsuz_degil, kendi_adi = set(kt.get('olumsuz_degil') or []), set(kt.get('kendi_adi') or [])
+        gruplar = defaultdict(list)
+        turun = sorted((a for a in adaylar if a['sozluk_turu'] == tur), key=lambda a: a['satir_hash'])
+        n_inceleme = len(inceleme)
+        for a in turun:
+            r = baglanti(a, tanimlar, birlestir, olumsuz_degil, kendi_adi)
+            if r[0] == 'inceleme':
+                incele(a, tur, r[1], r[2])
+                continue
+            _, k, uzun, abbr = r
+            hedef = hedef_anahtar(k, birlestir)
+            if k in reddet or hedef in reddet:
+                incele(a, tur, 'elle_reddedildi', None, k)
+                continue
+            gruplar[hedef].append((a, uzun, abbr))
+
+        varliklar = []
+        for k in sorted(gruplar):
+            uyeler = gruplar[k]
+            bicimler = {u for _, u, _ in uyeler} | {b for _, _, b in uyeler if b}
+            yuzey = sorted({p for b in bicimler for a, _, _ in uyeler for p in kanittaki_bicimler(b, a['kanit_cumle'])})
+            if not yuzey:
+                for a, _, _ in uyeler:
+                    incele(a, tur, 'yuzey_bicimi_yok', sorted(bicimler), k)
+                continue
+            ad_en = en_sik(Counter(u for _, u, _ in uyeler))
+            varliklar.append({'anahtar': k, 'ad_en': ad_en[:1].upper() + ad_en[1:], 'yuzey_bicimleri': yuzey,
+                              'kaynak_adaylar': sorted(a['satir_hash'] for a, _, _ in uyeler)})
+
+        # kimlikler: var olan anahtar korunur; yeniler alfabetik sırayla max+1; silinen id tekrar kullanılmaz
+        eski = {e['anahtar']: e for e in kt['varliklar']}
+        son = max([kt.get('son_id') or 0] + [e['id'] for e in kt['varliklar']])
+        yeni_sayisi = 0
+        for v in varliklar:                                  # varliklar anahtara göre sıralı
+            if v['anahtar'] not in eski:
+                son += 1
+                yeni_sayisi += 1
+                eski[v['anahtar']] = {'id': son, 'anahtar': v['anahtar'], 'ad_en': v['ad_en'], 'ad_tr': None,
+                                      'icd10': None, 'tur': None}
+            e = eski[v['anahtar']]
+            e['ad_en'] = v['ad_en']
+            v['id'], v['ad_tr'] = e['id'], e.get('ad_tr') or None
+        kt['varliklar'] = sorted(eski.values(), key=lambda e: e['id'])
+        kt['son_id'] = son
+
+        idcol = SOZLUK_TABLOLARI[tur]
+        for v in sorted(varliklar, key=lambda v: v['id']):
+            sozluk[tur].append({idcol: v['id'], 'ad_tr': v['ad_tr'], 'ad_en': v['ad_en'],
+                                **{c: None for c in EK_SUTUNLAR[tur]},
+                                'kaynak_adaylar': v['kaynak_adaylar'], 'yuzey_bicimleri': v['yuzey_bicimleri']})
+            if not v['ad_tr']:
+                cevrilecek.append({'tur': tur, 'id': v['id'], 'ad_en': v['ad_en'], 'yuzey_bicimleri': v['yuzey_bicimleri']})
+        turun_incelemesi = inceleme[n_inceleme:]
+        ozet['turler'][tur] = {
+            'aday': len(turun), 'bagli_aday': sum(len(v['kaynak_adaylar']) for v in varliklar),
+            'varlik': len(varliklar), 'yeni_varlik': yeni_sayisi,
+            'ad_tr_eksik': sum(1 for v in varliklar if not v['ad_tr']),
+            'inceleme': dict(sorted(Counter(i['gerekce'] for i in turun_incelemesi).items()))}
+    ozet['inceleme'] = len(inceleme)
+    ozet['cevrilecek'] = len(cevrilecek)
+    return {'sozluk': sozluk, 'inceleme': inceleme, 'cevrilecek': cevrilecek, 'ozet': ozet, 'kayit': yeni_kayit}
+
+
+# ---------------------------------------------------------------------------
+# Dosya katmanı
+# ---------------------------------------------------------------------------
+
+def _yaz(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+
+
+def kur(adaylar_yolu, cikti_dizini, kayit_yolu=KAYIT_YOLU, kayit_guncelle=False, nihai=False, log=print):
+    """Dönüş kodu: 0 başarı, 2 ad_tr eksik (--nihai), 3 sozluk_dogrula hatası (--nihai)."""
+    adaylar = adaylari_oku(adaylar_yolu)
+    s = sozluk_kur(adaylar, kayit_oku(kayit_yolu))
+    d = Path(cikti_dizini)
+    _yaz(d / 'sozluk_taslak.json', s['sozluk'])
+    _yaz(d / 'inceleme.json', {'bicim': 'normal-sozluk-inceleme-v1', 'kayitlar': s['inceleme']})
+    _yaz(d / 'cevrilecek_terimler.json', {'bicim': 'normal-sozluk-cevrilecek-v1', 'terimler': s['cevrilecek']})
+    _yaz(d / 'ozet.json', s['ozet'])
+    if kayit_guncelle:
+        _yaz(kayit_yolu, s['kayit'])
+    log(json.dumps(s['ozet'], ensure_ascii=False))
+    if not nihai:
+        return 0
+    if s['cevrilecek']:
+        log(f"--nihai: {len(s['cevrilecek'])} varlıkta ad_tr eksik; sozluk.json yazılmadı (bkz. cevrilecek_terimler.json)")
+        return 2
+    hatalar = sozluk_dogrula(s['sozluk'], referans_icd10(), {a['satir_hash'] for a in adaylar})
+    if hatalar:
+        for h in hatalar:
+            log(f'sozluk_dogrula: {h}')
+        return 3
+    _yaz(d / 'sozluk.json', s['sozluk'])
+    return 0
+
+
+def main(argv=None):
+    import argparse
+    import sys
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding='utf-8', errors='replace')
+        except (AttributeError, ValueError):
+            pass
+    p = argparse.ArgumentParser(prog='python -m src.normal_sozluk')
+    sub = p.add_subparsers(dest='komut', required=True)
+    k = sub.add_parser('kur', help='hastalık / semptom sözlüğü taslağını kur')
+    k.add_argument('--adaylar', required=True)
+    k.add_argument('--cikti-dizini', default=str(ROOT / 'data' / 'review' / 'normal'))
+    k.add_argument('--kayit', default=str(KAYIT_YOLU), help='kayıt defteri yolu')
+    k.add_argument('--kayit-guncelle', action='store_true')
+    k.add_argument('--nihai', action='store_true')
+    args = p.parse_args(argv)
+    return kur(args.adaylar, args.cikti_dizini, args.kayit, args.kayit_guncelle, args.nihai)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

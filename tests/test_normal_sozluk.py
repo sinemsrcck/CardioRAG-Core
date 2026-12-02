@@ -1,0 +1,234 @@
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from src import normal_sozluk as ns
+from src.normal_sema import referans_icd10, sozluk_dogrula
+
+
+def _h(s):
+    return hashlib.sha256(s.encode('utf-8')).hexdigest()
+
+
+def aday(ad, kanit, tur='hastalik', doc='d1', no=None):
+    return {'satir_hash': _h(f'{doc}|{ad}|{kanit}|{no}'), 'document_id': doc, 'sozluk_turu': tur,
+            'aday': {'klinik_bilgi_en': ad, 'kanit_cumle': kanit}}
+
+
+def kur_saf(adaylar, kayit=None):
+    rows = [{'satir_hash': a['satir_hash'], 'document_id': a['document_id'], 'sozluk_turu': a['sozluk_turu'],
+             'klinik_bilgi_en': a['aday']['klinik_bilgi_en'], 'kanit_cumle': a['aday']['kanit_cumle']} for a in adaylar]
+    return ns.sozluk_kur(rows, kayit or ns.bos_kayit())
+
+
+def ad_en_ler(s, tur='hastalik'):
+    return {v['ad_en']: v for v in s['sozluk'][tur]}
+
+
+def gerekceler(s):
+    return {i['klinik_bilgi_en']: i['gerekce'] for i in s['inceleme']}
+
+
+class TemelTest(unittest.TestCase):
+    def test_ayir(self):
+        self.assertEqual(ns.ayir('Atrial fibrillation (AF)'), ('Atrial fibrillation', 'AF'))
+        self.assertEqual(ns.ayir('AF (atrial fibrillation)'), ('atrial fibrillation', 'AF'))
+        self.assertEqual(ns.ayir('NSTEMI'), (None, 'NSTEMI'))
+        self.assertEqual(ns.ayir('hypertension'), ('hypertension', None))
+
+    def test_temizle(self):
+        self.assertEqual(ns.temizle('**atrial**<br>  <mark>fibrillation</mark><sup>1</sup>_.'), 'atrial fibrillation1')
+
+    def test_anahtar_harf_tire_cogul(self):
+        self.assertEqual(ns.anahtar('ST-segment elevation'), ns.anahtar('st  segment Elevation.'))
+        self.assertEqual(ns.anahtar('Acute coronary syndromes'), ns.anahtar('acute coronary syndrome'))
+        self.assertEqual(ns.anahtar('sepsis'), 'sepsis')
+        self.assertEqual(ns.anahtar('diabetes mellitus'), 'diabetes mellitus')
+        self.assertEqual(ns.anahtar('abscess'), 'abscess')
+
+
+class KurulumTest(unittest.TestCase):
+    def test_abbr_ayrimi_ve_belge_ici_cozum(self):
+        s = kur_saf([
+            aday('Atrial fibrillation (AF)', 'Adults have atrial fibrillation (AF) often.'),
+            aday('AF', 'AF increases stroke risk.'),
+            aday('AF', 'AF is common.', doc='d2'),                                   # d2'de tanım yok
+            aday('HF', 'acute heart failure (HF) and hepatic fibrosis (HF)'),          # çok anlamlı
+        ])
+        af = ad_en_ler(s)['Atrial fibrillation']
+        self.assertEqual(len(af['kaynak_adaylar']), 2)
+        self.assertEqual(af['yuzey_bicimleri'], ['AF', 'atrial fibrillation'])
+        g = [i['gerekce'] for i in s['inceleme']]
+        self.assertIn('abbr_tanim_yok', g)
+        self.assertIn('abbr_cok_anlamli', g)
+        self.assertEqual(len(s['sozluk']['hastalik']), 1)
+
+    def test_harf_ve_cogul_birlesmesi(self):
+        s = kur_saf([
+            aday('Acute coronary syndromes', 'Acute coronary syndromes were seen.'),
+            aday('acute coronary syndrome', 'An acute coronary syndrome occurred.'),
+            aday('acute coronary syndrome', 'Each acute coronary syndrome case.', no=2),
+        ])
+        self.assertEqual(len(s['sozluk']['hastalik']), 1)
+        v = s['sozluk']['hastalik'][0]
+        self.assertEqual(v['ad_en'], 'Acute coronary syndrome')
+        self.assertEqual(len(v['kaynak_adaylar']), 3)
+
+    def test_olumsuz_liste_genel_incelemede(self):
+        s = kur_saf([
+            aday('no recurrence of pain', 'There was no recurrence of pain.', tur='semptom'),
+            aday('non-valvular AF', 'non-valvular AF patients'),
+            aday('acute and chronic coronary syndromes', 'acute and chronic coronary syndromes'),
+            aday('palpitations, dyspnea', 'palpitations, dyspnea', tur='semptom'),
+            aday('symptoms', 'symptoms were mild', tur='semptom'),
+            aday('all other serious valve diseases', 'all other serious valve diseases'),
+        ])
+        self.assertEqual(s['sozluk']['hastalik'], [])
+        self.assertEqual(s['sozluk']['semptom'], [])
+        self.assertEqual(gerekceler(s), {
+            'no recurrence of pain': 'olumsuz', 'non-valvular AF': 'olumsuz',
+            'acute and chronic coronary syndromes': 'liste', 'palpitations, dyspnea': 'liste',
+            'symptoms': 'genel_ifade', 'all other serious valve diseases': 'genel_ifade'})
+
+    def test_yuzey_bicimi_yalniz_kanittan(self):
+        s = kur_saf([
+            aday('Coronary artery disease (CAD)', 'Patients with coronary artery disease were included.'),
+            aday('dyspnea', 'Shortness of breath was reported.', tur='semptom'),
+        ])
+        self.assertEqual(s['sozluk']['hastalik'][0]['yuzey_bicimleri'], ['coronary artery disease'])
+        self.assertEqual(s['sozluk']['semptom'], [])
+        self.assertEqual(gerekceler(s)['dyspnea'], 'yuzey_bicimi_yok')
+
+
+class EkKararTest(unittest.TestCase):
+    def test_olumsuz_degil(self):
+        adaylar = [aday('non-ST segment elevation myocardial infarction (NSTEMI)',
+                        'non-ST segment elevation myocardial infarction (NSTEMI) was diagnosed.'),
+                   aday('NSTEMI', 'NSTEMI patients were treated.')]
+        self.assertEqual(kur_saf(adaylar)['sozluk']['hastalik'], [])
+        kayit = ns.bos_kayit()
+        kayit['hastalik']['olumsuz_degil'] = ['non st segment elevation myocardial infarction']
+        s = kur_saf(adaylar, kayit)
+        self.assertEqual(s['inceleme'], [])
+        v = s['sozluk']['hastalik'][0]
+        self.assertEqual(v['ad_en'], 'Non-ST segment elevation myocardial infarction')
+        self.assertEqual(len(v['kaynak_adaylar']), 2)
+        self.assertIn('NSTEMI', v['yuzey_bicimleri'])
+
+    def test_kendi_adi(self):
+        adaylar = [aday('COVID-19', 'Patients with COVID-19 infection.')]
+        self.assertEqual(gerekceler(kur_saf(adaylar)), {'COVID-19': 'abbr_tanim_yok'})
+        kayit = ns.bos_kayit()
+        kayit['hastalik']['kendi_adi'] = ['COVID-19']
+        s = kur_saf(adaylar, kayit)
+        v = s['sozluk']['hastalik'][0]
+        self.assertEqual((v['ad_en'], v['yuzey_bicimleri']), ('COVID-19', ['COVID-19']))
+
+    def test_yazim_birligi_ve_birlesen_tanim_cok_anlamli_degil(self):
+        for gb, us in (('hyperlipidaemia', 'hyperlipidemia'), ('oedema', 'edema'), ('oesophagitis', 'esophagitis'),
+                       ('hospitalisation', 'hospitalization'), ('Hospitalisations', 'hospitalization'),
+                       ('catheterise', 'catheterize')):
+            self.assertEqual(ns.anahtar(gb), ns.anahtar(us))
+        # yazım farkı: anahtar aynı -> tek varlık
+        s = kur_saf([aday('HL', 'HL was common.'),
+                     aday('hyperlipidaemia', 'hyperlipidaemia (HL) and later hyperlipidemia (HL)')])
+        self.assertEqual(s['inceleme'], [])
+        self.assertEqual(len(s['sozluk']['hastalik']), 1)
+        # farklı anahtar: birlestir sonrası tek varlık -> çok anlamlı değil
+        adaylar = [aday('AF', 'AF was common.'),
+                   aday('AF', 'atrial fibrillation (AF) or auricular fibrillation (AF)', no=2)]
+        self.assertEqual(set(gerekceler(kur_saf(adaylar)).values()), {'abbr_cok_anlamli'})
+        kayit = ns.bos_kayit()
+        kayit['hastalik']['birlestir'] = {'auricular fibrillation': 'atrial fibrillation'}
+        s = kur_saf(adaylar, kayit)
+        self.assertEqual(s['inceleme'], [])
+        self.assertEqual([len(v['kaynak_adaylar']) for v in s['sozluk']['hastalik']], [2])
+
+
+class KayitTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.d = Path(self.tmp.name)
+        self.kayit = self.d / 'kayit.json'
+        self.cikti = self.d / 'cikti'
+        self.adaylar = [aday('hypertension', 'Hypertension and hypertension.'),
+                        aday('obesity', 'obesity was present'),
+                        aday('chest pain', 'chest pain at rest', tur='semptom'),
+                        aday('CABG', 'CABG was performed', tur='tedavi')]
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def kos(self, adaylar, **kw):
+        p = self.d / 'adaylar.json'
+        p.write_text(json.dumps({'bicim': 'normal-aday-v1', 'adaylar': adaylar}), encoding='utf-8')
+        kod = ns.kur(p, self.cikti, self.kayit, log=lambda *_: None, **kw)
+        return kod, json.loads((self.cikti / 'sozluk_taslak.json').read_text(encoding='utf-8'))
+
+    def ids(self, taslak, tur='hastalik'):
+        return {v['ad_en']: v[ns.SOZLUK_TABLOLARI[tur]] for v in taslak[tur]}
+
+    def test_iki_kosu_ayni_id_ve_kayit_yalniz_bayrakla(self):
+        _, t0 = self.kos(self.adaylar)
+        self.assertFalse(self.kayit.exists())
+        _, t1 = self.kos(self.adaylar, kayit_guncelle=True)
+        _, t2 = self.kos(self.adaylar, kayit_guncelle=True)
+        self.assertEqual(t0, t1)
+        self.assertEqual(t1, t2)
+        self.assertEqual(self.ids(t1), {'Hypertension': 1, 'Obesity': 2})
+        self.assertEqual(t1['tani'], [])
+        self.assertEqual(t1['tedavi'], [])
+        self.assertIsNone(t1['hastalik'][0]['ad_tr'])
+        self.assertIsNone(t1['hastalik'][0]['icd10'])
+        cev = json.loads((self.cikti / 'cevrilecek_terimler.json').read_text(encoding='utf-8'))['terimler']
+        self.assertEqual({(c['tur'], c['id'], c['ad_en']) for c in cev},
+                         {('hastalik', 1, 'Hypertension'), ('hastalik', 2, 'Obesity'), ('semptom', 1, 'Chest pain')})
+
+    def test_yeni_varlikta_eski_idler_ayni_silinen_tekrar_yok(self):
+        self.kos(self.adaylar, kayit_guncelle=True)
+        k = json.loads(self.kayit.read_text(encoding='utf-8'))
+        k['hastalik']['varliklar'] = [e for e in k['hastalik']['varliklar'] if e['anahtar'] != 'obesity']   # elle silindi
+        self.kayit.write_text(json.dumps(k), encoding='utf-8')
+        _, t = self.kos(self.adaylar + [aday('anemia', 'anemia was found'), aday('asthma', 'asthma history')],
+                        kayit_guncelle=True)
+        self.assertEqual(self.ids(t), {'Hypertension': 1, 'Anemia': 3, 'Asthma': 4, 'Obesity': 5})
+
+    def test_birlestir_reddet(self):
+        self.kos(self.adaylar, kayit_guncelle=True)
+        k = json.loads(self.kayit.read_text(encoding='utf-8'))
+        k['hastalik']['birlestir'] = {'high blood pressure': 'hypertension'}
+        k['hastalik']['reddet'] = ['obesity']
+        self.kayit.write_text(json.dumps(k), encoding='utf-8')
+        _, t = self.kos(self.adaylar + [aday('high blood pressure', 'high blood pressure noted'),
+                                        aday('hypertension', 'hypertension again')])
+        self.assertEqual(self.ids(t), {'Hypertension': 1})
+        v = t['hastalik'][0]
+        self.assertEqual(len(v['kaynak_adaylar']), 3)
+        self.assertEqual(v['yuzey_bicimleri'], ['Hypertension', 'high blood pressure', 'hypertension'])
+        inc = json.loads((self.cikti / 'inceleme.json').read_text(encoding='utf-8'))['kayitlar']
+        self.assertEqual([(i['klinik_bilgi_en'], i['gerekce']) for i in inc], [('obesity', 'elle_reddedildi')])
+
+    def test_nihai_eksik_ad_tr_ile_durur(self):
+        kod, _ = self.kos(self.adaylar, nihai=True)
+        self.assertEqual(kod, 2)
+        self.assertFalse((self.cikti / 'sozluk.json').exists())
+
+    def test_nihai_dolu_ad_tr_sozluk_dogrula_hatasiz(self):
+        self.kos(self.adaylar, kayit_guncelle=True)
+        k = json.loads(self.kayit.read_text(encoding='utf-8'))
+        ceviri = {'hypertension': 'Hipertansiyon', 'obesity': 'Obezite', 'chest pain': 'Göğüs ağrısı'}
+        for tur in ns.ISLENEN:
+            for e in k[tur]['varliklar']:
+                e['ad_tr'] = ceviri[e['anahtar']]
+        self.kayit.write_text(json.dumps(k, ensure_ascii=False), encoding='utf-8')
+        kod, _ = self.kos(self.adaylar, nihai=True)
+        self.assertEqual(kod, 0)
+        sozluk = json.loads((self.cikti / 'sozluk.json').read_text(encoding='utf-8'))
+        self.assertEqual(sozluk_dogrula(sozluk, referans_icd10(), {a['satir_hash'] for a in self.adaylar}), [])
+        self.assertEqual(sozluk['semptom'][0]['ad_tr'], 'Göğüs ağrısı')
+
+
+if __name__ == '__main__':
+    unittest.main()
