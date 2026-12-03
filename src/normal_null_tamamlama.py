@@ -12,6 +12,11 @@ from src.rag_aktarim import satir_hash, source_check
 
 TABAN = S.ROOT / 'data' / 'normal' / 'aktarim' / 'iliski_semptom.json'
 TABAN_SHA256 = '52e2d9810a3fcf63d8453280d5941d7492a850d98b9d7af6de300df4bc7bfe62'
+# Sabit tabanlar (dosya adı -> içerik SHA-256). Her tur bir önceki turun çıktısını taban alır.
+TABANLAR = {
+    TABAN.name: TABAN_SHA256,
+    'iliski_null_tamamlama.json': '82e0947cdf48991483807c0cb4ad357e9e1f1cf6989b2dadbf361ee2b9208304',
+}
 KARAR_BICIMI = 'normal-null-tamamlama-v1'
 KARAR_ALANLARI = {'tablo', 'makale_id', 'satir_no', 'sutun', 'satir_hash', 'mevcut', 'onerilen_deger',
                  'pdf', 'pdf_sayfasi', 'kanit_cumle', 'dayanak_ifadesi', 'karar'}
@@ -117,14 +122,17 @@ def main(argv=None):
     p = argparse.ArgumentParser(description='Onaylı NULL kararlarından ayrı bir dosya üretir. MySQL bağlantısı açmaz.')
     p.add_argument('--kararlar', required=True)
     p.add_argument('--cikti', required=True)
+    p.add_argument('--taban', default=TABAN.name, choices=sorted(TABANLAR),
+                   help='data/normal/aktarim altındaki sabit taban (varsayılan: %(default)s)')
     args = p.parse_args(argv)
 
     def oku(path):
         return json.loads(Path(path).read_text(encoding='utf-8'))
 
-    if hashlib.sha256(TABAN.read_text(encoding='utf-8').encode('utf-8')).hexdigest() != TABAN_SHA256:
+    taban_yolu = TABAN.with_name(args.taban)
+    if hashlib.sha256(taban_yolu.read_text(encoding='utf-8').encode('utf-8')).hexdigest() != TABANLAR[args.taban]:
         raise R.IliskiHatasi('1.816 kayıtlık sabit taban dosyası değişmiş')
-    taban, belge = oku(TABAN), oku(args.kararlar)
+    taban, belge = oku(taban_yolu), oku(args.kararlar)
     kararlar = _kararlari_oku(taban, belge)
     adaylar = S.aday_kumesi_oku([S.ROOT / 'data' / 'normal' / 'rag_kabul_adaylar.json'])['kayitlar']
     hedef = {d['satir_hash'] for d in kararlar}
