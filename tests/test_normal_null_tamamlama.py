@@ -75,3 +75,12 @@ class NullTamamlamaTest(unittest.TestCase):
         self.korunan['kayitlar'] = [{'tablo': 'sonuc', 'satir_hash': self.h, 'alan': 'tani_id'}]
         with self.assertRaisesRegex(R.IliskiHatasi, 'korunan NULL'):
             self.uygula(self.belge({**self.karar, 'sutun': 'tani_id'}))
+
+
+class SabitTabanTest(unittest.TestCase):
+    def test_pinned_bases_match_repository_files(self):
+        import hashlib
+        for ad, beklenen in N.TABANLAR.items():
+            with self.subTest(taban=ad):
+                metin = N.TABAN.with_name(ad).read_text(encoding='utf-8')
+                self.assertEqual(hashlib.sha256(metin.encode('utf-8')).hexdigest(), beklenen)
