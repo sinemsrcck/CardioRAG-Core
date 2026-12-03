@@ -16,6 +16,7 @@ TABAN_SHA256 = '52e2d9810a3fcf63d8453280d5941d7492a850d98b9d7af6de300df4bc7bfe62
 TABANLAR = {
     TABAN.name: TABAN_SHA256,
     'iliski_null_tamamlama.json': '82e0947cdf48991483807c0cb4ad357e9e1f1cf6989b2dadbf361ee2b9208304',
+    'iliski_null_tamamlama_2.json': '3f5e3abc11fd6e64103701c6865211375946a8993f4850161f2612fecbd6cde3',
 }
 KARAR_BICIMI = 'normal-null-tamamlama-v1'
 KARAR_ALANLARI = {'tablo', 'makale_id', 'satir_no', 'sutun', 'satir_hash', 'mevcut', 'onerilen_deger',
