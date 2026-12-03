@@ -16,6 +16,8 @@ TABAN_SHA256 = '52e2d9810a3fcf63d8453280d5941d7492a850d98b9d7af6de300df4bc7bfe62
 TABANLAR = {
     TABAN.name: TABAN_SHA256,
     'iliski_null_tamamlama.json': '82e0947cdf48991483807c0cb4ad357e9e1f1cf6989b2dadbf361ee2b9208304',
+    'iliski_null_tamamlama_2.json': '3f5e3abc11fd6e64103701c6865211375946a8993f4850161f2612fecbd6cde3',
+    'iliski_null_tamamlama_3.json': 'ab7325dd9e38d691427bbc8d1006931142b2456235c6ea607acb67f46d4fc44f',
 }
 KARAR_BICIMI = 'normal-null-tamamlama-v1'
 KARAR_ALANLARI = {'tablo', 'makale_id', 'satir_no', 'sutun', 'satir_hash', 'mevcut', 'onerilen_deger',
@@ -116,11 +118,65 @@ def uygula(taban, belge, adaylar, makaleler, sayfalar, korunan):
     return out
 
 
+DUZELTME_BICIMI = 'normal-etiket-duzeltme-v1'
+# Yalnız karşılaştırma etiketi (olcut, "X vs Y") düzeltilir; sayısal değerler ve kimlikler bu yolla değişmez.
+DUZELTILEBILIR = {'sonuc': {'olcut'}}
+DUZELTME_ALANLARI = {'tablo', 'makale_id', 'satir_no', 'sutun', 'satir_hash', 'eski', 'yeni', 'pdf_sayfasi',
+                     'kanit_cumle', 'dayanak_ifadesi', 'karar'}
+
+
+def duzelt(taban, belge, adaylar, sayfalar):
+    """Doğrulanmış etiket düzeltmelerini tabanın kopyasına yazar. Her düzeltme: mevcut değer == eski, dayanak kanıtta
+    ve satırın p değerini içeriyor, yeni "X vs Y" etiketinin iki tarafı PDF sayfasında. Veritabanına bağlanmaz."""
+    if not isinstance(belge, dict) or belge.get('bicim') != DUZELTME_BICIMI:
+        raise R.IliskiHatasi('düzeltme dosyasının biçimi geçersiz')
+    if belge.get('taban_sha256') != taban_sha256(taban):
+        raise R.IliskiHatasi('düzeltmelerin tabanı eski veya farklı')
+    duzeltmeler = belge.get('duzeltmeler')
+    if not isinstance(duzeltmeler, list) or not duzeltmeler:
+        raise R.IliskiHatasi('onaylı düzeltme yok')
+    out = copy.deepcopy(taban)
+    rows = {(t, r['makale_id'], r['satir_no']): r for t, rs in out['satirlar'].items() for r in rs}
+    eslesmeler = {(e['tablo'], e['makale_id'], e['satir_no']): e['satir_hash'] for e in out['eslesme']}
+    aday = {a['satir_hash']: a for a in adaylar}
+    sema = S.beklenen_sema()['tablolar']
+    gorulen = set()
+    for d in duzeltmeler:
+        if (not isinstance(d, dict) or not DUZELTME_ALANLARI <= d.keys() or d['karar'] != 'onay'
+                or type(d['satir_no']) is not int
+                or any(not isinstance(d[k], str) or not d[k].strip() for k in DUZELTME_ALANLARI - {'satir_no'})):
+            raise R.IliskiHatasi('geçersiz veya onaylanmamış düzeltme')
+        pk = (d['tablo'], d['makale_id'], d['satir_no'])
+        if (*pk, d['sutun']) in gorulen or d['sutun'] not in DUZELTILEBILIR.get(d['tablo'], ()):
+            raise R.IliskiHatasi(f'{pk}: mükerrer veya izinli olmayan düzeltme')
+        gorulen.add((*pk, d['sutun']))
+        row, a = rows.get(pk), aday.get(d['satir_hash'])
+        if row is None or eslesmeler.get(pk) != d['satir_hash'] or a is None:
+            raise R.IliskiHatasi(f'{pk}: hedef satır veya aday hash’i uyuşmuyor')
+        if row[d['sutun']] != d['eski'] or d['eski'] == d['yeni']:
+            raise R.IliskiHatasi(f'{pk}: mevcut değer düzeltmenin eski değeriyle aynı değil')
+        sayfa = sayfalar.get(a['document_id'], {}).get(int(d['pdf_sayfasi']), '')
+        taraflar = d['yeni'].split(' vs ')
+        if (row['kanit_cumle'] != d['kanit_cumle'] or row['kanit_sayfa'] != d['pdf_sayfasi']
+                or d['dayanak_ifadesi'] not in d['kanit_cumle'] or not row.get('p') or row['p'] not in d['dayanak_ifadesi']
+                or len(taraflar) != 2 or len(set(taraflar)) != 2
+                or any(not t.strip() or ' '.join(t.split()) not in ' '.join(sayfa.split()) for t in taraflar)):
+            raise R.IliskiHatasi(f'{pk}: düzeltme kanıt, p değeri veya PDF sayfasıyla doğrulanamadı')
+        row[d['sutun']] = d['yeni']
+        sorun = R.satir_denetle(pk[0], row, sema)
+        if sorun:
+            raise R.IliskiHatasi(f'{pk}: {sorun}')
+    out['etiket_duzeltme'] = {'taban_sha256': belge['taban_sha256'], 'duzeltmeler': copy.deepcopy(duzeltmeler)}
+    return out
+
+
 def main(argv=None):
     from src.pilot_clinical import pdf_pages
 
     p = argparse.ArgumentParser(description='Onaylı NULL kararlarından ayrı bir dosya üretir. MySQL bağlantısı açmaz.')
-    p.add_argument('--kararlar', required=True)
+    kaynak = p.add_mutually_exclusive_group(required=True)
+    kaynak.add_argument('--kararlar')
+    kaynak.add_argument('--duzeltmeler', help='doğrulanmış etiket düzeltmeleri (normal-etiket-duzeltme-v1)')
     p.add_argument('--cikti', required=True)
     p.add_argument('--taban', default=TABAN.name, choices=sorted(TABANLAR),
                    help='data/normal/aktarim altındaki sabit taban (varsayılan: %(default)s)')
@@ -132,6 +188,21 @@ def main(argv=None):
     taban_yolu = TABAN.with_name(args.taban)
     if hashlib.sha256(taban_yolu.read_text(encoding='utf-8').encode('utf-8')).hexdigest() != TABANLAR[args.taban]:
         raise R.IliskiHatasi('1.816 kayıtlık sabit taban dosyası değişmiş')
+    if args.duzeltmeler:
+        taban, belge = oku(taban_yolu), oku(args.duzeltmeler)
+        adaylar = S.aday_kumesi_oku([S.ROOT / 'data' / 'normal' / 'rag_kabul_adaylar.json'])['kayitlar']
+        hedef = {d.get('satir_hash') for d in belge.get('duzeltmeler') or [] if isinstance(d, dict)}
+        pdf_dizin = S.ROOT / 'data' / 'pdfs'
+        pdfler = S.pdf_kimlikleri(pdf_dizin)
+        sayfalar = {a['document_id']: pdf_pages(str(pdf_dizin / pdfler[a['document_id']]))[1]
+                    for a in adaylar if a['satir_hash'] in hedef and a['document_id'] in pdfler}
+        out = duzelt(taban, belge, adaylar, sayfalar)
+        makaleler = {doc: mid for mid, doc in S.dogrulanan_makaleler(S.kaynak_oku(), set(pdfler))[0]}
+        A.aktarim_plani(oku(TABAN.parent.parent / 'kurtarma' / 'sozluk_kurtarma.json'), out, makaleler)
+        with open(args.cikti, 'x', encoding='utf-8', newline='\n') as f:
+            f.write(_json(out))
+        print(f"{len(belge['duzeltmeler'])} doğrulanmış etiket düzeltmesi ayrı dosyaya yazıldı")
+        return
     taban, belge = oku(taban_yolu), oku(args.kararlar)
     kararlar = _kararlari_oku(taban, belge)
     adaylar = S.aday_kumesi_oku([S.ROOT / 'data' / 'normal' / 'rag_kabul_adaylar.json'])['kayitlar']
