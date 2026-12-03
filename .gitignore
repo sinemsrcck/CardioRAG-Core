@@ -8,6 +8,7 @@ data/review/
 
 # Otomatik uretilen ciktilar (RAG cikarim ciktilari, LLM onbellekleri)
 data/rag_cikarim/
+data/sonuc_cikarim/
 
 # Uretilmis degerlendirme raporlari ve benchmark calisma ciktilari
 # (onceden takip edilen raporlar takipte kalir)
