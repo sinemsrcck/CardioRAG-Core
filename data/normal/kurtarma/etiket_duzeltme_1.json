@@ -1,0 +1,38 @@
+{
+  "bicim": "normal-etiket-duzeltme-v1",
+  "taban_sha256": "ab7325dd9e38d691427bbc8d1006931142b2456235c6ea607acb67f46d4fc44f",
+  "duzeltmeler": [
+    {
+      "tablo": "sonuc",
+      "makale_id": "JCPSP-2020-30-9",
+      "satir_no": 87,
+      "sutun": "olcut",
+      "satir_hash": "db10879bcbbdd1ab307c6e8f24d66525445a797ff4acc343a16537fe3a40f099",
+      "eski": "Delta HS Trop I 3h-0h % vs Delta HS Trop I 3h-1h %",
+      "yeni": "Delta HS Trop I 1h-0h % vs Delta HS Trop I 3h-1h %",
+      "pdf": "who-J-Coll-Physicians-Surg-Pak-2020-30-9-906-911-eng.pdf",
+      "pdf_sayfasi": "3",
+      "kanit_cumle": "|Pairwise comparation for AUC|P (A-B)=0.291|P (A-C)=0.323|P (B-C)=0.613|",
+      "dayanak_ifadesi": "P (A-C)=0.323",
+      "karar": "onay",
+      "inceleyen": "Claude",
+      "inceleme_gerekcesi": "Tablo II başlığı: (A) Delta HS Trop I 1h-0h %, (B) Delta HS Trop I 3h-0h %, (C) Delta HS Trop I 3h-1h %. Hücre 'P (A-C)=0.323' A ile C'yi karşılaştırıyor; p 0.323 doğru, etiket B-C yazılmıştı."
+    },
+    {
+      "tablo": "sonuc",
+      "makale_id": "JCPSP-2020-30-9",
+      "satir_no": 88,
+      "sutun": "olcut",
+      "satir_hash": "21fc76a46e7bbfde382dc71821b36d0b14c8d1fa849fe1401ca61aad04b47790",
+      "eski": "Delta HS Trop I 3h-1h % vs Delta HS Trop I 3h-1h %",
+      "yeni": "Delta HS Trop I 3h-0h % vs Delta HS Trop I 3h-1h %",
+      "pdf": "who-J-Coll-Physicians-Surg-Pak-2020-30-9-906-911-eng.pdf",
+      "pdf_sayfasi": "3",
+      "kanit_cumle": "|Pairwise comparation for AUC|P (A-B)=0.291|P (A-C)=0.323|P (B-C)=0.613|",
+      "dayanak_ifadesi": "P (B-C)=0.613",
+      "karar": "onay",
+      "inceleyen": "Claude",
+      "inceleme_gerekcesi": "Tablo II başlığı: (A) Delta HS Trop I 1h-0h %, (B) Delta HS Trop I 3h-0h %, (C) Delta HS Trop I 3h-1h %. Hücre 'P (B-C)=0.613' B ile C'yi karşılaştırıyor; p 0.613 doğru, etiket 'C vs C' yazılmıştı."
+    }
+  ]
+}

@@ -84,3 +84,40 @@ class SabitTabanTest(unittest.TestCase):
             with self.subTest(taban=ad):
                 metin = N.TABAN.with_name(ad).read_text(encoding='utf-8')
                 self.assertEqual(hashlib.sha256(metin.encode('utf-8')).hexdigest(), beklenen)
+
+
+class EtiketDuzeltmeTest(unittest.TestCase):
+    def setUp(self):
+        self.kanit = '|Pairwise comparation for AUC|P (A-B)=0.291|P (A-C)=0.323|P (B-C)=0.613|'
+        self.sayfa = '|Delta HS Trop I 1h-0h %|Delta HS Trop I 3h-0h %|Delta HS Trop I 3h-1h %|\n' + self.kanit
+        c = {'klinik_bilgi_en': 'Pairwise comparation for AUC', 'kanit_cumle': self.kanit, 'bilgi_turu': 'klinik_sonuc',
+             'baglam': 'study_finding', 'kanit_turu': 'tablo', 'sayfa': 1}
+        self.h = satir_hash(DOC1, c)
+        self.adaylar = [{'satir_hash': self.h, 'document_id': DOC1, 'makale_id': 'M-1', 'aday': c}]
+        self.taban = {'satirlar': {'sonuc': [satir('sonuc', satir_no=87, kanit_cumle=self.kanit, p='0.323',
+                                                   olcut='Delta HS Trop I 3h-0h % vs Delta HS Trop I 3h-1h %')]},
+                      'eslesme': [{'tablo': 'sonuc', 'makale_id': 'M-1', 'satir_no': 87, 'satir_hash': self.h}]}
+        self.d = {'tablo': 'sonuc', 'makale_id': 'M-1', 'satir_no': 87, 'sutun': 'olcut', 'satir_hash': self.h,
+                  'eski': 'Delta HS Trop I 3h-0h % vs Delta HS Trop I 3h-1h %',
+                  'yeni': 'Delta HS Trop I 1h-0h % vs Delta HS Trop I 3h-1h %', 'pdf_sayfasi': '1',
+                  'kanit_cumle': self.kanit, 'dayanak_ifadesi': 'P (A-C)=0.323', 'karar': 'onay'}
+
+    def duzelt(self, *ds):
+        belge = {'bicim': N.DUZELTME_BICIMI, 'taban_sha256': N.taban_sha256(self.taban), 'duzeltmeler': list(ds)}
+        return N.duzelt(self.taban, belge, self.adaylar, {DOC1: {1: self.sayfa}})
+
+    def test_label_corrected_only_in_copy(self):
+        before = copy.deepcopy(self.taban)
+        out = self.duzelt(self.d)
+        self.assertEqual(self.taban, before)
+        self.assertEqual(out['satirlar']['sonuc'][0], {**before['satirlar']['sonuc'][0], 'olcut': self.d['yeni']})
+
+    def test_rejects_stale_value_numeric_column_or_unsupported_label(self):
+        cases = [({**self.d, 'eski': 'other'}, 'eski değer'),
+                 ({**self.d, 'sutun': 'p', 'eski': '0.323', 'yeni': '0.613'}, 'izinli olmayan'),
+                 ({**self.d, 'dayanak_ifadesi': 'P (B-C)=0.613'}, 'doğrulanamadı'),
+                 ({**self.d, 'yeni': 'Delta HS Trop I 1h-0h % vs Delta HS Trop I 9h %'}, 'doğrulanamadı'),
+                 ({**self.d, 'yeni': 'Delta HS Trop I 3h-1h % vs Delta HS Trop I 3h-1h %'}, 'doğrulanamadı')]
+        for d, hata in cases:
+            with self.subTest(hata=hata), self.assertRaisesRegex(R.IliskiHatasi, hata):
+                self.duzelt(d)
