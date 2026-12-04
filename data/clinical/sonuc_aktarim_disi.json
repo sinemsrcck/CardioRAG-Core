@@ -1,0 +1,12 @@
+{
+ "bicim": "sonuc-aktarim-disi-v1",
+ "aciklama": "sonuc tablosunda otomatik doldurulmayacak alanlar. src.sonuc_aktarim plan ve yazımda uygular. Kaynak verisi düzeltilince ilgili karar silinir.",
+ "kararlar": [
+  {"makale_id": "JCM-2024-13-4600", "satir_no": 345, "alan": "tedavi_id", "onerilen_id": 98, "tarih": "2026-12-04",
+   "neden": "sözlük: Empagliflozin (34) yalnız 'empaglifozin' yazım hatalı biçimine sahip; 'dapagliflozin and empagliflozin' tek tedaviye (Dapagliflozin) bağlanıyor"},
+  {"makale_id": "JCM-2024-13-4600", "satir_no": 346, "alan": "tedavi_id", "onerilen_id": 98, "tarih": "2026-12-04",
+   "neden": "sözlük: Empagliflozin (34) yalnız 'empaglifozin' yazım hatalı biçimine sahip; 'dapagliflozin and empagliflozin' tek tedaviye (Dapagliflozin) bağlanıyor"},
+  {"makale_id": "JCM-2024-13-4600", "satir_no": 42, "alan": "tedavi_id", "onerilen_id": 37, "tarih": "2026-12-04",
+   "neden": "sözlük: 'exercise' Exercise training (37) yüzey biçimi; stres testi bağlamındaki 'exercise' egzersiz eğitimine bağlanıyor"}
+ ]
+}

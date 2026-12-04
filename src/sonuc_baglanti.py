@@ -97,6 +97,65 @@ def _sozluk_adaylari(kayitlar):
     return out
 
 
+# Varlığın kayıttaki rolü: tedavi müdahalede (etken); tanı müdahalede, sonuç ölçütünde ya da hasta grubunda.
+ROL_ALANLARI = {'tedavi': ('etken',), 'tani': ('etken', 'olcut_en', 'olcu', 'hasta_grubu')}
+
+
+def _sayfa_metni(sayfalar, doc, sayfa):
+    belge = (sayfalar or {}).get(doc) or {}
+    return belge.get(sayfa) or belge.get(str(sayfa)) or (belge.get(int(sayfa)) if str(sayfa).isdigit() else None) or ''
+
+
+def _kisa_kod(bicim):
+    """Kısa kod biçimi (<= 4 karakter; rakam içeren ya da tamamen büyük harfli): yazımı anlam taşır (3D / 3d)."""
+    return len(bicim) <= 4 and (any(ch.isdigit() for ch in bicim)
+                                or (bicim.isupper() and any(ch.isalpha() for ch in bicim)))
+
+
+def _duz(metin):
+    """Tablo hücresi karşılaştırması: HTML etiketleri (<br>, <sup>) ve boşluklar tek boşluk, küçük harf."""
+    import re
+    return ' '.join(re.sub(r'<[^>]+>', ' ', metin or '').split()).lower()
+
+
+def _bahisler(metin, bicimler):
+    from src import normal_iliski as R
+    return [(s, e) for _, s, e, neg in R.bahisler(metin or '', {0: bicimler}) if not neg]
+
+
+def rol_denetimi(k, tur, bicimler, hastaliklar, sayfa_metni=''):
+    """Kabul edilmiş bir tanı / tedavi bağlantısının genel (makaleden bağımsız) son denetimi -> gerekçe ya da None.
+      1. Tür belirsizliği: varlığın her bahsi bir hastalık adının içinde (ör. 'hypertension' hem hastalık hem tanı
+         ölçütü biçimi) -> varlık mı hastalık mı belirsiz.
+      2. Yazım: bahis yalnız kısa kod biçimleriyle ve farklı büyük / küçük harfle eşleşiyor (ör. '3D' ≠ '3d').
+      3-4. Rol: tedavi bahsi müdahalede (etken), tanı bahsi müdahale / sonuç ölçütü / hasta grubunda olmalı; yalnız
+         sonuç ölçütünde ya da bağlamda geçen tedavi (ör. 'need for revascularization'), başka değişkenin yanında
+         sayılan tanı bağlanmaz.
+    Tablo kanıtında rol alanları satır (etken), ölçüt ve grup sütunudur; rol alanındaki bahis tablo satırında, tablo
+    başlığında ya da sayfa metninde birebir bulunmalı (yalnız türetilmiş metin / çeviri yetmez)."""
+    tablo = k.get('kanit_turu') == 'tablo'
+    rol = [(k.get(a), s, e) for a in ROL_ALANLARI[tur] for s, e in _bahisler(k.get(a), bicimler)]
+    if tablo:
+        kaynak = _duz(' '.join(filter(None, (k.get('kanit_cumle'), k.get('tablo'), sayfa_metni))))
+        rol = [(m, s, e) for m, s, e in rol if _duz(m[s:e]) in kaynak]
+        denetlenen = rol
+    else:
+        denetlenen = [(k['kanit_cumle'], s, e) for s, e in _bahisler(k['kanit_cumle'], bicimler)]
+    if denetlenen:
+        hastalik_bicimleri = [f for fs in hastaliklar.values() for f in fs]
+        if all(any(hs <= s and e <= he for hs, he in _bahisler(m, hastalik_bicimleri)) for m, s, e in denetlenen):
+            return f'{tur}_hastalik_adi_belirsiz'
+
+        def yazim_farki(m, s, e):
+            esit = [b for b in bicimler if b.lower() == m[s:e].lower()]
+            return bool(esit) and m[s:e] not in esit and all(_kisa_kod(b) for b in esit)
+        if all(yazim_farki(*x) for x in denetlenen):
+            return f'{tur}_kisa_bicim_yazim_farki'
+    if not rol:
+        return 'tedavi_mudahalede_degil' if tur == 'tedavi' else 'tani_rol_alaninda_degil'
+    return None
+
+
 def baglantilari_coz(kayitlar, sozluk, sayfalar=None, kayit=None):
     """Kayıtlara hastalik_id / tani_id / tedavi_id ve gerekçeleri ekler (yerinde). Sözlük yoksa hiçbir şey yapmaz.
     sayfalar: {document_id: {sayfa: metin}}. kayit: sözlük kayıt defteri (belge kapsamlı yüzey biçimleri, kısaltma
@@ -104,7 +163,8 @@ def baglantilari_coz(kayitlar, sozluk, sayfalar=None, kayit=None):
       - hastalik_id: normal_iliski.hastalik_bagla (kanıtta tek, olumsuzlanmamış, karşılaştırmasız hastalık).
       - tani_id / tedavi_id: önce sözlüğün bu adaya eşlediği varlık (kaynak_adaylar; sözlük modülü aday dosyasını
         işlediyse), yoksa normal_sozluk.sonuclari_bagla (mevcut varlıklara, türde en çok bir varlık; birden çok varlık
-        ya da belge dışı kısaltma -> bağlanmaz); her durumda normal_iliski.varlik_iliskisi kanıt desteği zorunlu.
+        ya da belge dışı kısaltma -> bağlanmaz); her durumda normal_iliski.varlik_iliskisi kanıt desteği zorunlu;
+        son olarak rol_denetimi (tür belirsizliği, kısa kod yazımı, varlığın kayıttaki rolü).
     Desteklenmeyen / belirsiz bağlantı NULL kalır; gerekçe k['baglanti_nedenleri']'nde."""
     if not sozluk:
         return kayitlar
@@ -145,6 +205,11 @@ def baglantilari_coz(kayitlar, sozluk, sayfalar=None, kayit=None):
                     if vid is not None and c.get('kanit_turu') != 'tablo' and any(
                             v != vid and not neg for v, _, _, neg in R.bahisler(c['kanit_cumle'], bicimler[tur])):
                         vid, nedenler[tur] = None, f'kanitta_baska_{tur}_bahsi'   # ör. "CABG and/or PCI": belirsiz
+                    if vid is not None:
+                        sorun = rol_denetimi(k, tur, bicimler[tur].get(vid, []), hastaliklar,
+                                             _sayfa_metni(sayfalar, doc, k.get('sayfa')))
+                        if sorun:
+                            vid, nedenler[tur] = None, sorun
                 else:
                     nedenler[tur] = gerekce.get((h, tur), 'sozlukte_eslesme_yok')
                 k[f'{tur}_id'] = vid

@@ -1,6 +1,11 @@
 """src/sonuc_aktarim.py: mevcut sonuc satırlarıyla mükerrer engelleme, yalnız NULL tamamlama, güvenli yazım.
 Sahte bağlantı; canlı MySQL yok."""
+import io
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from src import normal_sema as NS
 from src import sonuc_aktarim as A
@@ -295,6 +300,111 @@ class Yazim(unittest.TestCase):
         with self.assertRaises(NS.NormalSemaHatasi):
             A.yaz(con, p, 'test_hedef')
         self.assertEqual(con.imlec.sorgular, [])
+
+
+class AktarimDisiKararlar(unittest.TestCase):
+    """Aktarım dışı kararlar (veri dosyası) ve ilişki modülünün NULL kararları: plan, yazım ve standart komut."""
+    KIMLIK = {'hastalik': {5}, 'tani': set(), 'tedavi': {8}}
+
+    def kayit(self):
+        k = yeni()
+        k.update(hastalik_id=5, tedavi_id=8, baglanti_nedenleri={'hastalik': 'kanit_yan_cumlesi',
+                                                                 'tedavi': 'ayni_yan_cumle'})
+        return k
+
+    def satir(self):
+        return mevcut(7, deger='1.254', hastalik_id=None)                   # NULL: ci95, p, hastalik_id, tedavi_id
+
+    def karar_dosyasi(self, d, kararlar, bicim=A.AKTARIM_DISI_BICIMI):
+        p = Path(d) / 'aktarim_disi.json'
+        p.write_text(json.dumps({'bicim': bicim, 'kararlar': kararlar}), encoding='utf-8')
+        return p
+
+    def test_haric_alan_plana_girmez_digerleri_tamamlanir(self):
+        haric = {('M-1', 7, 'tedavi_id'), ('M-1', 7, 'p')}
+        p = A.plan_olustur([self.kayit()], [self.satir()], kimlikler=self.KIMLIK, haric=haric)
+        self.assertEqual(p['tamamla'], [{'pk': ['M-1', 7], 'degerler': {'ci95': '0.892-1.372', 'hastalik_id': 5}}])
+        self.assertEqual(sorted(x['alan'] for x in p['aktarim_disi']), ['p', 'tedavi_id'])
+        self.assertEqual(p['ozet']['aktarim_disi'], 2)
+
+    def test_tum_alanlari_haric_satir_plandan_duser(self):
+        haric = {('M-1', 7, a) for a in ('ci95', 'p', 'hastalik_id', 'tedavi_id')}
+        p = A.plan_olustur([self.kayit()], [self.satir()], kimlikler=self.KIMLIK, haric=haric)
+        self.assertEqual((p['ozet']['tamamla'], p['ozet']['ekle']), (0, 0))
+
+    def test_haric_olmadan_ayni_plan_bagi_doldurur(self):                    # kontrol: kararın etkisi
+        p = A.plan_olustur([self.kayit()], [self.satir()], kimlikler=self.KIMLIK)
+        self.assertEqual(p['tamamla'][0]['degerler']['tedavi_id'], 8)
+        self.assertEqual(p['aktarim_disi'], [])
+
+    def test_kilitli_ve_haric_birlikte_korunur(self):
+        p = A.plan_olustur([self.kayit()], [self.satir()], kimlikler=self.KIMLIK,
+                           kilitli={('M-1', 7, 'hastalik_id')}, haric={('M-1', 7, 'tedavi_id')})
+        self.assertEqual(p['tamamla'][0]['degerler'], {'ci95': '0.892-1.372', 'p': '0.002'})
+
+    def test_yaz_haric_alani_iceren_plani_reddeder(self):
+        p = A.plan_olustur([self.kayit()], [self.satir()], kimlikler=self.KIMLIK)     # karar uygulanmamış plan
+        con = SahteBaglanti(SahteImlec())
+        with self.assertRaises(NS.NormalSemaHatasi):
+            A.yaz(con, p, 'test_hedef', haric={('M-1', 7, 'tedavi_id')})
+        self.assertEqual(con.imlec.sorgular, [])                             # transaction hiç açılmadı
+        self.assertFalse(con.commit_edildi)
+
+    def test_karar_dosyasi_okuma_ve_denetim(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(NS.NormalSemaHatasi):                    # eksik dosya: sessiz boş küme değil
+                A.aktarim_disi_oku(Path(d) / 'yok.json')
+            self.assertEqual(A.aktarim_disi_oku(self.karar_dosyasi(d, [])), frozenset())
+            p = self.karar_dosyasi(d, [{'makale_id': 'M-1', 'satir_no': 7, 'alan': 'tedavi_id', 'neden': 'x'}])
+            self.assertEqual(A.aktarim_disi_oku(p), {('M-1', 7, 'tedavi_id')})
+            for kararlar, bicim in (([{'makale_id': 'M-1', 'satir_no': 7, 'alan': 'olcut'}], A.AKTARIM_DISI_BICIMI),
+                                    ([{'makale_id': 'M-1', 'satir_no': 'x', 'alan': 'p'}], A.AKTARIM_DISI_BICIMI),
+                                    ([], 'eski')):
+                with self.assertRaises(NS.NormalSemaHatasi):
+                    A.aktarim_disi_oku(self.karar_dosyasi(d, kararlar, bicim))
+
+    def standart_komut(self, d, karar, *ek):
+        (Path(d) / 'kayitlar.json').write_text(json.dumps([self.kayit()]), encoding='utf-8')
+        (Path(d) / 'mevcut.json').write_text(json.dumps([self.satir()]), encoding='utf-8')
+        im = SahteImlec()
+        con = SahteBaglanti(im)
+        with mock.patch.object(A, 'canli_kimlikler', return_value=self.KIMLIK), \
+                mock.patch('src.rag_sunum_tablolari.baglanti', return_value=con), \
+                mock.patch('sys.stdout', new=io.StringIO()):
+            plan = A.main(['--kayitlar', str(Path(d) / 'kayitlar.json'), '--mevcut', str(Path(d) / 'mevcut.json'),
+                           '--plan', str(Path(d) / 'plan.json'), '--iliski', '', '--aktarim-disi', str(karar), *ek])
+        return plan, im, con
+
+    def test_standart_komut_haric_baglantiyi_yazamaz(self):
+        with tempfile.TemporaryDirectory() as d:
+            karar = self.karar_dosyasi(d, [{'makale_id': 'M-1', 'satir_no': 7, 'alan': 'tedavi_id', 'neden': 'x'}])
+            plan, im, con = self.standart_komut(d, karar, '--yaz')
+        self.assertTrue(con.commit_edildi)
+        guncellenen = [sql for sql, _ in im.sorgular if sql.startswith('UPDATE')]
+        self.assertTrue(guncellenen)
+        self.assertFalse([sql for sql in guncellenen if '`tedavi_id`' in sql])
+        self.assertEqual([x['alan'] for x in plan['aktarim_disi']], ['tedavi_id'])
+
+    def test_standart_komut_karar_yoksa_baglanti_yazilir(self):              # kontrol: aynı girdi, boş karar listesi
+        with tempfile.TemporaryDirectory() as d:
+            plan, im, _ = self.standart_komut(d, self.karar_dosyasi(d, []), '--yaz')
+        self.assertTrue([sql for sql, _ in im.sorgular if sql.startswith('UPDATE') and '`tedavi_id`' in sql])
+
+    def test_standart_komut_karar_dosyasi_eksikse_durur(self):
+        with tempfile.TemporaryDirectory() as d:
+            for ek in ((), ('--yaz',)):
+                with self.assertRaises(NS.NormalSemaHatasi):
+                    self.standart_komut(d, Path(d) / 'yok.json', *ek)
+                self.assertFalse((Path(d) / 'plan.json').exists())          # plan da yazılmadı
+            with mock.patch.object(A, 'AKTARIM_DISI', str(Path(d) / 'yok.json')), \
+                    mock.patch.object(A, 'canli_mevcut_oku') as canli:
+                with self.assertRaises(NS.NormalSemaHatasi):                 # varsayılan konum
+                    A.main(['--plan', str(Path(d) / 'plan.json')])
+                canli.assert_not_called()                                    # veritabanına hiç gidilmedi
+
+    def test_standart_komutta_karar_dosyasi_kapatilamaz(self):
+        with self.assertRaises(SystemExit):
+            A.main(['--aktarim-disi', ''])
 
 
 class DogrulayiciKapisi(unittest.TestCase):

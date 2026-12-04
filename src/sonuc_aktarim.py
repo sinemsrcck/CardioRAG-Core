@@ -20,6 +20,8 @@ Yalnız üretim doğrulayıcısının kabul ettiği kayıtlar (k['dogrulama']['k
 Varsayılan kuru çalıştırmadır (plan JSON'u): mevcut satırlar --mevcut verilmezse canlı hedeften salt okunur transaction
 ile okunur (plan her zaman güncel veritabanına göre). --rollback-testi: aynı yazım ifadeleri gerçek transaction'da
 çalışır, satır sayıları denetlenir, geri alınır. Kalıcı yazım yalnız --yaz ile.
+Aktarım dışı kararlar (AKTARIM_DISI, veri dosyası) ve ilişki modülünün NULL kararları (kilitli) her çalıştırmada uygulanır:
+bu alanlar plana girmez; elle hazırlanmış bir plan bunları içerse bile yaz() reddeder.
 
     python -m src.sonuc_aktarim                      # canlı hedefe göre plan (yazım yok)
     python -m src.sonuc_aktarim --rollback-testi     # gerçek transaction + geri alma
@@ -40,6 +42,40 @@ TAMAMLANABILIR = ('etki_turu', 'deger', 'ci95', 'p', 'yon')
 ILISKI_CIKTISI = 'data/normal/aktarim/iliski_null_tamamlama_4.json'   # sonuc tablosunu kuran son ilişki çıktısı
 BAGLANTI_ALANLARI = {'hastalik_id': ('hastalik', 'hastalik'), 'tani_id': ('tani', 'tani'),
                      'tedavi_id': ('tedavi', 'tedavi')}          # sütun -> (sözlük tablosu, gerekçe anahtarı)
+# Aktarım dışı kararlar (veri dosyası; kodda makaleye özel kural yok): bu (makale_id, satir_no, sütun) alanları
+# otomatik doldurulmaz. Standart komut her zaman okur; plan ve yazım ikisi de uygular.
+AKTARIM_DISI = 'data/clinical/sonuc_aktarim_disi.json'
+AKTARIM_DISI_BICIMI = 'sonuc-aktarim-disi-v1'
+
+
+def aktarim_disi_oku(yol=AKTARIM_DISI):
+    """{(makale_id, satir_no, sütun)}. Dosya yoksa ya da biçim / sütun hatalıysa NormalSemaHatasi: koruma sessizce
+    devre dışı kalmaz (karar yoksa dosya boş 'kararlar' listesiyle bulunur)."""
+    p = Path(yol)
+    if not p.is_file():
+        raise NS.NormalSemaHatasi(f'aktarım dışı karar dosyası bulunamadı: {p} (aktarım durduruldu)')
+    data = json.loads(p.read_text(encoding='utf-8'))
+    if data.get('bicim') != AKTARIM_DISI_BICIMI:
+        raise NS.NormalSemaHatasi(f"aktarım dışı karar biçimi {data.get('bicim')!r}, beklenen {AKTARIM_DISI_BICIMI!r}")
+    out = set()
+    for x in data.get('kararlar') or []:
+        if x.get('alan') not in set(TAMAMLANABILIR) | set(BAGLANTI_ALANLARI) or not x.get('makale_id') \
+                or not str(x.get('satir_no', '')).isdigit():
+            raise NS.NormalSemaHatasi(f'geçersiz aktarım dışı karar: {x}')
+        out.add((x['makale_id'], int(x['satir_no']), x['alan']))
+    return frozenset(out)
+
+
+def _haric_uygula(plan, haric):
+    """Plandaki tamamlamalardan aktarım dışı alanları çıkarır (boşalan tamamlama düşer); çıkarılanlar raporlanır."""
+    plan['aktarim_disi'], kalan = [], []
+    for t in plan['tamamla']:
+        pk = (t['pk'][0], int(t['pk'][1]))
+        for alan in [a for a in t['degerler'] if (*pk, a) in haric]:
+            plan['aktarim_disi'].append({'pk': list(pk), 'alan': alan, 'deger': t['degerler'].pop(alan)})
+        if t['degerler']:
+            kalan.append(t)
+    plan['tamamla'] = kalan
 
 
 def baglanti_degeri(k, alan, kimlikler=None):
@@ -167,9 +203,10 @@ def _birlestir(plan, hedef, k, satir, kimlikler, pk, kilitli=frozenset()):
     return True
 
 
-def plan_olustur(kayitlar, mevcut, *, kilitli=frozenset(), kimlikler=None):
+def plan_olustur(kayitlar, mevcut, *, kilitli=frozenset(), kimlikler=None, haric=frozenset()):
     """kayitlar: doğrulanmış otomatik kayıtlar; mevcut: sonuc satırları. -> plan sözlüğü.
-    kilitli: kilitli_bos_alanlar çıktısı. kimlikler: {tablo: {id}} (canlı sözlük tabloları; yabancı anahtar denetimi)."""
+    kilitli: kilitli_bos_alanlar çıktısı. kimlikler: {tablo: {id}} (canlı sözlük tabloları; yabancı anahtar denetimi).
+    haric: aktarim_disi_oku çıktısı; bu alanlar hiçbir tamamlamaya girmez (plan['aktarim_disi'])."""
     kanita_gore = defaultdict(list)
     en_buyuk = defaultdict(int)
     for r in mevcut:
@@ -301,6 +338,7 @@ def plan_olustur(kayitlar, mevcut, *, kilitli=frozenset(), kimlikler=None):
         yeni_anahtar[anahtar] = satir
         plan['ekle'].append(satir)
     isle(onceki)
+    _haric_uygula(plan, haric)
     plan['ozet'] = {a: len(v) for a, v in plan.items() if isinstance(v, list)}
     plan['ozet_dogrulama'] = {a: dict(v) for a, v in dagilim.items()}
     return plan
@@ -332,13 +370,16 @@ def plan_denetle(plan):
     return hatalar
 
 
-def yaz(conn, plan, hedef, *, kalici=True, denetim=None):
+def yaz(conn, plan, hedef, *, kalici=True, denetim=None, haric=frozenset()):
     """Planı tek transaction'da uygular. Herhangi bir denetim ya da beklenmeyen satır sayısı -> geri alma.
     kalici=False: aynı ifadeler çalışır, denetim(cur) transaction içinde çağrılır, sonra her durumda geri alınır
     (gerçek rollback testi). Dolu alan hiçbir zaman değişmez (UPDATE ... AND alan IS NULL); güncellenen alan sayısı
-    plandakinden farklıysa (alan bu arada dolmuşsa) transaction geri alınır."""
+    plandakinden farklıysa (alan bu arada dolmuşsa) transaction geri alınır. haric (aktarım dışı kararlar) içindeki bir
+    alanı güncelleyen plan hiç yazılmaz (transaction açılmaz)."""
     NS.hedef_denetle(hedef)
     hatalar = plan_denetle(plan)
+    hatalar += [f"aktarım dışı alan: {t['pk']} {a}" for t in plan['tamamla'] for a in t['degerler']
+                if (t['pk'][0], int(t['pk'][1]), a) in haric]
     if hatalar:
         raise NS.NormalSemaHatasi(f'plan denetimi başarısız: {hatalar[:5]}')
     beklenen_alan = sum(len(t['degerler']) for t in plan['tamamla'])
@@ -446,14 +487,21 @@ def main(argv=None):
     ap.add_argument('--rollback-testi', action='store_true', help='gerçek transaction, denetim, geri alma')
     ap.add_argument('--iliski', default=ILISKI_CIKTISI,
                     help="ilişki modülünün plan çıktısı (sonuc bağlantılarındaki NULL kararları korunur); '' ile kapalı")
+    ap.add_argument('--aktarim-disi', default=AKTARIM_DISI,
+                    help='aktarım dışı kararlar (sonuc-aktarim-disi-v1); plan ve yazım ikisi de uygular')
     ap.add_argument('--hedef', default=NS.VARSAYILAN_HEDEF)
     args = ap.parse_args(argv)
+    if not args.aktarim_disi:
+        raise SystemExit('--aktarim-disi kapatılamaz (boş yol verilemez)')
+    haric = aktarim_disi_oku(args.aktarim_disi)
     kayitlar = [k for k in kayitlari_oku(args.kayitlar)]
     # Kayıtlar çıkarım sırasında doğrulandı; aktarım öncesi sayfa metni olmadan yapılabilen denetimler tekrarlanır.
     gecerli = [k for k in kayitlar if not [h for h in dogrula(k, k['kanit_cumle']) if 'pdf_sayfasinda' not in h]]
     mevcut = mevcut_oku(args.mevcut) if args.mevcut else canli_mevcut_oku(args.hedef)
     iliski = json.loads(Path(args.iliski).read_text(encoding='utf-8')) if args.iliski and Path(args.iliski).exists()         else None
-    plan = plan_olustur(gecerli, mevcut, kilitli=kilitli_bos_alanlar(iliski), kimlikler=canli_kimlikler(args.hedef))
+    kilitli = kilitli_bos_alanlar(iliski)
+    plan = plan_olustur(gecerli, mevcut, kilitli=kilitli, kimlikler=canli_kimlikler(args.hedef), haric=haric)
+    yazim_haric = frozenset(haric) | kilitli               # yazım: aktarım dışı + ilişki modülünün NULL kararları
     Path(args.plan).parent.mkdir(parents=True, exist_ok=True)
     Path(args.plan).write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding='utf-8')
     print(json.dumps({'ozet': plan['ozet'], 'ozet_dogrulama': plan['ozet_dogrulama'],
@@ -462,10 +510,10 @@ def main(argv=None):
         raise SystemExit('--yaz ile --rollback-testi birlikte kullanılamaz')
     if args.rollback_testi:
         from src.rag_sunum_tablolari import baglanti
-        print(yaz(baglanti(NS.hedef_denetle(args.hedef)), plan, args.hedef, kalici=False))
+        print(yaz(baglanti(NS.hedef_denetle(args.hedef)), plan, args.hedef, kalici=False, haric=yazim_haric))
     if args.yaz:
         from src.rag_sunum_tablolari import baglanti           # normal_aktarim ile aynı bağlantı yolu
-        print(yaz(baglanti(NS.hedef_denetle(args.hedef)), plan, args.hedef))
+        print(yaz(baglanti(NS.hedef_denetle(args.hedef)), plan, args.hedef, haric=yazim_haric))
     return plan
 
 
