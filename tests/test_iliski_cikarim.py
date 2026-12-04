@@ -173,6 +173,24 @@ class IliskiCikarimTest(unittest.TestCase):
             self.assertEqual(m['onbellek'], 2)
             self.assertEqual(m['cagri'], 0)
 
+    def test_makale_id_eslemesi_yaziliyor(self):
+        with tempfile.TemporaryDirectory() as d:
+            yol = Path(d) / 'eslesme.json'
+            yol.write_text(json.dumps({'belgeler': [{'document_id': 'DOC1', 'makale_id': 42}]}), encoding='utf-8')
+            eslesme = R.makale_eslesmesi_oku(yol)
+            makale_id = R.makale_id_bul({'document_id': 'DOC1'}, 'abc', eslesme)
+            self.assertEqual(makale_id, 42)
+            self.assertIsNone(R.makale_id_bul({'document_id': 'YOK'}, 'abc', eslesme))
+            gorevler = [g for g in _plan() if g['sayfa'] == 3]
+            m = R.belge_calistir({'pdf': 'x.pdf', 'makale_id': makale_id}, gorevler, 'abc',
+                                 lambda s, p, n: {'findings': [self._tedavi()]}, 'model-x', R.Butce(5), d)
+            self.assertFalse(m['makale_id_yok'])
+            kayitlar = json.loads((Path(d) / 'abc' / 'kayitlar.json').read_text(encoding='utf-8'))
+            self.assertEqual([k['makale_id'] for k in kayitlar], [42])
+            m = R.belge_calistir({'pdf': 'y.pdf', 'makale_id': None}, gorevler, 'def',
+                                 lambda s, p, n: {'findings': []}, 'model-x', R.Butce(5), d)
+            self.assertTrue(m['makale_id_yok'])
+
     def test_butce_sifir_cagri_yok(self):
         cagrilar = []
         with tempfile.TemporaryDirectory() as d:

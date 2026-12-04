@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -287,6 +288,9 @@ def belge_calistir(belge, gorevler, kimlik, cagir, model, butce, kok=CIKTI_KOK):
     Önbellekteki görev çağrılmaz ve bütçeden düşmez; bütçe bitince kalanlar
     'bekliyor'. Çıktı: <kok>/<kimlik>/{kayitlar,reddedilenler,manifest}.json."""
     klasor = Path(kok) / kimlik
+    if belge.get('makale_id') is None:
+        print(f"UYARI: {belge.get('pdf') or kimlik}: makale_id eşleşmesi yok; kayıtlar makale_id=None ile yazılır",
+              file=sys.stderr)
     onbellek = Onbellek(klasor / 'llm_onbellek.jsonl')
     say = Counter()
     kayitlar, reddedilenler = [], []
@@ -335,6 +339,7 @@ def belge_calistir(belge, gorevler, kimlik, cagir, model, butce, kok=CIKTI_KOK):
         'kayit': len(kayitlar), 'reddedilen': len(reddedilenler),
         'kategori_sayilari': dict(Counter(k['kategori'] for k in kayitlar)),
         'neden_sayilari': dict(Counter(r['neden'] for r in reddedilenler)),
+        'makale_id_yok': belge.get('makale_id') is None,
         'durum': 'tamam' if not say['bekliyor'] else 'bekliyor',
     }
     klasor.mkdir(parents=True, exist_ok=True)
@@ -358,8 +363,30 @@ def _cagri_yok(system, payload, sayfa):
     raise RuntimeError('bütçe 0: LLM çağrısı yapılmaz')
 
 
-def belge_gorevleri(pdf, belge_yukleyici=None):
-    b = (belge_yukleyici or C.belge_yukle)(pdf)
+VARSAYILAN_MAKALE_ESLESME = Path('data/normal/rag_kabul_adaylar.json')
+
+
+def makale_eslesmesi_oku(yol=VARSAYILAN_MAKALE_ESLESME):
+    """{document_id: makale_id}; dosya yoksa açık uyarı ve boş sözlük."""
+    if not yol or not Path(yol).exists():
+        print(f'UYARI: makale eşleşme dosyası yok: {yol}; makale_id yazılamayacak', file=sys.stderr)
+        return {}
+    from src.sonuc_cikarim import makale_eslesmesi
+    return makale_eslesmesi(yol)
+
+
+def makale_id_bul(belge, kimlik, eslesme):
+    """Belgenin makale_id'si: yükleyicinin verdiği, yoksa document_id ya da belge kimliğiyle eşleşme."""
+    if belge.get('makale_id') is not None:
+        return belge['makale_id']
+    for k in (belge.get('document_id'), kimlik):
+        if k is not None and eslesme.get(k) is not None:
+            return eslesme[k]
+    return None
+
+
+def belge_gorevleri(pdf, belge_yukleyici=None, eslesme=None):
+    b = (belge_yukleyici or (lambda p: C.belge_yukle(p, eslesme)))(pdf)
     haric = C._kaynakca_sayfalari(b['doc']) if b.get('doc') else ()
     return b, gorev_plani_iliski(b['pages'], b['chunks'], haric=haric)
 
@@ -373,6 +400,8 @@ def main(argv=None, belge_yukleyici=None, cagir=None):
     mod.add_argument('--plan', action='store_true', help='görev planını plan.json olarak yaz')
     mod.add_argument('--tahmin', action='store_true', help='API çağrısı yapmadan çağrı / token tahmini')
     mod.add_argument('--calistir', action='store_true', help='görevleri çalıştır (önbellek + bütçe)')
+    ap.add_argument('--makale-eslesme', default=str(VARSAYILAN_MAKALE_ESLESME),
+                    help='{document_id: makale_id} kaynağı (sonuc_cikarim.makale_eslesmesi biçimi)')
     ap.add_argument('--max-calls', type=int, default=0, help='toplam API çağrısı sınırı (0: çağrı yok)')
     ap.add_argument('--model', help='--calistir model adı (varsayılan: rag_klinik_cikarim.default_model())')
     args = ap.parse_args(argv)
@@ -380,6 +409,7 @@ def main(argv=None, belge_yukleyici=None, cagir=None):
         from src.rag_klinik_cikarim import default_model
         args.model = default_model()
     butce = Butce(args.max_calls)
+    eslesme = makale_eslesmesi_oku(args.makale_eslesme) if args.calistir else {}
     if args.calistir:
         cagir = cagir or (varsayilan_cagir(args.model) if args.max_calls > 0 else _cagri_yok)
     manifestler = []
@@ -388,9 +418,10 @@ def main(argv=None, belge_yukleyici=None, cagir=None):
     kaynak_top = {'retrieval': 0, 'kapsama': 0}
     for pdf in pdfler:
         kimlik = C.belge_kimligi(pdf)
-        b, gorevler = belge_gorevleri(pdf, belge_yukleyici)
+        b, gorevler = belge_gorevleri(pdf, belge_yukleyici, eslesme)
         if args.calistir:
-            m = belge_calistir({'pdf': Path(pdf).name, 'makale_id': b.get('makale_id')}, gorevler, kimlik,
+            belge_bilgi = {'pdf': Path(pdf).name, 'makale_id': makale_id_bul(b, kimlik, eslesme)}
+            m = belge_calistir(belge_bilgi, gorevler, kimlik,
                                cagir, args.model, butce, args.cikti)
             manifestler.append(m)
             print(f"{Path(pdf).name}: görev {m['gorev']}, çağrı {m['cagri']}, önbellek {m['onbellek']}, "

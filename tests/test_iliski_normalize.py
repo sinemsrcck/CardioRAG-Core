@@ -104,6 +104,20 @@ class IliskiNormalizeTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             N.indeksler_kur(KAYIT, {'arayuz_surumu': 'normal-sozluk-v1', 'tani': []})
 
+    def test_makale_id_none_reddediliyor(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            kayit_yolu = d / 'kayit.json'
+            kayit_yolu.write_text(json.dumps(KAYIT, ensure_ascii=False), encoding='utf-8')
+            (d / 'girdi' / 'abc').mkdir(parents=True)
+            (d / 'girdi' / 'abc' / 'kayitlar.json').write_text(
+                json.dumps([_k('tedavi', 'Aspirin', makale=None), _k('tedavi', 'Aspirin')]), encoding='utf-8')
+            o = N.calistir(d / 'girdi', kayit_yolu)
+            self.assertEqual(o['makale_id_yok'], 1)
+            self.assertEqual(o['kayit'], 1)
+            red = json.loads((d / 'girdi' / 'normalize' / 'reddedilenler.json').read_text(encoding='utf-8'))
+            self.assertEqual([r['neden'] for r in red], ['makale_id_yok'])
+
     def test_kayit_defteri_degismiyor(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)

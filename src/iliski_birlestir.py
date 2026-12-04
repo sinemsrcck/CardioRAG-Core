@@ -54,6 +54,9 @@ def birlestir(eslesen, mevcut, sema, denetle=None):
     reddedilenler = []
     say = defaultdict(Counter)
     for kayit in eslesen:
+        if kayit.get('makale_id') is None:
+            reddedilenler.append({'neden': 'makale_id_yok', 'kayit': kayit})
+            continue
         kat = KATEGORI.get(kayit.get('kategori'))
         if kat is None or kayit.get('varlik_id') is None:
             reddedilenler.append({'neden': 'kategori_ya_da_varlik_id_yok', 'kayit': kayit})
@@ -116,7 +119,8 @@ def birlestir(eslesen, mevcut, sema, denetle=None):
         ozet[t] = {'mevcut_satir': len(mevcut.get(t) or []), 'toplam_satir': len(satirlar[t]),
                    'tamamlanan_alan': dict(tamamlanan[t]), 'yeni_satir': len(yeni[t]),
                    'celiski': say[t]['celiski'], 'red': say[t]['red'], 'tekrar_atlanan': say[t]['tekrar']}
-    ozet['kategori_disi_red'] = sum(1 for r in reddedilenler if 'tablo' not in r)
+    ozet['makale_id_yok'] = sum(1 for r in reddedilenler if r['neden'] == 'makale_id_yok')
+    ozet['kategori_disi_red'] = sum(1 for r in reddedilenler if r['neden'] == 'kategori_ya_da_varlik_id_yok')
     return {'iliski': {'satirlar': satirlar, 'ozet': ozet}, 'tamamlama': tamamlama, 'celiski': celiski,
             'reddedilenler': reddedilenler, 'ozet': ozet}
 

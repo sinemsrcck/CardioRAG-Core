@@ -202,11 +202,14 @@ def ozet(normalize, indeksler=None):
 def calistir(girdi=GIRDI_KOK, kayit_yolu=VARSAYILAN_KAYIT, sozluk=None, cikti=None):
     kayit = kayit_oku(kayit_yolu)                 # salt okunur
     indeksler = indeksler_kur(kayit, sozluk)
-    normalize = normalize_et(kayitlari_oku(girdi), indeksler)
+    kayitlar = kayitlari_oku(girdi)
+    reddedilenler = [{'neden': 'makale_id_yok', 'kayit': k} for k in kayitlar if k.get('makale_id') is None]
+    normalize = normalize_et([k for k in kayitlar if k.get('makale_id') is not None], indeksler)
     cikti = Path(cikti) if cikti else Path(girdi) / CIKTI_ALT
     cikti.mkdir(parents=True, exist_ok=True)
-    o = ozet(normalize, indeksler)
+    o = {**ozet(normalize, indeksler), 'makale_id_yok': len(reddedilenler)}
     dosyalar = {
+        'reddedilenler': reddedilenler,
         'eslesen': [k for k in normalize if k['varlik_id'] is not None],
         'yeni_varlik_onerileri': yeni_varlik_onerileri(normalize),
         'belirsiz': [k for k in normalize if k['eslesme_yolu'] == 'belirsiz'],

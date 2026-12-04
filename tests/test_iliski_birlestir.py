@@ -104,6 +104,15 @@ class IliskiBirlestirTest(unittest.TestCase):
         self.assertEqual(s['iliski']['satirlar']['sonuc'], mevcut['sonuc'])
         self.assertEqual(s['iliski']['satirlar']['makale_hastalik'], mevcut['makale_hastalik'])
 
+    def test_makale_id_none_reddediliyor(self):
+        k = _k(doz='100 mg')
+        k['makale_id'] = None
+        s = self._calis([k])
+        self.assertIsNone(self._r1(s)['doz'])
+        self.assertEqual(s['ozet']['makale_id_yok'], 1)
+        self.assertEqual(s['ozet']['hastalik_tedavi']['yeni_satir'], 0)
+        self.assertEqual([r['neden'] for r in s['reddedilenler']], ['makale_id_yok'])
+
     def test_satir_sayisi_azalmiyor(self):
         mevcut = _mevcut()
         kayitlar = [_k(doz='100 mg'), _k(sure='6 months'), _k(hastalik_id=99), _k(varlik_id=None),
