@@ -1,0 +1,11 @@
+{
+ "bicim": "iliski-elle-karar-v1",
+ "reddet": [
+  {"tablo": "hastalik_tedavi", "makale_id": "JCM-2024-13-4600", "satir_no": 59, "alan": "sure",
+   "neden": "polimer çözünme süresi, tedavi süresi değil"},
+  {"tablo": "hastalik_tedavi", "makale_id": "JCM-2024-13-4600", "satir_no": 39, "alan": "doz",
+   "neden": "bolus uygulama biçimi, doz değil"},
+  {"tablo": "hastalik_tedavi", "makale_id": "JCM-2024-13-4600", "satir_no": 25, "alan": "sure",
+   "neden": "statin+ezetimib süresi, satırın tedavisine ait değil"}
+ ]
+}
