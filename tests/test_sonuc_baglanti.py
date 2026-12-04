@@ -110,5 +110,130 @@ class Baglanti(unittest.TestCase):
             B.baglantilari_coz([k], dict(sozluk(), arayuz_surumu='eski'))
 
 
+def sozluk_rol(tani=(), tedavi=(), hastalik=()):
+    """Rol kuralı testleri için sözlük: [(id, ad_en, [yüzey biçimleri])]."""
+    def varliklar(tur, liste):
+        return [{f'{tur}_id': i, 'ad_tr': ad, 'ad_en': ad, 'yuzey_bicimleri': fs, 'kaynak_adaylar': []}
+                for i, ad, fs in liste]
+    return {'arayuz_surumu': NS.ARAYUZ_SURUMU,
+            'hastalik': varliklar('hastalik', [('H1', 'atrial fibrillation', ['atrial fibrillation']), *hastalik]),
+            'tani': varliklar('tani', tani), 'tedavi': varliklar('tedavi', tedavi), 'semptom': []}
+
+
+def coz(k, sz, sayfa=None):
+    B.baglantilari_coz([k], sz, {k['document_id']: {k['sayfa']: sayfa or k['kanit_cumle']}})
+    return k
+
+
+class RolDenetimi(unittest.TestCase):
+    """rol_denetimi: tür belirsizliği, kısa kod yazımı, tedavi / tanı rolü; tablo bağlamı. Her kural için doğru
+    bağlantının engellenmediği (pozitif) ve hatalı bağlantının NULL kaldığı (negatif) örnek."""
+
+    # 1. Tür belirsizliği -------------------------------------------------------------------------------------------
+    def test_hastalik_adi_olan_tani_bahsi_baglanmaz(self):
+        sz = sozluk_rol(tani=[('D1', 'Blood pressure >=140/90 mmHg', ['140/90 mmHg', 'hypertension'])],
+                        hastalik=[('H2', 'hypertension', ['hypertension'])])
+        kanit = 'In patients with atrial fibrillation, hypertension increased the risk of stroke (HR 1.50, 95% CI 1.2-1.9).'
+        k = coz(kayit(kanit_cumle=kanit, etken='hypertension', olcut_en='risk of stroke', deger='1.50',
+                      ci95='1.2-1.9'), sz)
+        self.assertIsNone(k['tani_id'])
+        self.assertEqual(k['baglanti_nedenleri']['tani'], 'tani_hastalik_adi_belirsiz')
+
+    def test_hastalik_adi_olmayan_tani_bahsi_baglanir(self):
+        sz = sozluk_rol(tani=[('D1', 'Blood pressure >=140/90 mmHg', ['140/90 mmHg', 'hypertension'])],
+                        hastalik=[('H2', 'hypertension', ['hypertension'])])
+        kanit = ('In patients with atrial fibrillation, blood pressure above 140/90 mmHg increased the risk of stroke '
+                 '(HR 1.50, 95% CI 1.2-1.9).')
+        k = coz(kayit(kanit_cumle=kanit, etken='blood pressure above 140/90 mmHg', olcut_en='risk of stroke',
+                      deger='1.50', ci95='1.2-1.9'), sz)
+        self.assertEqual(k['tani_id'], 'D1')
+
+    # 2. Kısa kod yazımı ----------------------------------------------------------------------------------------------
+    def test_kisa_kod_farkli_yazimla_baglanmaz(self):
+        sz = sozluk_rol(tani=[('D1', 'AF stage 3d', ['3d'])])
+        kanit = 'In atrial fibrillation, 3D information improved vessel tracking success (OR 2.10, 95% CI 1.3-3.4).'
+        k = coz(kayit(kanit_cumle=kanit, etken='3D information', olcut_en='vessel tracking success', deger='2.10',
+                      ci95='1.3-3.4'), sz)
+        self.assertIsNone(k['tani_id'])
+        self.assertEqual(k['baglanti_nedenleri']['tani'], 'tani_kisa_bicim_yazim_farki')
+
+    def test_kisa_kod_ayni_yazimla_ve_uzun_bicim_harf_farkiyla_baglanir(self):
+        sz = sozluk_rol(tani=[('D1', 'AF stage 3d', ['3d'])])
+        kanit = 'In atrial fibrillation, stage 3d disease predicted stroke (OR 2.10, 95% CI 1.3-3.4).'
+        k = coz(kayit(kanit_cumle=kanit, etken='stage 3d disease', olcut_en='stroke', deger='2.10', ci95='1.3-3.4'),
+                sz)
+        self.assertEqual(k['tani_id'], 'D1')                                 # aynı yazım: kısa kod engel değil
+        sz2 = sozluk_rol(tedavi=[('T1', 'Catheter ablation', ['Catheter ablation'])])
+        self.assertEqual(coz(kayit(), sz2)['tedavi_id'], 'T1')               # uzun biçim: harf farkı engel değil
+
+    # 3. Tedavi rolü --------------------------------------------------------------------------------------------------
+    def test_sonuc_olcutundeki_tedavi_baglanmaz(self):
+        sz = sozluk_rol(tedavi=[('T1', 'Revascularization', ['revascularization'])])
+        kanit = ('In atrial fibrillation, the FFR-guided group had a lower need for revascularization '
+                 '(HR 0.70, 95% CI 0.5-0.9).')
+        k = coz(kayit(kanit_cumle=kanit, etken='FFR-guided group', olcut_en='need for revascularization',
+                      deger='0.70', ci95='0.5-0.9'), sz)
+        self.assertIsNone(k['tedavi_id'])
+        self.assertEqual(k['baglanti_nedenleri']['tedavi'], 'tedavi_mudahalede_degil')
+
+    def test_mudahaledeki_tedavi_baglanir(self):
+        sz = sozluk_rol(tedavi=[('T1', 'Revascularization', ['revascularization'])])
+        kanit = 'In atrial fibrillation, complete revascularization improved health status (OR 1.40, 95% CI 1.1-1.8).'
+        k = coz(kayit(kanit_cumle=kanit, etken='complete revascularization', olcut_en='health status',
+                      deger='1.40', ci95='1.1-1.8'), sz)
+        self.assertEqual(k['tedavi_id'], 'T1')
+
+    # 4. Tanı rolü ----------------------------------------------------------------------------------------------------
+    def test_baska_degiskenin_yanindaki_tani_baglanmaz(self):
+        sz = sozluk_rol(tani=[('D1', 'CHA2DS2-VASc score', ['CHA2DS2-VASc score'])])
+        kanit = ('In atrial fibrillation, age and CHA2DS2-VASc score were higher in patients with ischemic events '
+                 '(p = 0.01).')
+        k = coz(kayit(kanit_cumle=kanit, etken='age', olcut_en='ischemic events', deger=None, ci95=None, p='0.01'),
+                sz)
+        self.assertIsNone(k['tani_id'])
+        self.assertEqual(k['baglanti_nedenleri']['tani'], 'tani_rol_alaninda_degil')
+
+    def test_hasta_grubundaki_ya_da_olcutteki_tani_baglanir(self):
+        sz = sozluk_rol(tani=[('D1', 'SYNTAX score', ['SYNTAX score'])])
+        kanit = ('In atrial fibrillation patients with low SYNTAX score, catheter ablation reduced mortality '
+                 '(HR 0.60, 95% CI 0.42-0.86).')
+        k = coz(kayit(kanit_cumle=kanit, hasta_grubu='patients with low SYNTAX score'), sz)
+        self.assertEqual(k['tani_id'], 'D1')
+        kanit2 = 'In atrial fibrillation, catheter ablation lowered the SYNTAX score (HR 0.60, 95% CI 0.42-0.86).'
+        k2 = coz(kayit(kanit_cumle=kanit2, olcut_en='SYNTAX score'), sz)
+        self.assertEqual(k2['tani_id'], 'D1')
+
+    # Tablo bağlamı ---------------------------------------------------------------------------------------------------
+    def tablo_kaydi(self, satir, **kw):
+        k = C._kayit('M-1', 'a' * 64, 3, 'tablo', satir, etken=kw.pop('etken'), olcut_en=kw.pop('olcut_en'),
+                     etki='OR', deger='2.10', ci95='1.3-3.4', yon=None)
+        k.update(kw)
+        return k
+
+    def test_tablo_satir_adindaki_tedavi_hucre_bicimi_farkiyla_baglanir(self):
+        sz = sozluk_rol(tedavi=[('T1', 'Weight loss', ['Weight loss', 'Weight loss, targeting >=10% weight reduction'])])
+        satir = '|Weight loss, targeting >=10%<br>weight reduction|2.10 (1.3-3.4)|'
+        k = self.tablo_kaydi(satir, etken='Weight loss, targeting >=10% weight reduction', olcut_en='AF burden',
+                             tablo='Table 2. Lifestyle modification in atrial fibrillation')
+        self.assertEqual(coz(k, sz, 'Table 2 ' + satir)['tedavi_id'], 'T1')
+
+    def test_tablo_olmasi_tek_basina_yetmez(self):
+        sz = sozluk_rol(tani=[('D1', 'Cardiac troponin', ['Troponin I'])])
+        satir = '|Risk of ACS|52 (45.6)|9.6 (2.6-34.9)|'
+        k = self.tablo_kaydi(satir, etken='delta hs Trop I (0-3)h', olcut_en='AMI', hasta_grubu='Total (n=114)',
+                             tablo='Table I: Delta HS troponin I and AMI relationship')
+        k['olcut'] = 'Yüksek duyarlıklı troponin I değişimi → AMI'           # varlık yalnız türetilmiş çeviride
+        k = coz(k, sz)
+        self.assertIsNone(k['tani_id'])
+        self.assertNotEqual(k['baglanti_nedenleri']['tani'], None)
+
+    def test_tablo_rol_alanindaki_bahis_kaynakta_yoksa_baglanmaz(self):
+        sz = sozluk_rol(tedavi=[('T1', 'Weight loss', ['Weight loss'])])
+        satir = '|Overweight|2.10 (1.3-3.4)|'
+        k = self.tablo_kaydi(satir, etken='Weight loss', olcut_en='AF burden', tablo='Table 2. Outcomes')
+        k = coz(k, sz, 'Table 2 Outcomes ' + satir)
+        self.assertIsNone(k['tedavi_id'])
+
+
 if __name__ == '__main__':
     unittest.main()
