@@ -135,6 +135,28 @@ class IliskiCikarimTest(unittest.TestCase):
                                    sayfa)
         self.assertEqual(temiz['yol'], 'intravenöz')
 
+    def test_rol_arka_plan_kilavuz_baglaminda_none(self):
+        temiz, notlar = R.dogrula_kayit(self._tedavi(rol_kodu='background', baglam_kodu='recommendation'), PAGES[3])
+        self.assertIsNone(temiz['rol'])
+        self.assertIn('rol_baglam_disi', notlar)
+
+    def test_rol_arka_plan_calisma_bulgusunda_kalir(self):
+        temiz, notlar = R.dogrula_kayit(self._tedavi(rol_kodu='background', baglam_kodu='study_finding'), PAGES[3])
+        self.assertEqual(temiz['rol'], 'arka plan')
+        self.assertNotIn('rol_baglam_disi', notlar)
+
+    def test_rol_incelenen_literaturde_kalir(self):
+        temiz, notlar = R.dogrula_kayit(self._tedavi(rol_kodu='studied', baglam_kodu='literature'), PAGES[3])
+        self.assertEqual(temiz['rol'], 'incelenen')
+        self.assertNotIn('rol_baglam_disi', notlar)
+
+    def test_yol_olumsuz_yan_cumle(self):
+        sayfa = 'Aspirin was given intravenously when oral administration is not possible.'
+        kayit = self._tedavi(kanit_cumle=sayfa, doz=None, sure=None, yol_kodu='oral')
+        temiz, notlar = R.dogrula_kayit(kayit, sayfa)
+        self.assertIsNone(temiz['yol'])
+        self.assertIn('yol_olumsuz', notlar)
+
     # --- çalıştırma --------------------------------------------------------
     def _calistir(self, kok, cagir, butce):
         gorevler = [g for g in _plan() if g['sayfa'] in (1, 3)]

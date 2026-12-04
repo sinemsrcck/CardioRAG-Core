@@ -15,6 +15,8 @@ from pathlib import Path
 from src.normal_karsilastir import kanit_normalize, kanit_uyumu
 
 GIRDI = Path('data/iliski_cikarim/normalize/eslesen.json')
+ELLE_KARARLAR = Path('data/clinical/iliski_elle_kararlar.json')
+ELLE_BICIM = 'iliski-elle-karar-v1'
 CIKTI = Path('data/iliski_cikarim/birlestir')
 KATEGORI = {
     'tani': {'tablo': 'hastalik_tani', 'id': 'tani_id', 'alanlar': ('olcut', 'ajan')},
@@ -42,7 +44,22 @@ def yeni_satir(tablo, kayit, kat, sema):
     return {c['ad']: deger.get(c['ad']) for c in sema[tablo]['sutunlar']}
 
 
-def birlestir(eslesen, mevcut, sema, denetle=None):
+def _elle_anahtar(tablo, makale_id, satir_no, alan):
+    return (tablo, str(makale_id), None if satir_no is None else str(satir_no), alan)
+
+
+def elle_kararlar_oku(yol=ELLE_KARARLAR):
+    """{(tablo, makale_id, satir_no, alan)}: yapılmayacak tamamlamalar. Dosya yoksa boş küme."""
+    p = Path(yol)
+    if not p.exists():
+        return set()
+    data = json.loads(p.read_text(encoding='utf-8'))
+    if data.get('bicim') != ELLE_BICIM:
+        raise ValueError(f"elle karar biçimi {data.get('bicim')!r}, beklenen {ELLE_BICIM!r}")
+    return {_elle_anahtar(r['tablo'], r['makale_id'], r['satir_no'], r['alan']) for r in data.get('reddet') or []}
+
+
+def birlestir(eslesen, mevcut, sema, denetle=None, elle_red=None):
     """eslesen: [kayıt]; mevcut: {tablo: [satır]}; sema: beklenen_sema() biçimi. Girdi değiştirilmez."""
     if denetle is None:
         from src.normal_iliski import satir_denetle as denetle
@@ -103,6 +120,10 @@ def birlestir(eslesen, mevcut, sema, denetle=None):
                                 'kanit_cumleler': [k.get('kanit_cumle') for _, k in liste]})
                 say[tablo]['celiski'] += 1
             continue
+        if _elle_anahtar(tablo, s.get('makale_id'), s.get('satir_no'), alan) in (elle_red or set()):
+            say['_elle']['reddedilen'] += 1
+            reddedilenler.append({**temel, 'neden': 'elle_red', 'onerilen': degerler})
+            continue
         if len(degerler) > 1:
             celiski.append({**temel, 'neden': 'farkli_degerler', 'mevcut': None, 'onerilen': degerler,
                             'kanit_cumleler': [k.get('kanit_cumle') for _, k in liste]})
@@ -119,6 +140,7 @@ def birlestir(eslesen, mevcut, sema, denetle=None):
         ozet[t] = {'mevcut_satir': len(mevcut.get(t) or []), 'toplam_satir': len(satirlar[t]),
                    'tamamlanan_alan': dict(tamamlanan[t]), 'yeni_satir': len(yeni[t]),
                    'celiski': say[t]['celiski'], 'red': say[t]['red'], 'tekrar_atlanan': say[t]['tekrar']}
+    ozet['elle_reddedilen'] = say['_elle']['reddedilen']
     ozet['makale_id_yok'] = sum(1 for r in reddedilenler if r['neden'] == 'makale_id_yok')
     ozet['kategori_disi_red'] = sum(1 for r in reddedilenler if r['neden'] == 'kategori_ya_da_varlik_id_yok')
     return {'iliski': {'satirlar': satirlar, 'ozet': ozet}, 'tamamlama': tamamlama, 'celiski': celiski,
@@ -140,6 +162,7 @@ def main(argv=None, baglanti_fabrikasi=None):
     kaynak.add_argument('--mevcut-iliski', help="normal_iliski JSON ('satirlar' anahtarlı)")
     ap.add_argument('--girdi', default=str(GIRDI))
     ap.add_argument('--cikti', default=str(CIKTI))
+    ap.add_argument('--elle-kararlar', default=str(ELLE_KARARLAR), help='yapılmayacak tamamlamalar (elle karar)')
     args = ap.parse_args(argv)
     eslesen = json.loads(Path(args.girdi).read_text(encoding='utf-8'))
     if args.mysql:
@@ -154,7 +177,7 @@ def main(argv=None, baglanti_fabrikasi=None):
     else:
         mevcut = json.loads(Path(args.mevcut_iliski).read_text(encoding='utf-8'))['satirlar']
     from src.normal_sema import beklenen_sema
-    sonuc = birlestir(eslesen, mevcut, beklenen_sema())
+    sonuc = birlestir(eslesen, mevcut, beklenen_sema()['tablolar'], elle_red=elle_kararlar_oku(args.elle_kararlar))
     yaz(sonuc, args.cikti)
     print(json.dumps(sonuc['ozet'], ensure_ascii=False, indent=1))
     return sonuc['ozet']

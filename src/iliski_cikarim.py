@@ -168,21 +168,49 @@ _IV_DEGIL_ONCESI = {'class', 'stage', 'grade', 'type', 'nyha', 'phase'}
 _PARENTERAL = re.compile(r'\b(?:parenteral|subcutaneous|intramuscular)\b|\bs\.c\.|\bi\.m\.', re.I)
 
 
-def _iv_destekli(kanit):
-    if _IV_UZUN.search(kanit):
-        return True
+def _iv_eslesmeleri(kanit):
+    spans = [m.span() for m in _IV_UZUN.finditer(kanit)]
     for m in _IV_KISA.finditer(kanit):
         onceki = re.findall(r'[A-Za-z]+', kanit[:m.start()])
         if not onceki or onceki[-1].lower() not in _IV_DEGIL_ONCESI:
-            return True
-    return False
+            spans.append(m.span())
+    return spans
 
 
+def _iv_destekli(kanit):
+    return bool(_iv_eslesmeleri(kanit))
+
+
+# Yol kodu -> kanıttaki destek kelimelerinin konumları.
 YOL_DESTEGI = {
-    'oral': lambda k: bool(_ORAL.search(k)),
-    'intravenous': _iv_destekli,
-    'parenteral': lambda k: bool(_PARENTERAL.search(k)),
+    'oral': lambda k: [m.span() for m in _ORAL.finditer(k)],
+    'intravenous': _iv_eslesmeleri,
+    'parenteral': lambda k: [m.span() for m in _PARENTERAL.finditer(k)],
 }
+_OLUMSUZ = re.compile(r'\b(?:not|without|non|cannot|unable|impossible)\b', re.I)
+_YAN_CUMLE_SINIRI = re.compile(r'[,;.()]')
+ROL_ARKA_PLAN_BAGLAMLARI = ('çalışma bulgusu', 'çalışma yöntemi', 'dışlama ölçütü')
+
+
+def _yan_cumle(metin, bas, son):
+    """(önce, sonra): destek kelimesinin yan cümlesinde (, ; . ( ) sınırları) kelimeden önceki ve sonraki metin.
+    Kısaltma noktaları (p.o., i.v.) kelimenin içinde kaldığından sınır sayılmaz."""
+    sol = 0
+    for m in _YAN_CUMLE_SINIRI.finditer(metin, 0, bas):
+        sol = m.end()
+    m = _YAN_CUMLE_SINIRI.search(metin, son)
+    return metin[sol:bas], metin[son:m.start() if m else len(metin)]
+
+
+def yol_durumu(kod, kanit):
+    """'destekli' | 'olumsuz' (her destek kelimesinin yan cümlesinde önünde ya da arkasında olumsuzluk) | 'yok'."""
+    destek = YOL_DESTEGI.get((kod or '').lower())
+    spans = destek(kanit) if destek else []
+    if not spans:
+        return 'yok'
+    if all(any(_OLUMSUZ.search(parca) for parca in _yan_cumle(kanit, b, s)) for b, s in spans):
+        return 'olumsuz'
+    return 'destekli'
 
 
 def _metin(d):
@@ -218,14 +246,17 @@ def dogrula_kayit(kayit, sayfa_metni):
             temiz[alan] = deger
             continue
         if alan == 'yol_kodu' and deger:
-            destek = YOL_DESTEGI.get(deger.lower())
-            if not destek or not destek(kanit):
-                notlar.append('alan_kanitta_yok:yol_kodu')
+            durum = yol_durumu(deger, kanit)
+            if durum != 'destekli':
+                notlar.append('yol_olumsuz' if durum == 'olumsuz' else 'alan_kanitta_yok:yol_kodu')
                 deger = None
         tr = kod_esle(alan, deger)
         if deger and tr is None:
             notlar.append(f'kod_gecersiz:{alan}')
         temiz[alan[:-len('_kodu')]] = tr
+    if temiz.get('rol') == 'arka plan' and temiz.get('baglam') not in ROL_ARKA_PLAN_BAGLAMLARI:
+        temiz['rol'] = None
+        notlar.append('rol_baglam_disi')
     return temiz, notlar
 
 

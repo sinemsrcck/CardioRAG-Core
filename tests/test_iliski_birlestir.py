@@ -1,4 +1,7 @@
 import copy
+import json
+import tempfile
+from pathlib import Path
 import unittest
 
 from src import iliski_birlestir as B
@@ -112,6 +115,19 @@ class IliskiBirlestirTest(unittest.TestCase):
         self.assertEqual(s['ozet']['makale_id_yok'], 1)
         self.assertEqual(s['ozet']['hastalik_tedavi']['yeni_satir'], 0)
         self.assertEqual([r['neden'] for r in s['reddedilenler']], ['makale_id_yok'])
+
+    def test_elle_red_uygulaniyor(self):
+        with tempfile.TemporaryDirectory() as d:
+            yol = Path(d) / 'elle.json'
+            yol.write_text(json.dumps({'bicim': 'iliski-elle-karar-v1', 'reddet': [
+                {'tablo': 'hastalik_tedavi', 'makale_id': 1, 'satir_no': 1, 'alan': 'doz', 'neden': 'test'}]}),
+                encoding='utf-8')
+            elle = B.elle_kararlar_oku(yol)
+        s = B.birlestir([_k(doz='100 mg', rol='incelenen')], _mevcut(), SEMA, elle_red=elle)
+        self.assertIsNone(self._r1(s)['doz'])
+        self.assertEqual(self._r1(s)['rol'], 'incelenen')
+        self.assertEqual(s['ozet']['elle_reddedilen'], 1)
+        self.assertEqual([t['alan'] for t in s['tamamlama']], ['rol'])
 
     def test_satir_sayisi_azalmiyor(self):
         mevcut = _mevcut()
