@@ -136,5 +136,128 @@ class IliskiNormalizeTest(unittest.TestCase):
                 self.assertTrue((cikti / f'{ad}.json').exists())
 
 
+    # --- elle sözlük kararları ----------------------------------------------
+    @staticmethod
+    def _kararlar(d, kararlar, yeni=()):
+        yol = Path(d) / 'kararlar.json'
+        yol.write_text(json.dumps({'bicim': N.KARAR_BICIMI, 'kararlar': kararlar, 'yeni_varliklar': list(yeni)},
+                                  ensure_ascii=False), encoding='utf-8')
+        return yol
+
+    @staticmethod
+    def _ortam(d, kayitlar):
+        d = Path(d)
+        kayit_yolu = d / 'kayit.json'
+        kayit_yolu.write_text(json.dumps(KAYIT, ensure_ascii=False), encoding='utf-8')
+        (d / 'girdi' / 'abc').mkdir(parents=True)
+        (d / 'girdi' / 'abc' / 'kayitlar.json').write_text(json.dumps(kayitlar, ensure_ascii=False), encoding='utf-8')
+        return kayit_yolu
+
+    YUZEY = {'tur': 'tedavi', 'anahtar': anahtar('ASA tablet'), 'yuzey_bicimi': 'ASA tablet',
+             'karar': 'yuzey_bicimi', 'varlik_id': 10}
+    YENI_KARAR = {'tur': 'tani', 'anahtar': anahtar('Holter monitoring'), 'yuzey_bicimi': 'Holter monitoring',
+                  'karar': 'yeni_varlik'}
+    YENI = {'tur': 'tani', 'id': 6, 'ad_en': 'Holter monitoring', 'ad_tr': 'Holter izlemi', 'tur_degeri': 'test'}
+
+    def test_karar_yuzey_mevcut_id(self):
+        with tempfile.TemporaryDirectory() as d:
+            kararlar = N.kararlar_oku(self._kararlar(d, [self.YUZEY]))
+        n = N.normalize_et([_k('tedavi', 'ASA tablet')], self.ix)
+        kalan, red = N.kararlari_uygula(n, kararlar)
+        self.assertEqual(red, [])
+        self.assertEqual((kalan[0]['varlik_id'], kalan[0]['eslesme_yolu']), (10, 'karar_yuzey'))
+        self.assertEqual(len(kalan[0]['kayit_kimligi']), 64)
+
+    def test_karar_yeni_varlik_id(self):
+        with tempfile.TemporaryDirectory() as d:
+            kararlar = N.kararlar_oku(self._kararlar(d, [self.YENI_KARAR], [self.YENI]))
+        kalan, _ = N.kararlari_uygula(N.normalize_et([_k('tani', 'Holter monitorings')], self.ix), kararlar)
+        self.assertEqual((kalan[0]['varlik_id'], kalan[0]['eslesme_yolu']), (6, 'karar_yeni'))
+
+    def test_karar_reddet_iliskiye_girmiyor(self):
+        karar = {'tur': 'tani', 'anahtar': anahtar('AF symptoms'), 'yuzey_bicimi': 'AF symptoms',
+                 'karar': 'reddet', 'neden': 'genel ifade'}
+        with tempfile.TemporaryDirectory() as d:
+            kayit_yolu = self._ortam(d, [_k('tani', 'AF symptoms'), _k('tedavi', 'Aspirin')])
+            o = N.calistir(Path(d) / 'girdi', kayit_yolu, kararlar_yolu=self._kararlar(d, [karar]))
+            cikti = Path(d) / 'girdi' / 'normalize'
+            eslesen = json.loads((cikti / 'eslesen.json').read_text(encoding='utf-8'))
+            red = json.loads((cikti / 'reddedilenler.json').read_text(encoding='utf-8'))
+            oneriler = json.loads((cikti / 'yeni_varlik_onerileri.json').read_text(encoding='utf-8'))
+        self.assertEqual([k['varlik_en'] for k in eslesen], ['Aspirin'])
+        self.assertEqual([r['neden'] for r in red], ['karar_reddet'])
+        self.assertEqual(oneriler, [])
+        self.assertEqual(o['karar_reddet'], 1)
+
+    def test_kayit_guncelle_bayragi(self):
+        with tempfile.TemporaryDirectory() as d:
+            kayit_yolu = self._ortam(d, [_k('tani', 'Holter monitoring')])
+            kararlar = self._kararlar(d, [self.YENI_KARAR], [self.YENI])
+            once = kayit_yolu.read_bytes()
+            o = N.calistir(Path(d) / 'girdi', kayit_yolu, kararlar_yolu=kararlar)
+            self.assertEqual(kayit_yolu.read_bytes(), once)
+            self.assertFalse(o['kayit_guncelleme']['yazildi'])
+            self.assertEqual(o['eslesme_yolu'], {'karar_yeni': 1})
+            N.calistir(Path(d) / 'girdi', kayit_yolu, kararlar_yolu=kararlar, kayit_guncelle=True)
+            tani = json.loads(kayit_yolu.read_text(encoding='utf-8'))['tani']
+        self.assertEqual(tani['son_id'], 6)
+        self.assertEqual(tani['varliklar'][-1], {'id': 6, 'anahtar': anahtar('Holter monitoring'),
+                                                 'ad_en': 'Holter monitoring', 'ad_tr': 'Holter izlemi',
+                                                 'icd10': None, 'tur': 'test'})
+
+    def test_sira_disi_id_hata(self):
+        with tempfile.TemporaryDirectory() as d:
+            kayit_yolu = self._ortam(d, [_k('tani', 'Holter monitoring')])
+            kararlar = self._kararlar(d, [self.YENI_KARAR], [dict(self.YENI, id=8)])
+            once = kayit_yolu.read_bytes()
+            with self.assertRaises(ValueError):
+                N.calistir(Path(d) / 'girdi', kayit_yolu, kararlar_yolu=kararlar, kayit_guncelle=True)
+            self.assertEqual(kayit_yolu.read_bytes(), once)
+            self.assertFalse((Path(d) / 'girdi' / 'normalize').exists())
+
+    def test_sozluk_cikti_yeni_varlik_ve_yuzey(self):
+        sozluk = self._sozluk(tedavi=[{'tedavi_id': 10, 'ad_en': 'Aspirin', 'ad_tr': 'Aspirin',
+                                       'yuzey_bicimleri': []}])
+        with tempfile.TemporaryDirectory() as d:
+            kayit_yolu = self._ortam(d, [
+                _k('tani', 'Holter monitoring', kanit='24-hour Holter monitoring was performed.'),
+                _k('tedavi', 'ASA tablet', kanit='Each ASA tablet contained 100 mg.')])
+            kararlar = self._kararlar(d, [self.YUZEY, self.YENI_KARAR], [self.YENI])
+            cikti = Path(d) / 'sozluk_yeni.json'
+            N.calistir(Path(d) / 'girdi', kayit_yolu, sozluk=sozluk, kararlar_yolu=kararlar, sozluk_cikti=cikti,
+                       sozluk_denetle=lambda data, icd10: [], icd10_kodlari=set())
+            yeni = json.loads(cikti.read_text(encoding='utf-8'))
+        tani = [v for v in yeni['tani'] if v.get('tani_id') == 6]
+        self.assertEqual(len(tani), 1)
+        self.assertEqual(tani[0]['yuzey_bicimleri'], ['Holter monitoring'])
+        self.assertEqual(len(tani[0]['kaynak_adaylar']), 1)
+        self.assertEqual((tani[0]['ad_tr'], tani[0]['tur']), ('Holter izlemi', 'test'))
+        self.assertEqual(yeni['tedavi'][0]['yuzey_bicimleri'], ['ASA tablet'])
+        self.assertEqual(sozluk['tedavi'][0]['yuzey_bicimleri'], [])   # girdi değişmez
+
+    def test_yeni_varlik_yuzey_ad_en_anahtarinda_bos_degil(self):
+        kayitlar = [dict(_k('tani', 'Holter monitorings', kanit='Holter monitorings were reviewed.'),
+                         kayit_kimligi='x', varlik_id=6, eslesme_yolu='karar_yeni'),
+                    dict(_k('tani', 'Holter monitorings', kanit='Holter monitorings were reviewed.'),
+                         kayit_kimligi='y', varlik_id=6, eslesme_yolu='karar_yeni')]
+        out, _ = N.sozluk_ciktisi(self._sozluk(), kayitlar, [self.YENI])
+        self.assertEqual(out['tani'][0]['yuzey_bicimleri'], ['Holter monitorings'])
+        with self.assertRaises(ValueError):
+            N.sozluk_ciktisi(self._sozluk(), [dict(kayitlar[0], kanit_cumle='yok')], [self.YENI])
+
+    def test_sozluk_dogrulama_basarisiz_kayit_degismiyor(self):
+        with tempfile.TemporaryDirectory() as d:
+            kayit_yolu = self._ortam(d, [_k('tani', 'Holter monitoring', kanit='Holter monitoring was used.')])
+            kararlar = self._kararlar(d, [self.YENI_KARAR], [self.YENI])
+            once = kayit_yolu.read_bytes()
+            cikti = Path(d) / 'sozluk_yeni.json'
+            with self.assertRaises(ValueError):
+                N.calistir(Path(d) / 'girdi', kayit_yolu, sozluk=self._sozluk(), kararlar_yolu=kararlar,
+                           kayit_guncelle=True, sozluk_cikti=cikti, sozluk_denetle=lambda data, icd10: ['hata'], icd10_kodlari=set())
+            self.assertEqual(kayit_yolu.read_bytes(), once)
+            self.assertFalse(cikti.exists())
+            self.assertFalse((Path(d) / 'girdi' / 'normalize').exists())
+
+
 if __name__ == '__main__':
     unittest.main()

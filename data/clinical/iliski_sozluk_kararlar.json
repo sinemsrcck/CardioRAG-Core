@@ -1,0 +1,4710 @@
+{
+ "bicim": "iliski-sozluk-karar-v1",
+ "aciklama": "iliski_normalize yeni_varlik_onerileri için sözlük kararları (4 Aralık 2026). Kararlar: yuzey_bicimi (mevcut varlığa bağla), yeni_varlik (kayıt defterine yeni ID), reddet (sözlüğe girmez).",
+ "yeni_varliklar": [
+  {
+   "tur": "tani",
+   "id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "id": 72,
+   "ad_en": "Long-standing persistent AF",
+   "ad_tr": "Uzun süreli persistan AF",
+   "tur_degeri": "tanı ölçütü / eşik"
+  },
+  {
+   "tur": "tani",
+   "id": 73,
+   "ad_en": "Atrial high-rate episodes",
+   "ad_tr": "Atriyal yüksek hızlı epizodlar",
+   "tur_degeri": "EKG / ritim izlemi"
+  },
+  {
+   "tur": "tani",
+   "id": 74,
+   "ad_en": "Apolipoprotein B",
+   "ad_tr": "Apolipoprotein B",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "id": 75,
+   "ad_en": "Carotid magnetic resonance imaging",
+   "ad_tr": "Karotis manyetik rezonans görüntüleme",
+   "tur_degeri": "görüntüleme"
+  },
+  {
+   "tur": "tani",
+   "id": 76,
+   "ad_en": "CHA2DS2-VASc score",
+   "ad_tr": "CHA2DS2-VASc skoru",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "id": 77,
+   "ad_en": "Femoral ultrasound",
+   "ad_tr": "Femoral ultrasonografi",
+   "tur_degeri": "görüntüleme"
+  },
+  {
+   "tur": "tani",
+   "id": 78,
+   "ad_en": "Framingham Risk Score",
+   "ad_tr": "Framingham risk skoru",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "id": 79,
+   "ad_en": "HAS-BLED score",
+   "ad_tr": "HAS-BLED skoru",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "id": 80,
+   "ad_en": "HbA1c",
+   "ad_tr": "HbA1c",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "id": 81,
+   "ad_en": "HbA1c/C-peptide ratio",
+   "ad_tr": "HbA1c/C-peptid oranı",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "id": 82,
+   "ad_en": "HEMORR2HAGES score",
+   "ad_tr": "HEMORR2HAGES skoru",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "id": 83,
+   "ad_en": "High-sensitivity cardiac troponin",
+   "ad_tr": "Yüksek duyarlıklı kardiyak troponin",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "id": 84,
+   "ad_en": "High-sensitivity CRP",
+   "ad_tr": "Yüksek duyarlıklı CRP",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "id": 85,
+   "ad_en": "Interleukin-6",
+   "ad_tr": "İnterlökin-6",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "id": 86,
+   "ad_en": "Lipoprotein(a)",
+   "ad_tr": "Lipoprotein(a)",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "id": 87,
+   "ad_en": "Metabolic panel",
+   "ad_tr": "Metabolik panel",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "id": 88,
+   "ad_en": "Neutrophil percentage",
+   "ad_tr": "Nötrofil yüzdesi",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "id": 89,
+   "ad_en": "Pre-test probability",
+   "ad_tr": "Test öncesi olasılık",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "id": 90,
+   "ad_en": "SCORE2",
+   "ad_tr": "SCORE2",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "id": 91,
+   "ad_en": "SYNTAX score",
+   "ad_tr": "SYNTAX skoru",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "id": 92,
+   "ad_en": "Thyroid function tests",
+   "ad_tr": "Tiroid fonksiyon testleri",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "id": 93,
+   "ad_en": "Transesophageal echocardiography",
+   "ad_tr": "Transözofageal ekokardiyografi",
+   "tur_degeri": "görüntüleme"
+  },
+  {
+   "tur": "tani",
+   "id": 94,
+   "ad_en": "Cardiac troponin",
+   "ad_tr": "Kardiyak troponin",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 85,
+   "ad_en": "P2Y12 inhibitors",
+   "ad_tr": "P2Y12 inhibitörleri",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 86,
+   "ad_en": "Amiodarone",
+   "ad_tr": "Amiodaron",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 87,
+   "ad_en": "Anti-allergic medication",
+   "ad_tr": "Antialerjik ilaç",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 88,
+   "ad_en": "Anti-anginal drugs",
+   "ad_tr": "Antianginal ilaçlar",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 89,
+   "ad_en": "Vitamin K antagonists",
+   "ad_tr": "K vitamini antagonistleri",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 90,
+   "ad_en": "Atenolol",
+   "ad_tr": "Atenolol",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 91,
+   "ad_en": "Atrioventricular junction ablation with biventricular pacing",
+   "ad_tr": "Biventriküler pacing ile atriyoventriküler bileşke ablasyonu",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "id": 92,
+   "ad_en": "Automated external defibrillation",
+   "ad_tr": "Otomatik eksternal defibrilasyon",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "id": 93,
+   "ad_en": "AV nodal blocking agents",
+   "ad_tr": "AV nodal blokaj yapan ilaçlar",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 94,
+   "ad_en": "Bare-metal stent",
+   "ad_tr": "Çıplak metal stent",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "id": 95,
+   "ad_en": "Cardiopulmonary resuscitation",
+   "ad_tr": "Kardiyopulmoner resüsitasyon",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "id": 96,
+   "ad_en": "Glycemic control",
+   "ad_tr": "Glisemik kontrol",
+   "tur_degeri": "yaşam tarzı / rehabilitasyon"
+  },
+  {
+   "tur": "tedavi",
+   "id": 97,
+   "ad_en": "Culprit-only PCI",
+   "ad_tr": "Yalnız suçlu lezyona PCI",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "id": 98,
+   "ad_en": "Dapagliflozin",
+   "ad_tr": "Dapagliflozin",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 99,
+   "ad_en": "Drug-eluting stent",
+   "ad_tr": "İlaç salınımlı stent",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "id": 100,
+   "ad_en": "Diltiazem",
+   "ad_tr": "Diltiazem",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 101,
+   "ad_en": "Antidiabetic medication",
+   "ad_tr": "Antidiyabetik ilaç",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 102,
+   "ad_en": "Dronedarone",
+   "ad_tr": "Dronedaron",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 103,
+   "ad_en": "Esmolol",
+   "ad_tr": "Esmolol",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 104,
+   "ad_en": "On-pump CABG",
+   "ad_tr": "Pompa destekli CABG",
+   "tur_degeri": "cerrahi"
+  },
+  {
+   "tur": "tedavi",
+   "id": 105,
+   "ad_en": "Fondaparinux",
+   "ad_tr": "Fondaparinuks",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 106,
+   "ad_en": "Glucocorticoid therapy",
+   "ad_tr": "Glukokortikoid tedavisi",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 107,
+   "ad_en": "Hybrid coronary revascularization",
+   "ad_tr": "Hibrit koroner revaskülarizasyon",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "id": 108,
+   "ad_en": "Intra-aortic balloon pump",
+   "ad_tr": "İntraaortik balon pompası",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "id": 109,
+   "ad_en": "Impella CP",
+   "ad_tr": "Impella CP",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "id": 110,
+   "ad_en": "Mechanical circulatory support",
+   "ad_tr": "Mekanik dolaşım desteği",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "id": 111,
+   "ad_en": "Metoprolol",
+   "ad_tr": "Metoprolol",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "id": 112,
+   "ad_en": "Percutaneous left atrial appendage occlusion",
+   "ad_tr": "Perkütan sol atriyal apendiks kapatma",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "id": 113,
+   "ad_en": "Plain old balloon angioplasty",
+   "ad_tr": "Düz balon anjiyoplasti",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "id": 114,
+   "ad_en": "Sirolimus-eluting stent",
+   "ad_tr": "Sirolimus salınımlı stent",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "id": 115,
+   "ad_en": "Verapamil",
+   "ad_tr": "Verapamil",
+   "tur_degeri": "ilaç"
+  }
+ ],
+ "kararlar": [
+  {
+   "tur": "semptom",
+   "anahtar": "acute chest pain",
+   "yuzey_bicimi": "acute chest pain",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 3,
+   "varlik_ad_en": "Chest pain"
+  },
+  {
+   "tur": "semptom",
+   "anahtar": "af symptom",
+   "yuzey_bicimi": "AF symptoms",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "genel ifade; tek başına varlık değil"
+  },
+  {
+   "tur": "semptom",
+   "anahtar": "angina pectoris",
+   "yuzey_bicimi": "angina pectoris",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "hastalık olarak sözlükte (hastalik 8); 3 Aralık kararı"
+  },
+  {
+   "tur": "semptom",
+   "anahtar": "asymptomatic",
+   "yuzey_bicimi": "asymptomatic",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "3 Aralık kararı: sözlüğe girmez"
+  },
+  {
+   "tur": "semptom",
+   "anahtar": "bleeding",
+   "yuzey_bicimi": "bleeding",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "komplikasyon/kontrendikasyon; semptom değil"
+  },
+  {
+   "tur": "semptom",
+   "anahtar": "cognitive impairment",
+   "yuzey_bicimi": "cognitive impairment",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "sonuç ölçütü; sonuc tablosuna ait (Sinem)"
+  },
+  {
+   "tur": "semptom",
+   "anahtar": "ischemic symptom",
+   "yuzey_bicimi": "ischemic symptoms",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "reddet",
+   "neden": "3 Aralık kararı: sözlüğe girmez"
+  },
+  {
+   "tur": "semptom",
+   "anahtar": "pain",
+   "yuzey_bicimi": "pain",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "genel ifade; tek başına varlık değil"
+  },
+  {
+   "tur": "semptom",
+   "anahtar": "refractory angina",
+   "yuzey_bicimi": "refractory angina",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 1,
+   "varlik_ad_en": "Angina"
+  },
+  {
+   "tur": "semptom",
+   "anahtar": "stable chest pain",
+   "yuzey_bicimi": "stable chest pain",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 3,
+   "varlik_ad_en": "Chest pain"
+  },
+  {
+   "tur": "semptom",
+   "anahtar": "symptom",
+   "yuzey_bicimi": "symptoms",
+   "kayit_sayisi": 4,
+   "makale_idler": [
+    "JAMA-2025-333-329",
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "reddet",
+   "neden": "3 Aralık kararı: sözlüğe girmez"
+  },
+  {
+   "tur": "semptom",
+   "anahtar": "“stable” anginal symptom",
+   "yuzey_bicimi": "“stable” anginal symptoms",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 2,
+   "varlik_ad_en": "Angina symptoms"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "1 hour delta troponin level",
+   "yuzey_bicimi": "1 hour delta troponin levels",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "12lead electrocardiography",
+   "yuzey_bicimi": "12lead electrocardiography",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 24,
+   "varlik_ad_en": "Electrocardiography"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "2% or greater per year",
+   "yuzey_bicimi": "2% or greater per year",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "eşik/ölçüt değeri; varlık değil (olcut alanına ait)"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "3a, paroxysmal",
+   "yuzey_bicimi": "3a, paroxysmal",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 41,
+   "varlik_ad_en": "Paroxysmal AF"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "3c, long standing persistent af",
+   "yuzey_bicimi": "3C, long-standing persistent AF",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 72,
+   "ad_en": "Long-standing persistent AF",
+   "ad_tr": "Uzun süreli persistan AF",
+   "tur_degeri": "tanı ölçütü / eşik"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "3c, persistent af",
+   "yuzey_bicimi": "3C, persistent AF",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 44,
+   "varlik_ad_en": "Persistent AF"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "3d",
+   "yuzey_bicimi": "3d",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 59,
+   "varlik_ad_en": "AF stage 3d"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "5 15% range",
+   "yuzey_bicimi": "5–15% range",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "eşik/ölçüt değeri; varlık değil (olcut alanına ait)"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "<18ng / l (99th url)",
+   "yuzey_bicimi": "<18ng / l (99th URL)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 2,
+   "varlik_ad_en": "99th percentile upper reference limit"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "a change of >20% in the hs troponin value",
+   "yuzey_bicimi": "a change of >20% in the HS troponin value",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 68,
+   "varlik_ad_en": "Rise or fall in troponin"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "a higher rate of change",
+   "yuzey_bicimi": "a higher rate of change",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "reddet",
+   "neden": "genel ifade; tek başına varlık değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "absence of cac",
+   "yuzey_bicimi": "absence of CAC",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 8,
+   "varlik_ad_en": "Coronary artery calcium (CAC) scoring"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "additional testing",
+   "yuzey_bicimi": "additional testing",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "genel ifade; tek başına varlık değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "af",
+   "yuzey_bicimi": "AF",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "reddet",
+   "neden": "hastalık; ilgili tablo makale_hastalik"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "agatston score",
+   "yuzey_bicimi": "Agatston scores",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 8,
+   "varlik_ad_en": "Coronary artery calcium (CAC) scoring"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "ahres",
+   "yuzey_bicimi": "AHREs",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 73,
+   "ad_en": "Atrial high-rate episodes",
+   "ad_tr": "Atriyal yüksek hızlı epizodlar",
+   "tur_degeri": "EKG / ritim izlemi"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "an increase or decrease in the troponin value",
+   "yuzey_bicimi": "an increase or decrease in the troponin value",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 68,
+   "varlik_ad_en": "Rise or fall in troponin"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "apolipoprotein b (apob)",
+   "yuzey_bicimi": "Apolipoprotein-B (ApoB)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 74,
+   "ad_en": "Apolipoprotein B",
+   "ad_tr": "Apolipoprotein B",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "arrival and 3rd hour troponin value",
+   "yuzey_bicimi": "arrival and 3rd hour troponin value",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 69,
+   "varlik_ad_en": "Serial troponin measurement"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "cac",
+   "yuzey_bicimi": "CAC",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 8,
+   "varlik_ad_en": "Coronary artery calcium (CAC) scoring"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "cac drs",
+   "yuzey_bicimi": "CAC-DRS",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 8,
+   "varlik_ad_en": "Coronary artery calcium (CAC) scoring"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "cac imaging",
+   "yuzey_bicimi": "CAC imaging",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 8,
+   "varlik_ad_en": "Coronary artery calcium (CAC) scoring"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "cacs",
+   "yuzey_bicimi": "CACS",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 8,
+   "varlik_ad_en": "Coronary artery calcium (CAC) scoring"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "cardiac computed tomography",
+   "yuzey_bicimi": "cardiac computed tomography",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 17,
+   "varlik_ad_en": "Computed tomography"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "cardiac stress testing",
+   "yuzey_bicimi": "cardiac stress testing",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 55,
+   "varlik_ad_en": "Stress test"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "carotid magnetic resonance",
+   "yuzey_bicimi": "carotid magnetic resonance",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 75,
+   "ad_en": "Carotid magnetic resonance imaging",
+   "ad_tr": "Karotis manyetik rezonans görüntüleme",
+   "tur_degeri": "görüntüleme"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "carotid plaque",
+   "yuzey_bicimi": "carotid plaques",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "reddet",
+   "neden": "bulgu; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "carotid ultrasound examination",
+   "yuzey_bicimi": "carotid ultrasound examinations",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 12,
+   "varlik_ad_en": "Carotid Doppler ultrasonography"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "cas",
+   "yuzey_bicimi": "CAS",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "reddet",
+   "neden": "hastalık; ilgili tablo makale_hastalik"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "ccta perfusion",
+   "yuzey_bicimi": "CCTA perfusion",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 42,
+   "varlik_ad_en": "Perfusion CCTA"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "cha2ds2 vasc score",
+   "yuzey_bicimi": "CHA2DS2-VASc score",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 76,
+   "ad_en": "CHA2DS2-VASc score",
+   "ad_tr": "CHA2DS2-VASc skoru",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "cha2ds2 vasc ≥2",
+   "yuzey_bicimi": "CHA2DS2-VASc ≥2",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 76,
+   "ad_en": "CHA2DS2-VASc score",
+   "ad_tr": "CHA2DS2-VASc skoru",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "change in delta hs troponin i level",
+   "yuzey_bicimi": "change in delta HS troponin I levels",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "change of hs troponin i",
+   "yuzey_bicimi": "change of HS Troponin-I",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "chronic or repetitive mismatch between supply and demand of myocardial oxygen",
+   "yuzey_bicimi": "chronic or repetitive mismatch between supply and demand of myocardial oxygen",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "hastalık tanımı; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "clinical evaluation",
+   "yuzey_bicimi": "clinical evaluation",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "genel ifade; tek başına varlık değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "consumer wearable devices (eg, smartwatches)",
+   "yuzey_bicimi": "consumer wearable devices (eg, smartwatches)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 58,
+   "varlik_ad_en": "Wearable devices"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "coronary artery calcium (cac) data from ccta",
+   "yuzey_bicimi": "coronary artery calcium (CAC) data from CCTA",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 8,
+   "varlik_ad_en": "Coronary artery calcium (CAC) scoring"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "coronary artery disease (cad)",
+   "yuzey_bicimi": "coronary artery disease (CAD)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "reddet",
+   "neden": "hastalık; ilgili tablo makale_hastalik"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "coronary flow velocity reserve in the left anterior descending coronary artery (cfvr lad)",
+   "yuzey_bicimi": "coronary flow velocity reserve in the left anterior descending coronary artery (CFVR-LAD)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 62,
+   "varlik_ad_en": "Coronary flow reserve"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "coronary stenosis",
+   "yuzey_bicimi": "coronary stenosis",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "hastalık; ilgili tablo makale_hastalik"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "ct ffr",
+   "yuzey_bicimi": "CT-FFR",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 28,
+   "varlik_ad_en": "CT-derived fractional flow reserve"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "ct mpi",
+   "yuzey_bicimi": "CT-MPI",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 42,
+   "varlik_ad_en": "Perfusion CCTA"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "defects in tracer uptake",
+   "yuzey_bicimi": "defects in tracer uptake",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "bulgu; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "delta hs between 0 3 hours troponin i",
+   "yuzey_bicimi": "delta HS between 0-3 hours troponin I",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 18,
+   "varlik_ad_en": "Delta hs-troponin I >148.3%"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "delta hs between 1 3 hours troponin i",
+   "yuzey_bicimi": "delta HS between 1-3 hours troponin I",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 19,
+   "varlik_ad_en": "Delta hs-troponin I >47.2%"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "delta hs troponin i",
+   "yuzey_bicimi": "delta HS troponin I",
+   "kayit_sayisi": 6,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "delta hs troponin i (0 1h)",
+   "yuzey_bicimi": "delta HS troponin I (0-1h)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "delta hs troponin i (0 3h)",
+   "yuzey_bicimi": "delta HS troponin I (0-3h)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "delta hs troponin i (0h 1h)",
+   "yuzey_bicimi": "delta HS troponin I (0h-1h)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "delta hs troponin i (0h 3h)",
+   "yuzey_bicimi": "delta HS troponin I (0h-3h)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "delta hs troponin i (1 3h)",
+   "yuzey_bicimi": "delta HS troponin I (1-3h)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "delta hs troponin i (1h 3h)",
+   "yuzey_bicimi": "delta HS troponin I (1h-3h)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "delta hs troponin i 0 1h",
+   "yuzey_bicimi": "delta HS troponin I 0-1h",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "delta hs troponin i 0 3h",
+   "yuzey_bicimi": "delta HS troponin I 0-3h",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "delta hs troponin i >20%",
+   "yuzey_bicimi": "delta HS troponin I >20%",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "delta hs troponin i level",
+   "yuzey_bicimi": "delta HS troponin I levels",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "dm",
+   "yuzey_bicimi": "DM",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 63,
+   "varlik_ad_en": "Diabetes mellitus study definition"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "ecg change",
+   "yuzey_bicimi": "ECG changes",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 24,
+   "varlik_ad_en": "Electrocardiography"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "ecg correlation",
+   "yuzey_bicimi": "ECG correlation",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 24,
+   "varlik_ad_en": "Electrocardiography"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "ecg finding",
+   "yuzey_bicimi": "ECG findings",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 24,
+   "varlik_ad_en": "Electrocardiography"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "ecg patch monitor",
+   "yuzey_bicimi": "ECG patch monitor",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 22,
+   "varlik_ad_en": "ECG patch monitoring"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "electrocardiogram",
+   "yuzey_bicimi": "electrocardiogram",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 24,
+   "varlik_ad_en": "Electrocardiography"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "electrocardiogram (ecg) monitoring",
+   "yuzey_bicimi": "electrocardiogram (ECG) monitoring",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 24,
+   "varlik_ad_en": "Electrocardiography"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "elr",
+   "yuzey_bicimi": "ELR",
+   "kayit_sayisi": 9,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 64,
+   "varlik_ad_en": "Eosinophil-to-lymphocyte ratio"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "elr >0.112",
+   "yuzey_bicimi": "ELR >0.112",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 64,
+   "varlik_ad_en": "Eosinophil-to-lymphocyte ratio"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "elr ≤ 0.112",
+   "yuzey_bicimi": "ELR ≤ 0.112",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 64,
+   "varlik_ad_en": "Eosinophil-to-lymphocyte ratio"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "emergency coronarography",
+   "yuzey_bicimi": "emergency coronarography",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 14,
+   "varlik_ad_en": "Coronary angiography"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "estimated risk of stroke and thromboembolic events of 2% or greater per year",
+   "yuzey_bicimi": "estimated risk of stroke and thromboembolic events of 2% or greater per year",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "eşik/ölçüt değeri; varlık değil (olcut alanına ait)"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "exercize ecg finding",
+   "yuzey_bicimi": "exercise ECG findings",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 25,
+   "varlik_ad_en": "Exercise ECG"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "femoral ultrasound [us]",
+   "yuzey_bicimi": "femoral ultrasound [US]",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 77,
+   "ad_en": "Femoral ultrasound",
+   "ad_tr": "Femoral ultrasonografi",
+   "tur_degeri": "görüntüleme"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "ffr and similar indexe",
+   "yuzey_bicimi": "FFR and similar indexes",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 26,
+   "varlik_ad_en": "Fractional flow reserve"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "ffr assessment",
+   "yuzey_bicimi": "FFR assessment",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 26,
+   "varlik_ad_en": "Fractional flow reserve"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "first troponin value <18ng / l (<99th url)",
+   "yuzey_bicimi": "first troponin value <18ng / l (<99th URL)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 2,
+   "varlik_ad_en": "99th percentile upper reference limit"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "framingham risk score (frs)",
+   "yuzey_bicimi": "Framingham Risk Score (FRS)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 78,
+   "ad_en": "Framingham Risk Score",
+   "ad_tr": "Framingham risk skoru",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "freedom from at >30 s",
+   "yuzey_bicimi": "Freedom from AT >30 s",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "sonuç ölçütü; sonuc tablosuna ait (Sinem)"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "functional imaging",
+   "yuzey_bicimi": "functional imaging",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "genel ifade; tek başına varlık değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "functional information",
+   "yuzey_bicimi": "functional information",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "genel ifade; tek başına varlık değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "global clinical risk assessment",
+   "yuzey_bicimi": "global clinical risk assessment",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "genel ifade; tek başına varlık değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "has bled",
+   "yuzey_bicimi": "HAS-BLED",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 79,
+   "ad_en": "HAS-BLED score",
+   "ad_tr": "HAS-BLED skoru",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "hba1c",
+   "yuzey_bicimi": "HbA1c",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 80,
+   "ad_en": "HbA1c",
+   "ad_tr": "HbA1c",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "hba1c value",
+   "yuzey_bicimi": "HbA1c value",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 80,
+   "ad_en": "HbA1c",
+   "ad_tr": "HbA1c",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "hcr",
+   "yuzey_bicimi": "HCR",
+   "kayit_sayisi": 3,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 81,
+   "ad_en": "HbA1c/C-peptide ratio",
+   "ad_tr": "HbA1c/C-peptid oranı",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "hcr rate",
+   "yuzey_bicimi": "HCR rate",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 81,
+   "ad_en": "HbA1c/C-peptide ratio",
+   "ad_tr": "HbA1c/C-peptid oranı",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "hcr value",
+   "yuzey_bicimi": "HCR value",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 81,
+   "ad_en": "HbA1c/C-peptide ratio",
+   "ad_tr": "HbA1c/C-peptid oranı",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "hemorr2hage",
+   "yuzey_bicimi": "HEMORR2HAGES",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 82,
+   "ad_en": "HEMORR2HAGES score",
+   "ad_tr": "HEMORR2HAGES skoru",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "hf decompensation in past 4 week",
+   "yuzey_bicimi": "HF decompensation in past 4 weeks",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "hasta grubu/dışlama özelliği; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "high resolution ultrasound device",
+   "yuzey_bicimi": "high-resolution ultrasound device",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 57,
+   "varlik_ad_en": "Ultrasound"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "high sensitive cardiac troponin (hs ctn) level",
+   "yuzey_bicimi": "high sensitive cardiac troponin (hs-cTn) levels",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 83,
+   "ad_en": "High-sensitivity cardiac troponin",
+   "ad_tr": "Yüksek duyarlıklı kardiyak troponin",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "high sensitivity crp (hscrp)",
+   "yuzey_bicimi": "high-sensitivity CRP (HsCRP)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 84,
+   "ad_en": "High-sensitivity CRP",
+   "ad_tr": "Yüksek duyarlıklı CRP",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "hs troponin i",
+   "yuzey_bicimi": "HS troponin I",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 83,
+   "ad_en": "High-sensitivity cardiac troponin",
+   "ad_tr": "Yüksek duyarlıklı kardiyak troponin",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "hs troponin i level",
+   "yuzey_bicimi": "HS troponin I level",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 83,
+   "ad_en": "High-sensitivity cardiac troponin",
+   "ad_tr": "Yüksek duyarlıklı kardiyak troponin",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "hypercholesterolemia",
+   "yuzey_bicimi": "hypercholesterolemia",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 36,
+   "varlik_ad_en": "LDL cholesterol >130 mg/dL"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "hypertension",
+   "yuzey_bicimi": "hypertension",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 1,
+   "varlik_ad_en": "Blood pressure ≥140/90 mmHg"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "ica",
+   "yuzey_bicimi": "ICA",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 14,
+   "varlik_ad_en": "Coronary angiography"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "imaging",
+   "yuzey_bicimi": "imaging",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "genel ifade; tek başına varlık değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "implantable monitor",
+   "yuzey_bicimi": "implantable monitor",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 31,
+   "varlik_ad_en": "Implantable loop recorder"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "increased intima media thickness",
+   "yuzey_bicimi": "increased intima-media thickness",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "reddet",
+   "neden": "bulgu; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "interleukin 6 (il 6)",
+   "yuzey_bicimi": "Interleukin-6 (IL-6)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 85,
+   "ad_en": "Interleukin-6",
+   "ad_tr": "İnterlökin-6",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "ischemic event",
+   "yuzey_bicimi": "Ischemic event",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "reddet",
+   "neden": "sonuç ölçütü; sonuc tablosuna ait (Sinem)"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "left ventricular ejection fraction 35% or less",
+   "yuzey_bicimi": "left ventricular ejection fraction 35% or less",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "hasta grubu eşiği; varlık değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "level of detection value",
+   "yuzey_bicimi": "level of detection value",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "reddet",
+   "neden": "eşik/ölçüt değeri; varlık değil (olcut alanına ait)"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "lipoprotein(a) (lpa)",
+   "yuzey_bicimi": "Lipoprotein(a) (Lpa)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 86,
+   "ad_en": "Lipoprotein(a)",
+   "ad_tr": "Lipoprotein(a)",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "logistic regression",
+   "yuzey_bicimi": "Logistic regression",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "reddet",
+   "neden": "istatistik yöntemi; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "longstanding persistent",
+   "yuzey_bicimi": "longstanding persistent",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 72,
+   "ad_en": "Long-standing persistent AF",
+   "ad_tr": "Uzun süreli persistan AF",
+   "tur_degeri": "tanı ölçütü / eşik"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "metabolic panel",
+   "yuzey_bicimi": "metabolic panel",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 87,
+   "ad_en": "Metabolic panel",
+   "ad_tr": "Metabolik panel",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "mild mitral stenosis",
+   "yuzey_bicimi": "mild mitral stenosis",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 66,
+   "varlik_ad_en": "Mitral valve gradient <5 mmHg"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "models of artificial neural network",
+   "yuzey_bicimi": "models of artificial neural networks",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "reddet",
+   "neden": "istatistik yöntemi; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "neu%",
+   "yuzey_bicimi": "Neu%",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 88,
+   "ad_en": "Neutrophil percentage",
+   "ad_tr": "Nötrofil yüzdesi",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "new york heart association class greater than 2",
+   "yuzey_bicimi": "New York Heart Association class greater than 2",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "hasta grubu (NYHA sınıfı); tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "new york heart association class iii or iv hf",
+   "yuzey_bicimi": "New York Heart Association class III or IV HF",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "hasta grubu (NYHA sınıfı); tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "non invasive stress imaging test",
+   "yuzey_bicimi": "non-invasive stress imaging test",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 55,
+   "varlik_ad_en": "Stress test"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "non obstructive cad",
+   "yuzey_bicimi": "non-obstructive CAD",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "hastalık; ilgili tablo makale_hastalik"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "nuclear imaging",
+   "yuzey_bicimi": "nuclear imaging",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 39,
+   "varlik_ad_en": "Myocardial perfusion imaging with SPECT"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "peak systolic velocity (psv)",
+   "yuzey_bicimi": "peak systolic velocity (PSV)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 32,
+   "varlik_ad_en": "Internal carotid artery PSV ≥230 cm/s"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "percentage change at the 3rd hour",
+   "yuzey_bicimi": "percentage change at the 3rd hour",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "percentage change in hs troponin i at the 1st hour",
+   "yuzey_bicimi": "percentage change in HS troponin I at the 1st hour",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 71,
+   "ad_en": "Delta hs-troponin I",
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "persistent af >6 mo",
+   "yuzey_bicimi": "Persistent AF >6 mo",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 44,
+   "varlik_ad_en": "Persistent AF"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "plaque assessment",
+   "yuzey_bicimi": "plaque assessment",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "genel ifade; tek başına varlık değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "plr",
+   "yuzey_bicimi": "PLR",
+   "kayit_sayisi": 5,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 67,
+   "varlik_ad_en": "Platelet-to-lymphocyte ratio"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "pre test probability (ptp) of obstructive cad",
+   "yuzey_bicimi": "pre-test probability (PTP) of obstructive CAD",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 89,
+   "ad_en": "Pre-test probability",
+   "ad_tr": "Test öncesi olasılık",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "pre test probability and clinical likelihood of cad",
+   "yuzey_bicimi": "pre-test probability and clinical likelihood of CAD",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 89,
+   "ad_en": "Pre-test probability",
+   "ad_tr": "Test öncesi olasılık",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "receiver operating characteristic (roc) analyse",
+   "yuzey_bicimi": "receiver operating characteristic (ROC) analyses",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "reddet",
+   "neden": "istatistik yöntemi; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "receiver operating characteristic (roc) curve analysis",
+   "yuzey_bicimi": "receiver operating characteristic (ROC) curve analysis",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCPSP-2020-30-9",
+    "TK-2025-113377"
+   ],
+   "karar": "reddet",
+   "neden": "istatistik yöntemi; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "recurrence of af >15 s",
+   "yuzey_bicimi": "Recurrence of AF >15 s",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "sonuç ölçütü; sonuc tablosuna ait (Sinem)"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "recurrence within 1 wk of direct current cardioversion",
+   "yuzey_bicimi": "recurrence within 1 wk of direct current cardioversion",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "hasta grubu özelliği; varlık değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "recurrent af ≥3 min",
+   "yuzey_bicimi": "Recurrent AF ≥3 min",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "sonuç ölçütü; sonuc tablosuna ait (Sinem)"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "resting ecg change",
+   "yuzey_bicimi": "resting ECG changes",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 24,
+   "varlik_ad_en": "Electrocardiography"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "resting heart rate",
+   "yuzey_bicimi": "resting heart rates",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "tedavi hedefi; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "roc analysis",
+   "yuzey_bicimi": "ROC analysis",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "reddet",
+   "neden": "istatistik yöntemi; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "roc curve analysis",
+   "yuzey_bicimi": "ROC curve analysis",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "reddet",
+   "neden": "istatistik yöntemi; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "roc curve for elr",
+   "yuzey_bicimi": "ROC curve for ELR",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "reddet",
+   "neden": "istatistik yöntemi; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "roc curve for neu%",
+   "yuzey_bicimi": "ROC curve for Neu%",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "reddet",
+   "neden": "istatistik yöntemi; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "roc curve for plr",
+   "yuzey_bicimi": "ROC curve for PLR",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "reddet",
+   "neden": "istatistik yöntemi; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "score2 older persons (score2 op)",
+   "yuzey_bicimi": "SCORE2–Older Persons (SCORE2-OP)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 90,
+   "ad_en": "SCORE2",
+   "ad_tr": "SCORE2",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "second troponin sample",
+   "yuzey_bicimi": "second troponin sample",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 69,
+   "varlik_ad_en": "Serial troponin measurement"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "serial measurement",
+   "yuzey_bicimi": "serial measurements",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 69,
+   "varlik_ad_en": "Serial troponin measurement"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "single photon emission computed tomography (spect)",
+   "yuzey_bicimi": "single-photon-emission computed tomography (SPECT)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 39,
+   "varlik_ad_en": "Myocardial perfusion imaging with SPECT"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "single photon emission computed tomography (spect) imaging",
+   "yuzey_bicimi": "single photon emission computed tomography (SPECT) imaging",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 39,
+   "varlik_ad_en": "Myocardial perfusion imaging with SPECT"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "spect",
+   "yuzey_bicimi": "SPECT",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 39,
+   "varlik_ad_en": "Myocardial perfusion imaging with SPECT"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "st segment elevation in their ecg",
+   "yuzey_bicimi": "ST segment elevation in their ECG",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "reddet",
+   "neden": "EKG bulgusu (dışlama ölçütü); tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "stage 1",
+   "yuzey_bicimi": "stage 1",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 49,
+   "varlik_ad_en": "AF stage 1 (at risk)"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "stage 2",
+   "yuzey_bicimi": "stage 2",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 50,
+   "varlik_ad_en": "AF stage 2 (pre-AF)"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "stage 2, preaf",
+   "yuzey_bicimi": "stage 2, preAF",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 50,
+   "varlik_ad_en": "AF stage 2 (pre-AF)"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "stage 3",
+   "yuzey_bicimi": "stage 3",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 51,
+   "varlik_ad_en": "AF stage 3"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "stage 4",
+   "yuzey_bicimi": "stage 4",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 52,
+   "varlik_ad_en": "AF stage 4 (permanent AF)"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "stenosis of ≥ 70%",
+   "yuzey_bicimi": "Stenosis of ≥ 70%",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 60,
+   "varlik_ad_en": "Carotid artery stenosis ≥70%"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "syntax ii based strategy",
+   "yuzey_bicimi": "SYNTAX II-based strategy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "tedavi seçim stratejisi; tanı yöntemi değil"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "syntax score",
+   "yuzey_bicimi": "SYNTAX score",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 91,
+   "ad_en": "SYNTAX score",
+   "ad_tr": "SYNTAX skoru",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "syntax score ii",
+   "yuzey_bicimi": "SYNTAX score II",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 91,
+   "ad_en": "SYNTAX score",
+   "ad_tr": "SYNTAX skoru",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "the systematic coronary risk evaluation 2 (score2)",
+   "yuzey_bicimi": "The Systematic Coronary Risk Evaluation 2 (SCORE2)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 90,
+   "ad_en": "SCORE2",
+   "ad_tr": "SCORE2",
+   "tur_degeri": "risk / prognoz skoru"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "third hour cut off value",
+   "yuzey_bicimi": "third hour cut-off value",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "reddet",
+   "neden": "eşik/ölçüt değeri; varlık değil (olcut alanına ait)"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "thyroid function",
+   "yuzey_bicimi": "thyroid function",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 92,
+   "ad_en": "Thyroid function tests",
+   "ad_tr": "Tiroid fonksiyon testleri",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "time to recurrence of at >30 s",
+   "yuzey_bicimi": "Time to recurrence of AT >30 s",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "sonuç ölçütü; sonuc tablosuna ait (Sinem)"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "transesophageal echocardiogram",
+   "yuzey_bicimi": "transesophageal echocardiogram",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 93,
+   "ad_en": "Transesophageal echocardiography",
+   "ad_tr": "Transözofageal ekokardiyografi",
+   "tur_degeri": "görüntüleme"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "troponin i",
+   "yuzey_bicimi": "Troponin I",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 94,
+   "ad_en": "Cardiac troponin",
+   "ad_tr": "Kardiyak troponin",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "troponin measurement interval",
+   "yuzey_bicimi": "troponin measurement intervals",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 69,
+   "varlik_ad_en": "Serial troponin measurement"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "troponin t",
+   "yuzey_bicimi": "Troponin T",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 94,
+   "ad_en": "Cardiac troponin",
+   "ad_tr": "Kardiyak troponin",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tani",
+   "anahtar": "troponin value",
+   "yuzey_bicimi": "troponin value",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 94,
+   "ad_en": "Cardiac troponin",
+   "ad_tr": "Kardiyak troponin",
+   "tur_degeri": "laboratuvar / biyobelirteç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "1 stage percutaneous coronary intervention (1s pci)",
+   "yuzey_bicimi": "1-stage percutaneous coronary intervention (1S-PCI)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 55,
+   "varlik_ad_en": "Percutaneous coronary intervention"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "a complete revascularization",
+   "yuzey_bicimi": "a complete revascularization",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 20,
+   "varlik_ad_en": "Complete revascularization strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "a p2y12 inhibitor",
+   "yuzey_bicimi": "a P2Y12 inhibitor",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 85,
+   "ad_en": "P2Y12 inhibitors",
+   "ad_tr": "P2Y12 inhibitörleri",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "aad",
+   "yuzey_bicimi": "AAD",
+   "kayit_sayisi": 7,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 3,
+   "varlik_ad_en": "Antiarrhythmic drugs"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "ablation",
+   "yuzey_bicimi": "ablation",
+   "kayit_sayisi": 23,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 16,
+   "varlik_ad_en": "Catheter ablation"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "ablation + aad",
+   "yuzey_bicimi": "Ablation + AAD",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "birleşik kol; bileşenleri ayrı varlıklarda var"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "access to emergency medical service",
+   "yuzey_bicimi": "access to emergency medical services",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "sağlık politikası önerisi; tedavi değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "ace i, arb",
+   "yuzey_bicimi": "ACE I, ARB",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "reddet",
+   "neden": "Sinem kararı (4 Ara): ACE I ve ARB birlikte raporlanmış; tek ilaç grubuna bağlanmaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "amiodarone",
+   "yuzey_bicimi": "amiodarone",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 86,
+   "ad_en": "Amiodarone",
+   "ad_tr": "Amiodaron",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "an early revascularization",
+   "yuzey_bicimi": "an early revascularization",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 61,
+   "varlik_ad_en": "Revascularization strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "an initial strategy of pci",
+   "yuzey_bicimi": "an initial strategy of PCI",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 55,
+   "varlik_ad_en": "Percutaneous coronary intervention"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "an invasive approach",
+   "yuzey_bicimi": "an invasive approach",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 43,
+   "varlik_ad_en": "Invasive strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "angiographyguided strategy",
+   "yuzey_bicimi": "angiographyguided strategy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "Sinem kararı (4 Ara): karşılaştırma kolu; doğrudan PCI ile eşleştirilmez"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "anti allergic medication",
+   "yuzey_bicimi": "anti-allergic medication",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 87,
+   "ad_en": "Anti-allergic medication",
+   "ad_tr": "Antialerjik ilaç",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "anti anginal medication",
+   "yuzey_bicimi": "anti-anginal medications",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 88,
+   "ad_en": "Anti-anginal drugs",
+   "ad_tr": "Antianginal ilaçlar",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "anti inflammatory drug",
+   "yuzey_bicimi": "Anti-Inflammatory Drugs",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 2,
+   "varlik_ad_en": "Anti-inflammatory treatment"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "anti inflammatory therapy",
+   "yuzey_bicimi": "anti-inflammatory therapy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 2,
+   "varlik_ad_en": "Anti-inflammatory treatment"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "anticoagulation with a vitamin k antagonist",
+   "yuzey_bicimi": "anticoagulation with a vitamin K antagonist",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 89,
+   "ad_en": "Vitamin K antagonists",
+   "ad_tr": "K vitamini antagonistleri",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "antiproliferative drug",
+   "yuzey_bicimi": "antiproliferative drugs",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "DCB içindeki ilaç sınıfı; ayrı tedavi değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "atenolol",
+   "yuzey_bicimi": "atenolol",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 90,
+   "ad_en": "Atenolol",
+   "ad_tr": "Atenolol",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "atrioventricular junction ablation with biventricular pacing",
+   "yuzey_bicimi": "Atrioventricular\njunction ablation\nwith biventricular\npacing",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 91,
+   "ad_en": "Atrioventricular junction ablation with biventricular pacing",
+   "ad_tr": "Biventriküler pacing ile atriyoventriküler bileşke ablasyonu",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "automated external defibrillation",
+   "yuzey_bicimi": "automated external defibrillation",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 92,
+   "ad_en": "Automated external defibrillation",
+   "ad_tr": "Otomatik eksternal defibrilasyon",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "av nodal agent",
+   "yuzey_bicimi": "AV nodal agents",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 93,
+   "ad_en": "AV nodal blocking agents",
+   "ad_tr": "AV nodal blokaj yapan ilaçlar",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "av nodal agent(s)",
+   "yuzey_bicimi": "AV nodal agent(s)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 93,
+   "ad_en": "AV nodal blocking agents",
+   "ad_tr": "AV nodal blokaj yapan ilaçlar",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "bare metal stent (bms)",
+   "yuzey_bicimi": "bare-metal stent (BMS)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 94,
+   "ad_en": "Bare-metal stent",
+   "ad_tr": "Çıplak metal stent",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "bms",
+   "yuzey_bicimi": "BMS",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 94,
+   "ad_en": "Bare-metal stent",
+   "ad_tr": "Çıplak metal stent",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "bystander automated external defibrillation",
+   "yuzey_bicimi": "bystander automated external defibrillation",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 92,
+   "ad_en": "Automated external defibrillation",
+   "ad_tr": "Otomatik eksternal defibrilasyon",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "bystander cardiopulmonary resuscitation",
+   "yuzey_bicimi": "bystander cardiopulmonary resuscitation",
+   "kayit_sayisi": 8,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 95,
+   "ad_en": "Cardiopulmonary resuscitation",
+   "ad_tr": "Kardiyopulmoner resüsitasyon",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "bystander use of automated external defibrillator",
+   "yuzey_bicimi": "bystander use of automated external defibrillators",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 92,
+   "ad_en": "Automated external defibrillation",
+   "ad_tr": "Otomatik eksternal defibrilasyon",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "c peptide",
+   "yuzey_bicimi": "C- peptide",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "reddet",
+   "neden": "biyobelirteç; tedavi değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "chronic anticoagulant therapy",
+   "yuzey_bicimi": "chronic anticoagulant therapy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 4,
+   "varlik_ad_en": "Anticoagulation"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "close glycemic control",
+   "yuzey_bicimi": "close glycemic control",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 96,
+   "ad_en": "Glycemic control",
+   "ad_tr": "Glisemik kontrol",
+   "tur_degeri": "yaşam tarzı / rehabilitasyon"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "comprehensive care addressing lifestyle and risk factor modification, af symptoms, risk of stroke, and other associated medical condition",
+   "yuzey_bicimi": "Comprehensive care addressing lifestyle and risk factor modification, AF symptoms, risk of stroke, and other associated medical conditions",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 21,
+   "varlik_ad_en": "Comprehensive care"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "coordination of public information campaign",
+   "yuzey_bicimi": "coordination of public information campaigns",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "sağlık politikası önerisi; tedavi değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "coronary revascularization",
+   "yuzey_bicimi": "coronary revascularization",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JAMA-2025-333-329",
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 61,
+   "varlik_ad_en": "Revascularization strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "creation of a lead agency in each country for strategic oversight of preparedness, response, management and research for out of hospital cardiac arrest",
+   "yuzey_bicimi": "creation of a lead agency in each country for strategic oversight of preparedness, response, management and research for out-of-hospital cardiac arrest",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "sağlık politikası önerisi; tedavi değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "creation of national automated external defibrillator registrie",
+   "yuzey_bicimi": "creation of national automated external defibrillator registries",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "sağlık politikası önerisi; tedavi değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "culprit only",
+   "yuzey_bicimi": "culprit only",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 97,
+   "ad_en": "Culprit-only PCI",
+   "ad_tr": "Yalnız suçlu lezyona PCI",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "daily aad",
+   "yuzey_bicimi": "daily AAD",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 3,
+   "varlik_ad_en": "Antiarrhythmic drugs"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "daily use of aad",
+   "yuzey_bicimi": "daily use of AAD",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 3,
+   "varlik_ad_en": "Antiarrhythmic drugs"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "dapagliflozin",
+   "yuzey_bicimi": "dapagliflozin",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 98,
+   "ad_en": "Dapagliflozin",
+   "ad_tr": "Dapagliflozin",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "dapt regimen consisting of a potent p2y12 receptor inhibitor and aspirin",
+   "yuzey_bicimi": "DAPT regimen consisting of a potent P2Y12 receptor inhibitor and aspirin",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 30,
+   "varlik_ad_en": "Dual antiplatelet therapy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "des",
+   "yuzey_bicimi": "DES",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 99,
+   "ad_en": "Drug-eluting stent",
+   "ad_tr": "İlaç salınımlı stent",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "development of community response model",
+   "yuzey_bicimi": "development of community response models",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 19,
+   "varlik_ad_en": "Community response models"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "diabetes management",
+   "yuzey_bicimi": "Diabetes management",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 96,
+   "ad_en": "Glycemic control",
+   "ad_tr": "Glisemik kontrol",
+   "tur_degeri": "yaşam tarzı / rehabilitasyon"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "diltiazem",
+   "yuzey_bicimi": "diltiazem",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 100,
+   "ad_en": "Diltiazem",
+   "ad_tr": "Diltiazem",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "dispatcher assisted cardiopulmonary resuscitation",
+   "yuzey_bicimi": "dispatcher-assisted cardiopulmonary resuscitation",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 95,
+   "ad_en": "Cardiopulmonary resuscitation",
+   "ad_tr": "Kardiyopulmoner resüsitasyon",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "dm medication",
+   "yuzey_bicimi": "DM medication",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 101,
+   "ad_en": "Antidiabetic medication",
+   "ad_tr": "Antidiyabetik ilaç",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "dronedarone",
+   "yuzey_bicimi": "dronedarone",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 102,
+   "ad_en": "Dronedarone",
+   "ad_tr": "Dronedaron",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "drug coating balloon (dcb) technology",
+   "yuzey_bicimi": "Drug-coating balloon (DCB) technology",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 29,
+   "varlik_ad_en": "Drug-coated balloon"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "drug eluting stents (des)",
+   "yuzey_bicimi": "drug-eluting stents (DES)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 99,
+   "ad_en": "Drug-eluting stent",
+   "ad_tr": "İlaç salınımlı stent",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "drugs that slow atrioventricular conduction",
+   "yuzey_bicimi": "Drugs that slow atrioventricular conduction",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 93,
+   "ad_en": "AV nodal blocking agents",
+   "ad_tr": "AV nodal blokaj yapan ilaçlar",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "dual antithrombotic therapy (dat) with dabigatran and a p2y12 inhibitor",
+   "yuzey_bicimi": "dual antithrombotic therapy (DAT) with dabigatran and a P2Y12 inhibitor",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 31,
+   "varlik_ad_en": "Dual antithrombotic therapy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "early access to emergency medical service",
+   "yuzey_bicimi": "early access to emergency medical services",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "sağlık politikası önerisi; tedavi değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "early cardiopulmonary resuscitation",
+   "yuzey_bicimi": "early cardiopulmonary resuscitation",
+   "kayit_sayisi": 3,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 95,
+   "ad_en": "Cardiopulmonary resuscitation",
+   "ad_tr": "Kardiyopulmoner resüsitasyon",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "early invasive strategy",
+   "yuzey_bicimi": "early invasive strategy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 43,
+   "varlik_ad_en": "Invasive strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "early rhythm control",
+   "yuzey_bicimi": "Early rhythm control",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 62,
+   "varlik_ad_en": "Rhythm control"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "elective revascularization",
+   "yuzey_bicimi": "elective revascularization",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 61,
+   "varlik_ad_en": "Revascularization strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "emergency cabg",
+   "yuzey_bicimi": "emergency CABG",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 11,
+   "varlik_ad_en": "Coronary artery bypass grafting"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "emergency invasive revascularization procedure",
+   "yuzey_bicimi": "emergency invasive revascularisation procedure",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 42,
+   "varlik_ad_en": "Invasive revascularization"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "emergent cardioversion",
+   "yuzey_bicimi": "Emergent cardioversion",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 14,
+   "varlik_ad_en": "Cardioversion"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "esmolol",
+   "yuzey_bicimi": "esmolol",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 103,
+   "ad_en": "Esmolol",
+   "ad_tr": "Esmolol",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "establishment and maintenance of registries of out of hospital cardiac arrest in each country and the gcc region",
+   "yuzey_bicimi": "establishment and maintenance of registries of out-of-hospital cardiac arrest in each country and the GCC region",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "sağlık politikası önerisi; tedavi değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "establishment and maintenance of registries of out of hospital cardiac arrest in each country and the gcc region which align with international convention",
+   "yuzey_bicimi": "establishment and maintenance of registries of out-of-hospital cardiac arrest in each country and the GCC region which align with international conventions",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "sağlık politikası önerisi; tedavi değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "exercize",
+   "yuzey_bicimi": "exercise",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 37,
+   "varlik_ad_en": "Exercise training"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "extracorporeal circulation",
+   "yuzey_bicimi": "extracorporeal circulation",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 104,
+   "ad_en": "On-pump CABG",
+   "ad_tr": "Pompa destekli CABG",
+   "tur_degeri": "cerrahi"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "ffr guided complete revascularization",
+   "yuzey_bicimi": "FFR-guided complete revascularization",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 20,
+   "varlik_ad_en": "Complete revascularization strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "ffr guided pci",
+   "yuzey_bicimi": "FFR-guided PCI",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 55,
+   "varlik_ad_en": "Percutaneous coronary intervention"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "fibrinolysis",
+   "yuzey_bicimi": "fibrinolysis",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 39,
+   "varlik_ad_en": "Fibrinolytic agents"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "first generation des",
+   "yuzey_bicimi": "first generation DES",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 99,
+   "ad_en": "Drug-eluting stent",
+   "ad_tr": "İlaç salınımlı stent",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "fondaparinux",
+   "yuzey_bicimi": "fondaparinux",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 105,
+   "ad_en": "Fondaparinux",
+   "ad_tr": "Fondaparinuks",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "full revascularization strategy",
+   "yuzey_bicimi": "full revascularization strategy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 20,
+   "varlik_ad_en": "Complete revascularization strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "glucocorticoid therapy",
+   "yuzey_bicimi": "glucocorticoid therapy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2025-113377"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 106,
+   "ad_en": "Glucocorticoid therapy",
+   "ad_tr": "Glukokortikoid tedavisi",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "goal directed medical therapy for tobacco cessation",
+   "yuzey_bicimi": "goal-directed medical therapy for tobacco cessation",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 82,
+   "varlik_ad_en": "Smoking cessation"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "high intensity statin",
+   "yuzey_bicimi": "high-intensity statin",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 65,
+   "varlik_ad_en": "Statins"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "hybrid coronary revascularization with pci",
+   "yuzey_bicimi": "hybrid coronary revascularization with PCI",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 107,
+   "ad_en": "Hybrid coronary revascularization",
+   "ad_tr": "Hibrit koroner revaskülarizasyon",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "iabp",
+   "yuzey_bicimi": "IABP",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 108,
+   "ad_en": "Intra-aortic balloon pump",
+   "ad_tr": "İntraaortik balon pompası",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "impella cp",
+   "yuzey_bicimi": "Impella CP",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 109,
+   "ad_en": "Impella CP",
+   "ad_tr": "Impella CP",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "implementation of public health initiatives to reduce cardiac risk factor",
+   "yuzey_bicimi": "implementation of public health initiatives to reduce cardiac risk factors",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "sağlık politikası önerisi; tedavi değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "improvement in access to automated external defibrillators in high risk location",
+   "yuzey_bicimi": "improvement in access to automated external defibrillators in high-risk locations",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "sağlık politikası önerisi; tedavi değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "inclisiran’s administration",
+   "yuzey_bicimi": "Inclisiran’s administration",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 40,
+   "varlik_ad_en": "Inclisiran"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "initial conservative strategy",
+   "yuzey_bicimi": "initial conservative strategy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 22,
+   "varlik_ad_en": "Conservative management"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "initial invasive strategy",
+   "yuzey_bicimi": "initial invasive strategy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 43,
+   "varlik_ad_en": "Invasive strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "initiation of an antiarrhythmic drug",
+   "yuzey_bicimi": "initiation of an antiarrhythmic drug",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 3,
+   "varlik_ad_en": "Antiarrhythmic drugs"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "integrated community response scheme",
+   "yuzey_bicimi": "integrated community response schemes",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 19,
+   "varlik_ad_en": "Community response models"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "intensive statin treatment",
+   "yuzey_bicimi": "intensive statin treatment",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 65,
+   "varlik_ad_en": "Statins"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "internal thoracic artery (ita) bypass",
+   "yuzey_bicimi": "internal thoracic artery (ITA) bypass",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 11,
+   "varlik_ad_en": "Coronary artery bypass grafting"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "intra aortic balloon counterpulsation (iabp)",
+   "yuzey_bicimi": "intra-aortic balloon counterpulsation (IABP)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 108,
+   "ad_en": "Intra-aortic balloon pump",
+   "ad_tr": "İntraaortik balon pompası",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "intraprocedural antithrombotic therapy",
+   "yuzey_bicimi": "intraprocedural antithrombotic therapy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "genel ifade; tek başına varlık değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "invasive approach",
+   "yuzey_bicimi": "invasive approach",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCPSP-2020-30-9"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 43,
+   "varlik_ad_en": "Invasive strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "invasive therapy",
+   "yuzey_bicimi": "invasive therapy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 43,
+   "varlik_ad_en": "Invasive strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "invasive treatment",
+   "yuzey_bicimi": "invasive treatment",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 43,
+   "varlik_ad_en": "Invasive strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "invasivestrategy group",
+   "yuzey_bicimi": "invasivestrategy group",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 43,
+   "varlik_ad_en": "Invasive strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "legislation of equivalents to the so called good samaritan law",
+   "yuzey_bicimi": "legislation of equivalents to the so-called good Samaritan law",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "sağlık politikası önerisi; tedavi değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "lipid lowering therapie",
+   "yuzey_bicimi": "Lipid-lowering therapies",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 45,
+   "varlik_ad_en": "Lipid-lowering therapy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "long term dapt",
+   "yuzey_bicimi": "long-term DAPT",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 30,
+   "varlik_ad_en": "Dual antiplatelet therapy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "low dose colchicine",
+   "yuzey_bicimi": "low-dose colchicine",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 18,
+   "varlik_ad_en": "Colchicine"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "lowering hba1c",
+   "yuzey_bicimi": "Lowering HbA1c",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "TK-2024-104964"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 96,
+   "ad_en": "Glycemic control",
+   "ad_tr": "Glisemik kontrol",
+   "tur_degeri": "yaşam tarzı / rehabilitasyon"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "maximum tolerated dose of lipid lowering therapie",
+   "yuzey_bicimi": "maximum tolerated dose of lipid-lowering therapies",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 45,
+   "varlik_ad_en": "Lipid-lowering therapy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "maximum tolerated statin dose",
+   "yuzey_bicimi": "maximum tolerated statin dose",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 65,
+   "varlik_ad_en": "Statins"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "mcs",
+   "yuzey_bicimi": "MCS",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 110,
+   "ad_en": "Mechanical circulatory support",
+   "ad_tr": "Mekanik dolaşım desteği",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "mechanical circulatory support (mcs)",
+   "yuzey_bicimi": "Mechanical circulatory support (MCS)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 110,
+   "ad_en": "Mechanical circulatory support",
+   "ad_tr": "Mekanik dolaşım desteği",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "medical therapy alone",
+   "yuzey_bicimi": "medical therapy alone",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 46,
+   "varlik_ad_en": "Medical therapy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "medical treatment",
+   "yuzey_bicimi": "medical treatment",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JAMA-2025-333-329",
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 46,
+   "varlik_ad_en": "Medical therapy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "metoprolol",
+   "yuzey_bicimi": "metoprolol",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 111,
+   "ad_en": "Metoprolol",
+   "ad_tr": "Metoprolol",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "minimizing the implantation of metallic material",
+   "yuzey_bicimi": "minimizing the implantation of metallic materials",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "genel ifade; tek başına varlık değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "moderate exercize",
+   "yuzey_bicimi": "moderate exercise",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 37,
+   "varlik_ad_en": "Exercise training"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "moderate to vigorous exercize training, targeting 210 min per week",
+   "yuzey_bicimi": "Moderate to vigorous exercise training, targeting 210 min per week",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 37,
+   "varlik_ad_en": "Exercise training"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "monoclonal antibodies against pcsk9",
+   "yuzey_bicimi": "monoclonal antibodies against PCSK9",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 59,
+   "varlik_ad_en": "PCSK9 inhibitors"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "monoclonal therapy",
+   "yuzey_bicimi": "monoclonal therapy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 47,
+   "varlik_ad_en": "Monoclonal antibodies"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "multistage percutaneous coronary intervention (ms pci)",
+   "yuzey_bicimi": "multistage percutaneous coronary intervention (MS-PCI)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 55,
+   "varlik_ad_en": "Percutaneous coronary intervention"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "new generation des",
+   "yuzey_bicimi": "New generation DES",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 99,
+   "ad_en": "Drug-eluting stent",
+   "ad_tr": "İlaç salınımlı stent",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "new oral anti coagulant (noac)",
+   "yuzey_bicimi": "new oral anti-coagulant (NOAC)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 28,
+   "varlik_ad_en": "Direct oral anticoagulants"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "nondihydropyridine calcium channel blocker",
+   "yuzey_bicimi": "nondihydropyridine calcium channel blockers",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 48,
+   "varlik_ad_en": "Nondihydropyridine"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "oac plus single antiplatelet therapy",
+   "yuzey_bicimi": "OAC plus single antiplatelet therapy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 31,
+   "varlik_ad_en": "Dual antithrombotic therapy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "oac therapy",
+   "yuzey_bicimi": "OAC therapy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 53,
+   "varlik_ad_en": "Oral anticoagulants"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "offpump cabg",
+   "yuzey_bicimi": "offpump CABG",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 50,
+   "varlik_ad_en": "Off-pump CABG"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "older des",
+   "yuzey_bicimi": "older DES",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 99,
+   "ad_en": "Drug-eluting stent",
+   "ad_tr": "İlaç salınımlı stent",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "older generation stent",
+   "yuzey_bicimi": "older-generation stents",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "genel ifade; tek başına varlık değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "omt",
+   "yuzey_bicimi": "OMT",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 52,
+   "varlik_ad_en": "Optimal medical therapy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "other lipidlowering agent",
+   "yuzey_bicimi": "other lipidlowering agents",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 45,
+   "varlik_ad_en": "Lipid-lowering therapy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "p2y12 inhibitor",
+   "yuzey_bicimi": "P2Y12 inhibitor",
+   "kayit_sayisi": 4,
+   "makale_idler": [
+    "JAMA-2025-333-329",
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 85,
+   "ad_en": "P2Y12 inhibitors",
+   "ad_tr": "P2Y12 inhibitörleri",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "p2y12 receptor inhibitor",
+   "yuzey_bicimi": "P2Y12 receptor inhibitors",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 85,
+   "ad_en": "P2Y12 inhibitors",
+   "ad_tr": "P2Y12 inhibitörleri",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "pci of all significant lesions in a single procedure",
+   "yuzey_bicimi": "PCI of all significant lesions in a single procedure",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 20,
+   "varlik_ad_en": "Complete revascularization strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "pci of non culprit lesion",
+   "yuzey_bicimi": "PCI of non-culprit lesions",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 20,
+   "varlik_ad_en": "Complete revascularization strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "pci plus medical therapy",
+   "yuzey_bicimi": "PCI plus medical therapy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "birleşik kol; bileşenleri ayrı varlıklarda var"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "pci with des",
+   "yuzey_bicimi": "PCI with DES",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 55,
+   "varlik_ad_en": "Percutaneous coronary intervention"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "pci with everolimus stent",
+   "yuzey_bicimi": "PCI with everolimus stents",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 77,
+   "varlik_ad_en": "Everolimus-eluting stent"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "pcis",
+   "yuzey_bicimi": "PCIs",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 55,
+   "varlik_ad_en": "Percutaneous coronary intervention"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "pcsk9 long term therapy",
+   "yuzey_bicimi": "PCSK9 long-term therapy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 59,
+   "varlik_ad_en": "PCSK9 inhibitors"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "percutaneous",
+   "yuzey_bicimi": "percutaneous",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "genel ifade; tek başına varlık değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "percutaneous left atrial appendage occlusion (plaao)",
+   "yuzey_bicimi": "percutaneous left atrial appendage occlusion (pLAAO)",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 112,
+   "ad_en": "Percutaneous left atrial appendage occlusion",
+   "ad_tr": "Perkütan sol atriyal apendiks kapatma",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "percutaneous treatment",
+   "yuzey_bicimi": "percutaneous treatment",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 55,
+   "varlik_ad_en": "Percutaneous coronary intervention"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "pharmacological inhibition of sglt2",
+   "yuzey_bicimi": "Pharmacological inhibition of SGLT2",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 41,
+   "varlik_ad_en": "SGLT2 inhibition"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "plaao",
+   "yuzey_bicimi": "pLAAO",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 112,
+   "ad_en": "Percutaneous left atrial appendage occlusion",
+   "ad_tr": "Perkütan sol atriyal apendiks kapatma",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "poba",
+   "yuzey_bicimi": "POBA",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 113,
+   "ad_en": "Plain old balloon angioplasty",
+   "ad_tr": "Düz balon anjiyoplasti",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "potent p2y12 receptor inhibitor",
+   "yuzey_bicimi": "potent P2Y12 receptor inhibitor",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 85,
+   "ad_en": "P2Y12 inhibitors",
+   "ad_tr": "P2Y12 inhibitörleri",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "preventive pci",
+   "yuzey_bicimi": "preventive PCI",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 55,
+   "varlik_ad_en": "Percutaneous coronary intervention"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "pulmonary vein isolation",
+   "yuzey_bicimi": "pulmonary vein isolation",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 16,
+   "varlik_ad_en": "Catheter ablation"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "rate control therapy",
+   "yuzey_bicimi": "rate control therapy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 60,
+   "varlik_ad_en": "Rate control"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "reducing alcohol consumption",
+   "yuzey_bicimi": "reducing alcohol consumption",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 72,
+   "varlik_ad_en": "Alcohol consumption reduction or cessation"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "reperfusion therapy",
+   "yuzey_bicimi": "reperfusion therapy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "reddet",
+   "neden": "genel ifade; tek başına varlık değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "revascularization",
+   "yuzey_bicimi": "revascularization",
+   "kayit_sayisi": 4,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 61,
+   "varlik_ad_en": "Revascularization strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "revascularization of non culprit lesion",
+   "yuzey_bicimi": "revascularization of non-culprit lesions",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 20,
+   "varlik_ad_en": "Complete revascularization strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "rivaroxaban monotherapy",
+   "yuzey_bicimi": "rivaroxaban monotherapy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 63,
+   "varlik_ad_en": "Rivaroxaban"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "rivaroxaban plus aspirin",
+   "yuzey_bicimi": "rivaroxaban plus aspirin",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "reddet",
+   "neden": "birleşik kol; bileşenleri ayrı varlıklarda var"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "sglt2i",
+   "yuzey_bicimi": "SGLT2i",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 41,
+   "varlik_ad_en": "SGLT2 inhibition"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "sirolimus eluting stent",
+   "yuzey_bicimi": "sirolimus-eluting stents",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 114,
+   "ad_en": "Sirolimus-eluting stent",
+   "ad_tr": "Sirolimus salınımlı stent",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "small interfering rna therapeutic agent",
+   "yuzey_bicimi": "small interfering RNA therapeutic agent",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 40,
+   "varlik_ad_en": "Inclisiran"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "surgical revascularization procedure",
+   "yuzey_bicimi": "surgical revascularization procedures",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 66,
+   "varlik_ad_en": "Surgical revascularization"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "surgical treatment",
+   "yuzey_bicimi": "surgical treatment",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 66,
+   "varlik_ad_en": "Surgical revascularization"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "tat",
+   "yuzey_bicimi": "TAT",
+   "kayit_sayisi": 2,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 84,
+   "varlik_ad_en": "Triple antithrombotic therapy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "the early revascularization",
+   "yuzey_bicimi": "the early revascularization",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 61,
+   "varlik_ad_en": "Revascularization strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "the medical therapy",
+   "yuzey_bicimi": "the medical therapy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 46,
+   "varlik_ad_en": "Medical therapy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "the medical therapy alone",
+   "yuzey_bicimi": "the medical therapy alone",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 46,
+   "varlik_ad_en": "Medical therapy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "the pci of the culprit lesion only",
+   "yuzey_bicimi": "the PCI of the culprit lesion only",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 97,
+   "ad_en": "Culprit-only PCI",
+   "ad_tr": "Yalnız suçlu lezyona PCI",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "the revascularization",
+   "yuzey_bicimi": "the revascularization",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 61,
+   "varlik_ad_en": "Revascularization strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "the treatment of the culprit artery",
+   "yuzey_bicimi": "the treatment of the culprit artery",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 97,
+   "ad_en": "Culprit-only PCI",
+   "ad_tr": "Yalnız suçlu lezyona PCI",
+   "tur_degeri": "girişimsel işlem"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "therapeutic anticoagulation",
+   "yuzey_bicimi": "therapeutic anticoagulation",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 4,
+   "varlik_ad_en": "Anticoagulation"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "thrombolysis",
+   "yuzey_bicimi": "thrombolysis",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 39,
+   "varlik_ad_en": "Fibrinolytic agents"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "traditional on pump strategy",
+   "yuzey_bicimi": "traditional on-pump strategy",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 104,
+   "ad_en": "On-pump CABG",
+   "ad_tr": "Pompa destekli CABG",
+   "tur_degeri": "cerrahi"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "treatment of non culprit lesion",
+   "yuzey_bicimi": "treatment of non-culprit lesions",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 20,
+   "varlik_ad_en": "Complete revascularization strategy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "triple therapy with warfarin",
+   "yuzey_bicimi": "Triple Therapy with Warfarin",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 84,
+   "varlik_ad_en": "Triple antithrombotic therapy"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "use of an automated external defibrillator by a bystander",
+   "yuzey_bicimi": "use of an automated external defibrillator by a bystander",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 92,
+   "ad_en": "Automated external defibrillation",
+   "ad_tr": "Otomatik eksternal defibrilasyon",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "use of automated external defibrillator",
+   "yuzey_bicimi": "use of automated external defibrillators",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 92,
+   "ad_en": "Automated external defibrillation",
+   "ad_tr": "Otomatik eksternal defibrilasyon",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "use of automated external defibrillator by bystander",
+   "yuzey_bicimi": "use of automated external defibrillator by bystander",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 92,
+   "ad_en": "Automated external defibrillation",
+   "ad_tr": "Otomatik eksternal defibrilasyon",
+   "tur_degeri": "cihaz"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "use of emergency medical service",
+   "yuzey_bicimi": "use of emergency medical services",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "sağlık politikası önerisi; tedavi değil"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "verapamil",
+   "yuzey_bicimi": "verapamil",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 115,
+   "ad_en": "Verapamil",
+   "ad_tr": "Verapamil",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "vitamin k antagonist (vka) administration",
+   "yuzey_bicimi": "vitamin K antagonist (VKA) administration",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JCM-2024-13-4600"
+   ],
+   "karar": "yeni_varlik",
+   "varlik_id": 89,
+   "ad_en": "Vitamin K antagonists",
+   "ad_tr": "K vitamini antagonistleri",
+   "tur_degeri": "ilaç"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "weight loss, targeting ≥10% weight reduction",
+   "yuzey_bicimi": "Weight loss, targeting ≥10% weight reduction",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 71,
+   "varlik_ad_en": "Weight loss"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "β blocker",
+   "yuzey_bicimi": "β -blockers",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 8,
+   "varlik_ad_en": "Beta blockers"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "إنشاء هيئات رائدة",
+   "yuzey_bicimi": "إنشاء هيئات رائدة",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "İngilizce değil (Arapça özet); sözlük İngilizce ad_en ister"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "اإلنعاش القلبي الرئوي بواسطة أحد املارَّة",
+   "yuzey_bicimi": "اإلنعاش القلبي الرئوي بواسطة أحد املارَّة",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "İngilizce değil (Arapça özet); sözlük İngilizce ad_en ister"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "تثقيف العامة",
+   "yuzey_bicimi": "تثقيف العامة",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "İngilizce değil (Arapça özet); sözlük İngilizce ad_en ister"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "قواعد بيانات اإلبالغ",
+   "yuzey_bicimi": "قواعد بيانات اإلبالغ",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "İngilizce değil (Arapça özet); sözlük İngilizce ad_en ister"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "لستجابة املجتمعية",
+   "yuzey_bicimi": "لستجابة املجتمعية",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "EMHJ-2021-27-7"
+   ],
+   "karar": "reddet",
+   "neden": "İngilizce değil (Arapça özet); sözlük İngilizce ad_en ister"
+  },
+  {
+   "tur": "tedavi",
+   "anahtar": "“pill in the pocket”",
+   "yuzey_bicimi": "“pill-in-the-pocket”",
+   "kayit_sayisi": 1,
+   "makale_idler": [
+    "JAMA-2025-333-329"
+   ],
+   "karar": "yuzey_bicimi",
+   "varlik_id": 56,
+   "varlik_ad_en": "Pill-in-the-pocket treatment"
+  }
+ ]
+}
