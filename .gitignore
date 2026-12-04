@@ -36,3 +36,6 @@ tests/export_old.sql
 tests/pilot_sql_check.sql
 tests/compare_pilot.py
 tests/README.txt
+
+# Iliski cikarim RAG plan/tahmin ciktilari
+data/iliski_cikarim/
