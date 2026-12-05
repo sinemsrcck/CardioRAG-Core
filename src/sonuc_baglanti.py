@@ -91,7 +91,9 @@ def normal_aday_v1(kayitlar, pdf_adlari=None):
 # (data/iliski_cikarim/ git'e girmez). Önceki sözlük yalnız açıkça verilirse kullanılır (geçmiş çalıştırmaları
 # yeniden üretmek için); hangi sözlükle çalışıldığı baglanti_kaynagi.json'a yazılır.
 GUNCEL_SOZLUK = 'data/normal/sozluk_guncel.json'
-ONCEKI_SOZLUK = 'data/normal/kurtarma/sozluk_kurtarma.json'
+# 4 Aralık 2026 düzeltme öncesi sözlük (34'te yalnız 'empaglifozin', 37'de 'exercise'): 5 Aralık'ta donan 971 kabul
+# edilmiş kaydın bağlantıları bununla birebir üretilir. (sozluk_kurtarma.json daha eski; 55 yeni varlık yok.)
+ONCEKI_SOZLUK = 'data/normal/sozluk_onceki_20261204.json'
 GUNCEL_SOZLUK_KAYDI = 'data/clinical/normal_sozluk_kayit.json'  # kalıcı kimlik kayıt defteri (normal_sozluk.KAYIT_YOLU)
 KAYNAK_DOSYASI = 'baglanti_kaynagi.json'
 KAYNAK_BICIMI = 'sonuc-baglanti-kaynagi-v1'
