@@ -41,7 +41,12 @@ def _mevcut():
         'hastalik_tani': [], 'hastalik_semptom': [],
         'sonuc': [{'makale_id': 1, 'satir_no': 1, 'olcut': 'mortality', 'deger': '1.5'}],
         'makale_hastalik': [{'makale_id': 1, 'hastalik_id': 20}],
+        'makaleler': [{'makale_id': 1, 'baslik': 'Makale'}],
+        'hastalik': [{'hastalik_id': 20, 'ad_en': 'Heart failure'}],
     }
+
+
+KATEGORI_TABLOLARI = {'hastalik_tani', 'hastalik_tedavi', 'hastalik_semptom'}
 
 
 def _k(varlik_id=10, hastalik_id=20, kanit=K1, **alanlar):
@@ -101,11 +106,19 @@ class IliskiBirlestirTest(unittest.TestCase):
         self.assertEqual(s['ozet']['hastalik_tedavi']['yeni_satir'], 1)
         self.assertEqual(s['ozet']['hastalik_tedavi']['tekrar_atlanan'], 2)
 
-    def test_sonuc_aynen_korunuyor(self):
+    def test_cikti_yalniz_kategori_tablolari(self):
         mevcut = _mevcut()
-        s = self._calis([_k(doz='100 mg'), _k(varlik_id=12, kanit='Heparin was given.')], copy.deepcopy(mevcut))
-        self.assertEqual(s['iliski']['satirlar']['sonuc'], mevcut['sonuc'])
-        self.assertEqual(s['iliski']['satirlar']['makale_hastalik'], mevcut['makale_hastalik'])
+        once = copy.deepcopy(mevcut)
+        s = self._calis([_k(doz='100 mg'), _k(varlik_id=12, kanit='Heparin was given.')], mevcut)
+        self.assertEqual(set(s['iliski']['satirlar']), KATEGORI_TABLOLARI)
+        self.assertEqual(mevcut, once)
+
+    def test_eksik_kategori_tablosu_bos_liste(self):
+        mevcut = {'hastalik_tedavi': _mevcut()['hastalik_tedavi'], 'sonuc': []}
+        s = self._calis([_k(doz='100 mg')], mevcut)
+        self.assertEqual(set(s['iliski']['satirlar']), KATEGORI_TABLOLARI)
+        self.assertEqual(s['iliski']['satirlar']['hastalik_tani'], [])
+        self.assertEqual(s['iliski']['satirlar']['hastalik_semptom'], [])
 
     def test_makale_id_none_reddediliyor(self):
         k = _k(doz='100 mg')
@@ -135,7 +148,8 @@ class IliskiBirlestirTest(unittest.TestCase):
                     {'kategori': 'tani', 'makale_id': 1, 'varlik_id': 5, 'hastalik_id': 20,
                      'kanit_cumle': 'Echocardiography was performed.', 'sayfa': 2, 'olcut': None, 'ajan': None}]
         s = self._calis(kayitlar, copy.deepcopy(mevcut))
-        for tablo, satirlar in mevcut.items():
+        for tablo in KATEGORI_TABLOLARI:
+            satirlar = mevcut[tablo]
             self.assertGreaterEqual(len(s['iliski']['satirlar'][tablo]), len(satirlar))
         for eski, yeni in zip(mevcut['hastalik_tedavi'], s['iliski']['satirlar']['hastalik_tedavi']):
             for alan, deger in eski.items():

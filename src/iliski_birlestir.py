@@ -5,6 +5,8 @@
 
 Kurallar: mevcut hiçbir satır silinmez, dolu hiçbir alan değişmez; eşleşen satırda yalnız NULL alanlar doldurulur.
 Eşleşmeyen kayıt yeni satır olur (satir_no None); satir_denetle'den geçmeyen reddedilir. Veritabanına yazmaz.
+Mevcut veri makaleler, sözlük ve tüm ilişki tablolarını içerebilir; çıktı yalnız KATEGORI'deki 3 tabloyu
+(hastalik_tani, hastalik_tedavi, hastalik_semptom) içerir, diğerleri (sonuc, makale_hastalik …) kopyalanmaz.
 """
 import argparse
 import copy
@@ -60,12 +62,11 @@ def elle_kararlar_oku(yol=ELLE_KARARLAR):
 
 
 def birlestir(eslesen, mevcut, sema, denetle=None, elle_red=None):
-    """eslesen: [kayıt]; mevcut: {tablo: [satır]}; sema: beklenen_sema() biçimi. Girdi değiştirilmez."""
+    """eslesen: [kayıt]; mevcut: {tablo: [satır]}; sema: beklenen_sema() biçimi. Girdi değiştirilmez.
+    Çıktının 'satirlar'ı yalnız KATEGORI tablolarını içerir; mevcut'taki diğer tablolar atılır."""
     if denetle is None:
         from src.normal_iliski import satir_denetle as denetle
-    satirlar = copy.deepcopy(mevcut)
-    for kat in KATEGORI.values():
-        satirlar.setdefault(kat['tablo'], [])
+    satirlar = {k['tablo']: copy.deepcopy(mevcut.get(k['tablo']) or []) for k in KATEGORI.values()}
     oneriler = defaultdict(list)            # (tablo, indeks, alan) -> [(değer, kayıt)]
     yeni, gorulen = defaultdict(list), set()
     reddedilenler = []
