@@ -53,7 +53,7 @@ There are three layers. Each newer layer reuses the earlier ones.
 ## Çalışma kuralları
 
 - Testler `cardiorag` conda ortamında `python -m unittest` ile çalışır (pytest yok).
-- Sinem'in modüllerine (src/sonuc_*.py, data/clinical/sonuc_aktarim_disi.json, normal_iliski, normal_aktarim) ve ortak SQL şemasına dokunma.
+- Sinem'in modüllerine dokunma: src/tablo_yapisi.py, src/sonuc_cikarim.py, src/sonuc_dogrulayici.py, src/sonuc_aktarim.py, tablo değerlendirme modülleri (ör. evaluation/tablo_karsilastir.py), normal_iliski, normal_aktarim. src/sonuc_baglanti.py, sözlük, ilişki, terminoloji ve karşılaştırma modülleri Zehra'nındır. data/clinical/sonuc_aktarim_disi.json'daki kararlar yalnız regresyon testiyle gereksiz olduğu gösterilirse kaldırılabilir. Ortak dosyalarda değişiklik gerekirse önce kullanıcıya sor. Ortak SQL şemasını değiştirme.
 - Canlı MySQL'e yazma; `--yaz` gerektiren aktarım komutlarını çalıştırma (onları Sinem çalıştırır). DB'ye yalnız okuma için bağlan.
 - Kayıt defterindeki (data/clinical/normal_sozluk_kayit.json) mevcut ID'ler değişmez.
 - Alan tahminle doldurulmaz; doğrulama kuralları gevşetilmez.
