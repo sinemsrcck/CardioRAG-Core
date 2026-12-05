@@ -47,6 +47,10 @@ from src import normal_sema as NS
 from src import sonuc_istatistik as I
 
 CIKTI_KOK = Path('data/sonuc_cikarim')
+# Standart üretim akışı (tablo modu) ayrı sürüm klasörüne yazar; önbellekler ortak kökten okunur / eklenir (eski
+# anahtarlar değişmez). Eski akış (--akis eski) CIKTI_KOK'a yazar ve önceki sürümü birebir yeniden üretir.
+TABLO_CIKTI_KOK = CIKTI_KOK / 'tablo_v2'
+AKISLAR = ('tablo', 'eski')
 ESKI_RAG_KOK = Path('data/rag_cikarim')
 SONUC_PROMPT_SURUMU = 'sonuc-cikarim-istem-v3'
 SPLIT_LIMIT = 6000
@@ -77,7 +81,7 @@ LLM_ETKI = {'or': 'OR', 'aor': 'OR', 'odds ratio': 'OR', 'hr': 'HR', 'ahr': 'HR'
 ANALIZ = ('univariate', 'multivariate')
 SUTUN_SINIRI = {'olcut': 500, 'etki_turu': 64, 'deger': 255, 'ci95': 64, 'p': 64, 'yon': 64, 'baglam': 64,
                 'kanit_sayfa': 255}
-KAYNAK_SIRASI = {'llm+ayristirici': 0, 'llm': 1, 'ayristirici': 2, 'llm_uyumsuz_deger_null': 3}
+KAYNAK_SIRASI = {'llm+ayristirici': 0, 'llm': 1, 'ayristirici': 2, 'llm_uyumsuz_deger_null': 3, 'yapisal': 4}
 
 SONUC_SYSTEM = """You extract CLINICAL RESULTS and CLINICAL CLAIMS from one page excerpt of a medical article.
 Return JSON: {"findings": [ ... ]}. Each finding is ONE result or claim:
@@ -136,14 +140,19 @@ Rules:
 # Yardımcılar
 # ---------------------------------------------------------------------------
 
-def surum_imzasi(mod='rag'):
-    """Boru hattı sürümü: istem + ayrıştırıcı + birleştirme + çeviri. Değişirse belge yeniden işlenir (önbellekten)."""
+def surum_imzasi(mod='rag', tablo_modu=False):
+    """Boru hattı sürümü: istem + ayrıştırıcı + birleştirme + çeviri. Değişirse belge yeniden işlenir (önbellekten).
+    tablo_modu: yapısal tablo modeli ve hücre çapalı uzlaştırma sürümü imzaya girer (tablo modu kapalıyken imza aynı)."""
     from src.sonuc_olcut_tr import CEVIRI_SYSTEM, SURUM as TR_SURUM
     from src import sonuc_dogrulayici as D
     rag = mod == 'rag'
-    raw = json.dumps([mod, SONUC_PROMPT_SURUMU, SONUC_SYSTEM if rag else None, I.SURUM, 'birlestirme-v4',
-                      TR_SURUM, CEVIRI_SYSTEM if rag else None, D.SURUM if rag else None,
-                      D.DOGRULAMA_SYSTEM if rag else None, D.REVIZYON_SYSTEM if rag else None], ensure_ascii=False)
+    parca = [mod, SONUC_PROMPT_SURUMU, SONUC_SYSTEM if rag else None, I.SURUM, 'birlestirme-v4',
+             TR_SURUM, CEVIRI_SYSTEM if rag else None, D.SURUM if rag else None,
+             D.DOGRULAMA_SYSTEM if rag else None, D.REVIZYON_SYSTEM if rag else None]
+    if tablo_modu:
+        from src import tablo_yapisi as Y
+        parca += [Y.SURUM, 'tablo-uzlastirma-v3', D.SINIF_SURUM if rag else None, D.SINIF_SYSTEM if rag else None]
+    raw = json.dumps(parca, ensure_ascii=False)
     return hashlib.sha256(raw.encode('utf-8')).hexdigest()[:16]
 
 
@@ -294,10 +303,16 @@ def sonuc_ipuclu_sayfalar(pages, en_az=2):
     return {n for n, t in pages.items() if len(_SONUC_IPUCU.findall(t or '')) >= en_az}
 
 
+def tablo_sayfalari(pages):
+    """Markdown tablosu algılanan bütün sayfalar (etki sütunu ya da ipucu sözcüğü aranmaz)."""
+    return {n for n, t in pages.items() if I.tablo_bloklari(t)}
+
+
 def gorev_plani(pages, chunks, *, arama=None, yeniden_sirala=None, top_k=TOP_K, ek_k=EK_BAGLAM_K, haric=(),
-                hazir_isabetler=None, govde_sayfalari=True):
+                hazir_isabetler=None, govde_sayfalari=True, tum_tablo_sayfalari=False):
     """[{'sayfa', 'page_excerpt', 'ek_baglam'}] ve retrieval kaydı. hazir_isabetler: {sorgu: [sayfa]} (yeniden kullanım).
-    govde_sayfalari: retrieval'a ek olarak sonuç ipucu taşıyan bütün gövde sayfaları."""
+    govde_sayfalari: retrieval'a ek olarak sonuç ipucu taşıyan bütün gövde sayfaları.
+    tum_tablo_sayfalari: tablo algılanan her sayfa görev olur (kaynakça sayfası dışlaması tabloyu dışlamaz)."""
     from src.pilot_auto_extract import split_page
     arama = arama or _varsayilan_arama
     hazir_isabetler = hazir_isabetler or {}
@@ -315,6 +330,11 @@ def gorev_plani(pages, chunks, *, arama=None, yeniden_sirala=None, top_k=TOP_K, 
     if govde_sayfalari:
         secilen |= sonuc_ipuclu_sayfalar(pages)
     secilen = {p for p in secilen if p in pages and p not in set(haric)}
+    if tum_tablo_sayfalari:
+        ts = tablo_sayfalari(pages)
+        kayit['tablo_sayfalari'] = sorted(ts)
+        kayit['yalniz_tablo_icin_eklenen'] = sorted(ts - secilen)
+        secilen |= ts
     gorevler = []
     for sayfa in sorted(secilen):
         for parca in split_page(pages[sayfa], limit=SPLIT_LIMIT):
@@ -322,6 +342,31 @@ def gorev_plani(pages, chunks, *, arama=None, yeniden_sirala=None, top_k=TOP_K, 
                              'ek_baglam': ek_baglam(parca, sayfa, chunks, arama, yeniden_sirala, ek_k)})
     kayit['sayfalar'] = sorted(secilen)
     return gorevler, kayit
+
+
+def _tablo_metinleri(t, pages):
+    bolgeler = sorted({(s['sayfa'], s['bas'], s['son']) for s in t['segmentler']})
+    return [(sayfa, '\n'.join((pages[sayfa] or '').splitlines()[bas:son])) for sayfa, bas, son in bolgeler]
+
+
+def tablo_gorevleri(envanter, gorevler, pages, chunks, *, arama=None, yeniden_sirala=None, ek_k=EK_BAGLAM_K):
+    """Bir sayfa görevine bütünüyle sığmayan mantıksal tablo (sayfadan taşan ya da sayfa bölmesiyle kesilen) için
+    tablo kapsamlı görev: başlık + bütün parçalar + dipnotlar, tek görevde. Bütünüyle bir görevde olan tablo için ek
+    görev yok (önbellekteki sayfa görevleri değişmez)."""
+    from src.pilot_auto_extract import split_page
+    arama = arama or _varsayilan_arama
+    out = []
+    for t in envanter:
+        metinler = _tablo_metinleri(t, pages)
+        if any(all(m in g['page_excerpt'] for _, m in metinler) for g in gorevler if g.get('tur') != 'tablo'):
+            continue
+        govde = '\n'.join([t.get('baslik') or ''] + [m for _, m in metinler] + list(t['dipnotlar']['ham'])).strip()
+        sayfa = metinler[0][0]
+        for parca in split_page(govde, limit=SPLIT_LIMIT):
+            out.append({'sayfa': sayfa, 'page_excerpt': parca, 'tur': 'tablo', 'tablo_id': t['tablo_id'],
+                        'sayfalar': sorted({s for s, _ in metinler}),
+                        'ek_baglam': ek_baglam(parca, sayfa, chunks, arama, yeniden_sirala, ek_k)})
+    return out
 
 
 def ek_baglam(parca, sayfa, chunks, arama, yeniden_sirala=None, k=EK_BAGLAM_K):
@@ -497,8 +542,10 @@ def ayristirici_ogeleri(kanit, kanit_turu, sayfa_metni):
     return 'metin', None, I.ayristir_metin(kanit)
 
 
-def birlestir(gorev, findings, sayfa_metni, makale_id, belge):
-    """(kayıtlar, ret). LLM bulguları + ayrıştırıcı + görev sayfasındaki klinik sonuç tablolarının tüm satırları."""
+def birlestir(gorev, findings, sayfa_metni, makale_id, belge, yedek=False):
+    """(kayıtlar, ret). LLM bulguları + ayrıştırıcı + görev sayfasındaki klinik sonuç tablolarının tüm satırları.
+    yedek (tablo modu): LLM kaydına bağlanan ayrıştırıcı öğesinin kendi kaydı '_ayristirici_yedek' olarak saklanır
+    (kayıt alanları değişmez); LLM kaydı doğrulamada düşerse hücrenin yedeği olur."""
     kayitlar, ret = [], []
     islenen_satirlar = set()
     sayfa = gorev['sayfa']
@@ -564,6 +611,9 @@ def birlestir(gorev, findings, sayfa_metni, makale_id, belge):
                                    analiz=analiz, etki=etki, deger=deger, ci95=ci95, p=p, ek=ek, yon=yon,
                                    baglam=baglam, kaynak=kaynak_turu,
                                    tablo=blok.get('baslik_metni') if blok else None))
+            if yedek and oge is not None and tur == 'tablo':
+                kayitlar[-1]['_ayristirici_yedek'] = _ayristirici_kaydi(makale_id, belge, sayfa, tur, oge['satir'],
+                                                                        oge, baglam)
         for j, oge in enumerate(ayr):
             if j not in kullanilan:
                 kayitlar.append(_ayristirici_kaydi(makale_id, belge, sayfa, tur,
@@ -586,6 +636,193 @@ def _ayristirici_kaydi(makale_id, belge, sayfa, tur, kanit, oge, baglam):
                   karsilastirma=oge.get('karsilastirma'), analiz=oge.get('analiz'), etki=oge.get('etki'),
                   deger=oge.get('deger'), ci95=oge.get('ci95'), p=oge.get('p'), ek=oge.get('ek'),
                   yon=_yerel_yon(kanit, oge), baglam=baglam, kaynak='ayristirici', tablo=oge.get('tablo'))
+
+
+# ---------------------------------------------------------------------------
+# Tablo uzlaştırması (hücre çapalı; src.tablo_yapisi)
+# ---------------------------------------------------------------------------
+
+def _hucre_ozeti(capa):
+    if not capa:
+        return None
+    return {'tablo_id': capa.get('tablo_id'), 'durum': capa.get('durum'),
+            'deger': (capa.get('deger') or {}).get('anahtar'), 'p': (capa.get('p') or {}).get('anahtar'),
+            'ci': (capa.get('ci') or {}).get('anahtar'), 'deger_adaylari': capa.get('deger_adaylari') or []}
+
+
+def _ana_hucre(k):
+    """Kaydın temsil ettiği hücre parçası: değer hücresi; değersiz (yalnız p) kayıtta p hücresi. Parça ';' ile ayrılmış
+    alt değerler taşıyorsa ("54.7 (GP); 61 (EMS)": aynı hücrede iki alt grup) kimliğe değerin alt dilim sırası eklenir:
+    farklı alt değerler birbirinin yedeği sayılmaz."""
+    capa = (k or {}).get('_capa')
+    if not capa:
+        return None
+    h = capa.get('deger') or (capa.get('p') if capa.get('durum') == 'degersiz' else None)
+    if not h:
+        return None
+    anahtar = tuple(h['anahtar'])
+    dilimler = str(h.get('metin') or '').split(';')
+    if capa.get('deger') and len(dilimler) > 1:
+        from src import tablo_yapisi as Y
+        ilk = Y.sayilar(k.get('deger'))[:1]
+        sira = [i for i, d in enumerate(dilimler) if ilk and Y.sayilar(d)[:1] == ilk]
+        if len(sira) == 1:
+            anahtar += (sira[0],)
+    return anahtar
+
+
+def _ek_hucreler(k):
+    """Kaydın p / GA olarak kullandığı hücre parçaları (değer hücresi dışında)."""
+    capa = (k or {}).get('_capa') or {}
+    return {tuple(capa[a]['anahtar']) for a in ('p', 'ci') if capa.get(a)}
+
+
+def tablo_kaydini_isle(k, envanter):
+    """Tablo denetimi + hücre çapası + bilgi sınıfı + tablo bölümü + literatür bağlamı (kayıt üzerinde). Dönüş: ihlal
+    listesi."""
+    from src import tablo_yapisi as Y
+    ihlal, capa = Y.tablo_denetimi(k, envanter)
+    if capa is None:
+        return ihlal
+    k['_capa'] = capa
+    k['hucre'] = _hucre_ozeti(capa)
+    t = next((x for x in envanter if x['tablo_id'] == capa.get('tablo_id')), None)
+    h = capa.get('deger') or capa.get('p')
+    if not k.get('bilgi_sinifi'):
+        k['bilgi_sinifi'] = Y.bilgi_sinifi(t, h)
+    if k.get('bilgi_sinifi') in Y.SONLANIM_DISI and not k.get('degisken_turu') and h is not None:
+        k['degisken_turu'] = Y.degisken_turu(h['satir_etiketi'], h['bolum'])
+    bulundu, bolum = Y.satir_bolumu(envanter, k.get('kanit_cumle'))
+    if bulundu:
+        k['tablo_bolumu'] = bolum
+    return ihlal + literatur_baglami(k)
+
+
+def kaynak_calismasi(kanit):
+    """Kanıt satırının (tablo satırı) hücrelerinden biri alıntılanan bir çalışmanın kimliği mi ('TRIAL-1,<sup>12</sup>2005',
+    'Smith et al,<sup>7</sup>2006'): rag_tablo_ozel.parse_study ile. Etiket ya da None."""
+    from src import rag_tablo_ozel as O
+    ilk = str(kanit or '').split('\n')[0].strip()
+    if not ilk.startswith('|'):
+        return None
+    for hucre in ilk.strip('|').split('|'):
+        s = O.parse_study(hucre)
+        if s:
+            return s['etiket']
+    return None
+
+
+def literatur_baglami(k):
+    """Yapısal tablo kaydının bilgi sınıfı 'literatur_ozeti' ise (yapısal model tabloyu çalışma özeti tablosu olarak
+    tanıdı) bulgu derlemenin kendi çalışma bulgusu değil, alıntılanan çalışmanındır: kaynak alıntılanan çalışmayı açıkça
+    gösteriyorsa (yapısal modelin kaynak_calisma alanı ya da kanıt satırındaki çalışma kimliği hücresi) baglam
+    'çalışma bulgusu' -> 'literatür'. Gösteremiyorsa kayıt aktarılmaz ('literatur_kaynagi_dogrulanamadi'). Diğer bağlam
+    değerlerine (öneri, yöntem, dışlama) dokunulmaz. Dönüş: ihlal listesi."""
+    if k.get('bilgi_sinifi') != 'literatur_ozeti' or (k.get('baglam') or 'çalışma bulgusu') != 'çalışma bulgusu':
+        return []
+    if k.get('kaynak_calisma') or kaynak_calismasi(k.get('kanit_cumle')):
+        k['baglam'] = 'literatür'
+        return []
+    return ['literatur_kaynagi_dogrulanamadi']
+
+
+# Bir yöntemin (çoğunlukla tanı testinin) bir şeyi değerlendirme / saptama yeteneği klinik sonuç ölçütü değildir:
+# 'capability to assess differential diagnoses' sonuc tablosuna girmez, yönü de sonuç yönü sayılmaz.
+_YONTEM_YETENEGI = re.compile(
+    r'^\s*(?:the\s+)?(?:capabilit(?:y|ies)|abilit(?:y|ies)|capacity|potential|feasibility|usefulness)\s+'
+    r'(?:of\s+[^,;]{1,60}?\s+)?(?:to|for|in)\s+(?:assess|evaluat|detect|diagnos|identif|visuali[sz]|exclu|'
+    r'rul(?:e|ing)\s+out|determin|characteri[sz]|differentiat|distinguish|imag|measur|screen)', re.I)
+
+
+def sonuc_uygunluk_hatalari(k):
+    """Kaydın sonuc tablosuna uygunluğu (deterministik; makaleye / satıra özel kural yok). Değeri, p'si ve GA'sı olmayan
+    niteliksel kayıtta ölçüt bir yöntemin yeteneğiyse ('capability to assess …') -> 'yontem_yetenegi_sonuc_degil'."""
+    nitel = not any(k.get(a) for a in ('deger', 'p', 'ci95'))
+    if nitel and _YONTEM_YETENEGI.search(str(k.get('olcut_en') or '')):
+        return ['yontem_yetenegi_sonuc_degil']
+    return []
+
+
+def yapisal_kayit(a, makale_id, belge_id, baslik=None):
+    """Yapısal aday (src.tablo_yapisi) -> sonuc kaydı. Değerler hücreden, adlar satır / sütun / başlıktan birebir."""
+    k = _kayit(makale_id, belge_id, a['sayfa'], 'tablo', a['kanit'], etken=a.get('etken'), olcut_en=a.get('olcut_en'),
+               olcu=a.get('olcu'), grup=a.get('hasta_grubu'), karsilastirma=a.get('karsilastirma'),
+               analiz=a.get('analiz'), etki=a.get('etki'), deger=a.get('deger'), ci95=a.get('ci95'), p=a.get('p'),
+               ek=a.get('ek'), yon=None, baglam=a.get('baglam') or 'çalışma bulgusu', kaynak='yapisal', tablo=baslik)
+    k.update(bilgi_sinifi=a.get('bilgi_sinifi'), degisken_turu=a.get('degisken_turu'), yapi=a.get('yapi'),
+             _sutun=a.get('sutun'))
+    if a.get('kaynak_calisma'):
+        k['kaynak_calisma'] = a['kaynak_calisma']
+    return k
+
+
+def tablo_uzlastir(kayitlar, envanter, makale_id, belge_id):
+    """(seçilen kayıtlar, ret, yedekler, özet). Hücre çapalı uzlaştırma:
+    - Her tablo kaydı (LLM, LLM + ayrıştırıcı, ayrıştırıcı) tablo denetiminden geçer; ihlalli kayıt deterministik
+      olarak reddedilir (gerekçe 'tablo_denetimi:…'; API yok).
+    - Denetimi geçen kayıtların hücreleri 'kapsandı' sayılır. Yapısal model (pilot_tablo / rag_tablo_ozel) kapsanmamış
+      her hücre parçası için aday üretir; adaylar da aynı denetimden geçer.
+    - Kapsanmış hücrenin yapısal adayı atılmaz: 'yedek' olarak saklanır; o hücrenin kaydı doğrulamada reddedilir ya
+      da belirsiz kalırsa yedek doğrulamaya gider (parser'ın doğru kaydı LLM birleştirmesinde kaybolmaz)."""
+    secilen, ret = [], []
+    kapsanan = {}
+    ayristirici_yedek = []
+    for k in kayitlar:
+        y = k.pop('_ayristirici_yedek', None)
+        if y is not None:
+            ayristirici_yedek.append(y)
+        if k.get('kanit_turu') != 'tablo':
+            secilen.append(k)
+            continue
+        ihlal = tablo_kaydini_isle(k, envanter)
+        if ihlal:
+            ret.append({'sayfa': k['sayfa'], 'neden': 'tablo_denetimi:' + ';'.join(ihlal), 'kayit': k})
+            continue
+        secilen.append(k)
+        h = _ana_hucre(k)
+        if h:
+            kapsanan.setdefault(h, []).append(k)
+    # Seçilmiş bir kaydın p / GA olarak kullandığı hücre de kapsanmıştır: o hücreyi değer sayan yapısal aday yedektir.
+    ek_kapsanan = {x for k in secilen if k.get('kanit_turu') == 'tablo' for x in _ek_hucreler(k)}
+    yedekler, eklenen, yapisal_ret = [], 0, 0
+    for t in envanter:
+        for a in t['adaylar']:
+            k = yapisal_kayit(a, makale_id, belge_id, t.get('baslik'))
+            ihlal = tablo_kaydini_isle(k, envanter)
+            h = _ana_hucre(k)
+            if ihlal:
+                yapisal_ret += 1
+                ret.append({'sayfa': k['sayfa'], 'neden': 'tablo_denetimi:' + ';'.join(ihlal), 'kayit': k})
+            elif h in kapsanan or (h and h[:4] in ek_kapsanan):
+                k['yedek_hucre'] = list(h)
+                yedekler.append(k)
+            else:
+                secilen.append(k)
+                eklenen += 1
+                if h:
+                    kapsanan.setdefault(h, []).append(k)
+    yedek_hucre = {tuple(y['yedek_hucre']) for y in yedekler}
+    ayr_yedek = 0
+    for y in ayristirici_yedek:
+        # Ayrıştırıcının LLM kaydına bağlanmış kendi kaydı: yapısal yedeği olmayan hücre için yedek.
+        if tablo_kaydini_isle(y, envanter):
+            continue
+        h = _ana_hucre(y)
+        if h and h in kapsanan and h not in yedek_hucre:
+            y['yedek_hucre'] = list(h)
+            yedekler.append(y)
+            yedek_hucre.add(h)
+            ayr_yedek += 1
+    ozet = {'tablo_kaydi': sum(k.get('kanit_turu') == 'tablo' for k in kayitlar),
+            'ayristirici_yedek': ayr_yedek,
+            'tablo_denetimi_ret': len(ret) - yapisal_ret, 'yapisal_aday_eklenen': eklenen,
+            'yapisal_aday_yedek': len(yedekler), 'yapisal_aday_ret': yapisal_ret,
+            'ret_nedeni': dict(Counter(x for r in ret for x in r['neden'].split(':', 1)[1].split(';')))}
+    return secilen, ret, yedekler, ozet
+
+
+def _json_kaydi(k):
+    return {a: v for a, v in k.items() if a not in ('_capa', '_ayristirici_yedek')}
 
 
 # ---------------------------------------------------------------------------
@@ -637,9 +874,15 @@ def _sonuc_kimligi(k):
             _karsilastir(k.get('karsilastirma') or ''), tuple(_sayi_anahtari(e) for e in k.get('ek_istatistik') or []))
 
 
+def _hucre_kimligi(k):
+    """Tablo modunda değer hücresi (aynı değer farklı hücrede ise ayrı kayıt); diğer modlarda boş (anahtar değişmez)."""
+    h = (k.get('hucre') or {}).get('deger')
+    return (tuple(h),) if h else ()
+
+
 def tekil_anahtar(k):
     return (k.get('makale_id'), _karsilastir(k['kanit_cumle']), k.get('etki_turu'), _sayi_anahtari(k.get('deger')),
-            _sayi_anahtari(k.get('ci95')), _sayi_anahtari(k.get('p'))) + _sonuc_kimligi(k)
+            _sayi_anahtari(k.get('ci95')), _sayi_anahtari(k.get('p'))) + _sonuc_kimligi(k) + _hucre_kimligi(k)
 
 
 def tekillestir(kayitlar):
@@ -654,7 +897,7 @@ def tekillestir(kayitlar):
     gruplar = {}
     for k in secilen.values():
         a = (k.get('makale_id'), _karsilastir(k['kanit_cumle']), k.get('etki_turu'), _sayi_anahtari(k.get('deger')),
-             _sayi_anahtari(k.get('ci95')), _sayi_anahtari(k.get('p')), k.get('analiz'))
+             _sayi_anahtari(k.get('ci95')), _sayi_anahtari(k.get('p')), k.get('analiz')) + _hucre_kimligi(k)
         gruplar.setdefault(a, []).append(k)
     sonuc = []
     for grup in gruplar.values():
@@ -675,6 +918,19 @@ def _manifest_oku(path):
         return json.loads(Path(path).read_text(encoding='utf-8'))
     except (OSError, json.JSONDecodeError):
         return None
+
+
+def sozluk_kaynagi(yol):
+    """Kullanılan sözlük dosyasının kaynağı: {'yol', 'sha256'} (içerik SHA-256'sı); dosya yoksa None."""
+    if not yol or not Path(yol).exists():
+        return None
+    return {'yol': Path(yol).as_posix(), 'sha256': hashlib.sha256(Path(yol).read_bytes()).hexdigest()}
+
+
+def _atlanabilir(eski, imza, model, sozlukler):
+    """Tamamlanmış belge yalnız sürüm, model ve kullanılan sözlükler (yol + içerik SHA-256) aynıysa atlanır."""
+    return bool(eski and eski.get('surum') == imza and eski.get('durum') == 'tamam' and eski.get('model') == model
+                and eski.get('sozlukler') == sozlukler)
 
 
 def _json_yaz(path, data):
@@ -767,39 +1023,222 @@ def _neden_kategorisi(neden):
     return parca[0]
 
 
+BEKLEYEN_NEDENLER = ('dogrulama_yaniti_yok', 'revizyon_yaniti_yok', 'yeniden_dogrulama_yaniti_yok')
+
+
+def _tablo_gorevi_birlestir(g, yanit, belge):
+    """Tablo kapsamlı görevin bulguları kanıtın geçtiği sayfaya göre birleştirilir (kayıt sayfası = kanıt sayfası)."""
+    sayfalar = g.get('sayfalar') or [g['sayfa']]
+    gruplar = {s: [] for s in sayfalar}
+    for f in yanit if isinstance(yanit, list) else []:
+        kanit = f.get('kanit_cumle') if isinstance(f, dict) else None
+        s = next((s for s in sayfalar if isinstance(kanit, str) and kanit.strip()
+                  and kaynakta(kanit, belge['pages'][s])), g['sayfa'])
+        gruplar[s].append(f)
+    kayitlar, ret = [], []
+    for s, fs in gruplar.items():
+        ok, bad = birlestir(dict(g, sayfa=s), fs, belge['pages'][s], belge.get('makale_id'), belge['document_id'],
+                            yedek=True)
+        kayitlar.extend(ok)
+        ret.extend(bad)
+    return kayitlar, ret
+
+
+def _tablo_dogrulama_sonrasi(sonuc, envanter, yedekler, belge, cevir, dg, rag_baglam, sonlandir, ozet, onceki_ret=()):
+    """Doğrulama sonrası tablo adımları: (1) kabul edilen tablo kayıtları tablo denetiminden yeniden geçer (revizyon
+    alanları değiştirmiş olabilir); (2) birincil kaydı reddedilen / belirsiz kalan ve kabul edilmiş başka kaydı olmayan
+    hücrenin yapısal yedeği aynı çeviri + deterministik doğrulama + LLM doğrulayıcı yolundan geçer."""
+    from src import sonuc_dogrulayici as D
+
+    def denetle(s):
+        kabul = []
+        for k in s['kabul']:
+            ihlal = tablo_kaydini_isle(k, envanter) if k.get('kanit_turu') == 'tablo' else []
+            ihlal = ihlal + sonuc_uygunluk_hatalari(k)
+            if ihlal:
+                s['ret'].append({'kayit': k, 'neden': 'tablo_denetimi_sonrasi:' + ';'.join(ihlal)})
+            else:
+                kabul.append(k)
+        s['kabul'] = kabul
+        for x in s['ret'] + s['belirsiz'] + s['bekleyen']:
+            k = x.get('kayit')
+            if isinstance(k, dict) and k.get('kanit_turu') == 'tablo' and '_capa' not in k:
+                tablo_kaydini_isle(k, envanter)
+        return s
+
+    sonuc = denetle(sonuc)
+    kabul_hucre = {_ana_hucre(k) for k in sonuc['kabul']} - {None}
+    kabul_ek = {x for k in sonuc['kabul'] for x in _ek_hucreler(k)}
+    basarisiz = [x.get('kayit') for x in list(sonuc['ret']) + list(sonuc['belirsiz']) + list(onceki_ret)]
+    basarisiz_hucre = {_ana_hucre(k) for k in basarisiz if isinstance(k, dict)} - {None}
+    basarisiz_hucre |= {x for k in basarisiz if isinstance(k, dict) for x in _ek_hucreler(k)}
+    # Hücrenin kaydı yanıt beklerken (doğrulama / çeviri önbellekte yok) yedek gönderilmez: önce birincilin sonucu.
+    bekleyen_hucre = {_ana_hucre(x.get('kayit')) for x in sonuc['bekleyen'] if isinstance(x.get('kayit'), dict)}
+    bekleyen_hucre |= {_ana_hucre(x.get('kayit')) for x in onceki_ret
+                       if isinstance(x.get('kayit'), dict) and kayit_durumu(x) == 'bekleyen'}
+    secilen = [y for y in yedekler if tuple(y['yedek_hucre']) not in kabul_hucre | kabul_ek | bekleyen_hucre
+               and tuple(y['yedek_hucre']) in basarisiz_hucre]
+    ozet['yedek_dogrulamaya_giden'] = len(secilen)
+    if not secilen:
+        return sonuc
+    cevir(secilen)
+    gecerli = []
+    for k in secilen:
+        h = [x for x in dogrula(k, belge['pages'][k['sayfa']]) if x != 'olcut_tr_yok']   # çeviri kabulden sonra
+        if h:
+            sonuc['ret'].append({'kayit': k, 'neden': ';'.join(h)})
+        else:
+            gecerli.append(k)
+    s2 = denetle(D.dogrulama_hatti(gecerli, [], belge['pages'], dg, ek_baglam_fn=rag_baglam, sonlandir=sonlandir))
+    for a in ('kabul', 'ret', 'belirsiz', 'bekleyen'):
+        sonuc[a] = list(sonuc[a]) + list(s2[a])
+    return sonuc
+
+
+def kayit_durumu(x):
+    """Ret / bekleyen girdisinin muhasebe durumu: bekleyen (yanıt ya da çeviri önbellekte yok), belirsiz, ret."""
+    neden = str(x.get('neden') or '')
+    if neden.split(':')[0] in BEKLEYEN_NEDENLER or 'olcut_tr_yok' in neden:
+        return 'bekleyen'
+    if neden.startswith(('revizyon_sonrasi_kismen', 'yapisal_hucre_degeri_tartismali')) or \
+            'deger_hucresi_belirsiz' in neden:
+        return 'belirsiz'
+    return 'ret'
+
+
+def gorev_satirlari(envanter, gorevler, eksik):
+    """(yanıtı olan görevlerdeki tablo satırları, yalnız bekleyen görevlerdeki satırlar): satır anahtarı kümeleri."""
+    from src import tablo_yapisi as Y
+    eksik = set(eksik)
+    islenen, bekleyen = set(), set()
+    for t in envanter:
+        for seg in t['segmentler']:
+            for r in seg['satirlar']:
+                a = (seg['sayfa'], Y.satir_anahtari(r['ham']))
+                icinde = [i for i, g in enumerate(gorevler) if r['ham'] in g['page_excerpt']]
+                if any(i not in eksik for i in icinde):
+                    islenen.add(a)
+                elif icinde:
+                    bekleyen.add(a)
+    return islenen, bekleyen
+
+
+def _tablo_ciktilari(klasor, envanter, gorevler, anahtarlar, eksik, onbellek, gecerli, ret, bekleyen, belge,
+                     cevirmen, model, ozet, tamamlama_bekleyen):
+    """tablo_envanteri.json, tablo_muhasebesi.json, bekleyen_istekler.json; manifest özeti döner."""
+    from src import sonuc_dogrulayici as D
+    from src import sonuc_olcut_tr as TR
+    from src import tablo_yapisi as Y
+    durumlu = [(k, 'kabul') for k in gecerli] + [(x['kayit'], kayit_durumu(x)) for x in ret
+                                                 if isinstance(x.get('kayit'), dict) and x['kayit'].get('kanit_cumle')]
+    islenen, bekleyen_satir = gorev_satirlari(envanter, gorevler, eksik)
+    hucreler, muhasebe = Y.hucre_muhasebesi(envanter, durumlu, islenen_satirlar=islenen,
+                                            bekleyen_satirlar=bekleyen_satir)
+    _json_yaz(klasor / 'tablo_envanteri.json', {'surum': Y.SURUM, 'tablolar': Y.envanter_ozeti(envanter)})
+    _json_yaz(klasor / 'tablo_muhasebesi.json', {'surum': Y.SURUM, 'ozet': muhasebe, 'hucreler': hucreler})
+    cikarim = []
+    for i in eksik:
+        system, payload = istek(gorevler[i])
+        cikarim.append({'sayfa': gorevler[i]['sayfa'], 'tur': gorevler[i].get('tur', 'sayfa'),
+                        'tablo_id': gorevler[i].get('tablo_id'),
+                        'girdi_karakter': len(system) + len(json.dumps(payload, ensure_ascii=False))})
+    dogrulama, revizyon, ceviri_kayitlari, kosullu_ceviri = [], [], [], []
+    for x in ret:
+        k = x.get('kayit')
+        if not isinstance(k, dict) or kayit_durumu(x) != 'bekleyen' or not k.get('kanit_cumle'):
+            continue
+        neden = str(x.get('neden'))
+        if neden.split(':')[0] in BEKLEYEN_NEDENLER:
+            s = D.sinif_duyarli_mi(k)
+            g = D.aday_girdisi(k, belge['pages'].get(k.get('sayfa'), ''), sinif=s)
+            (revizyon if neden.startswith('revizyon_yaniti_yok') else dogrulama).append(
+                {'id': g['id'], 'sayfa': k.get('sayfa'), 'kaynak': k.get('kaynak'), 'kanit_turu': k.get('kanit_turu'),
+                 'istem': 'sinif' if s else 'genel', 'bilgi_sinifi': k.get('bilgi_sinifi'),
+                 'girdi_karakter': len(json.dumps(g, ensure_ascii=False))})
+            kosullu_ceviri.append(k)                     # çeviri yalnız doğrulayıcı kabul ederse istenir
+        else:
+            ceviri_kayitlari.append(k)                   # doğrulanmış, yalnız Türkçe ölçüt bekliyor
+    terimler = cevirmen.eksikler([t for k in ceviri_kayitlari for t in TR.kayit_terimleri(k)], model)
+    kosullu = sorted(set(cevirmen.eksikler([t for k in kosullu_ceviri for t in TR.kayit_terimleri(k)], model))
+                     - set(terimler))
+    _json_yaz(klasor / 'bekleyen_istekler.json', {
+        'cikarim': cikarim, 'tamamlama_bekleyen_sayfa': tamamlama_bekleyen, 'dogrulama': dogrulama,
+        'revizyon': revizyon, 'ceviri_terimleri': terimler, 'ceviri_terimleri_kosullu': kosullu,
+        'sistem_karakter': {'dogrulama': len(D.DOGRULAMA_SYSTEM), 'sinif_dogrulama': len(D.SINIF_SYSTEM),
+                            'revizyon': len(D.REVIZYON_SYSTEM), 'ceviri': len(TR.CEVIRI_SYSTEM),
+                            'cikarim': len(SONUC_SYSTEM)},
+        'paket': {'dogrulama': D.PAKET, 'ceviri': TR.PAKET}})
+    return {'surum': Y.SURUM, 'uzlastirma': ozet, 'muhasebe': {a: v for a, v in muhasebe.items() if a != 'tablo'},
+            'bekleyen': {'cikarim_gorevi': len(cikarim), 'tamamlama_sayfasi': len(tamamlama_bekleyen),
+                         'dogrulama_adayi': len(dogrulama), 'revizyon_adayi': len(revizyon),
+                         'ceviri_terimi': len(terimler), 'kosullu_ceviri_terimi': len(kosullu)},
+            'tablo_sayisi': len(envanter), 'yapisal_tablo': sum(t['yapi'] != 'belirsiz' for t in envanter)}
+
+
 def belge_isle(belge, client, model, *, cikti_kok=CIKTI_KOK, mod='rag', paralel=3, butce=None,
                yalniz_onbellek=False, planla=None, cagir=None, cevirmen=None, ceviri_cagir=None, sozluk=None,
                dogrulayici=None, dogrulayici_cagir=None, tamamlama=True, saat=time.monotonic,
-               baglanti_sozlugu=None, sozluk_kayit=None):
+               baglanti_sozlugu=None, sozluk_kayit=None, tablo_modu=False, onbellek_kok=None, sozlukler=None):
     """belge: {'document_id', 'pdf', 'makale_id', 'pages': {sayfa: metin}, 'chunks'?}. Manifest döndürür.
+    sozlukler: {'ceviri': sozluk_kaynagi(...), 'baglanti': sozluk_kaynagi(...)} -> manifest['sozlukler'] (izlenebilirlik;
+    sözlük değişirse tamamlanmış belge atlanmaz).
 
     mod 'rag': LLM çıkarımı (+ tamamlama turu) + ayrıştırıcı + çeviri + deterministik denetim + LLM klinik doğrulayıcı
     (sonuc_dogrulayici: kabul / tek revizyon / ret / belirsiz). Yalnız kabul edilen kayıtlar kayitlar.json'a yazılır.
     mod 'ayristirici': LLM yok (yanıt boş kabul edilir; çeviri yalnız sabit terim / sözlük / önbellekten).
     planla(belge) -> (görevler, retrieval kaydı); cagir(client, model, system, payload, sayfa) -> findings;
-    ceviri_cagir / dogrulayici_cagir(client, model, system, payload) -> findings (test için enjekte)."""
+    ceviri_cagir / dogrulayici_cagir(client, model, system, payload) -> findings (test için enjekte).
+
+    tablo_modu (src.tablo_yapisi): tablo algılanan her sayfa görev olur, sayfaya sığmayan tablo için tablo kapsamlı
+    görev eklenir, tablo kayıtları hücre çapalı uzlaştırılır ve tablo denetiminden geçer, yapısal model kapsanmamış
+    hücreler için aday üretir; hücre muhasebesi (tablo_muhasebesi.json) ve bekleyen istekler (bekleyen_istekler.json)
+    yazılır. yalniz_onbellek ile önbellekte olmayan görevler BEKLER (diğerleri işlenir; API çağrısı yapılmaz).
+    onbellek_kok: LLM / çeviri / doğrulayıcı önbelleklerinin kökü (varsayılan cikti_kok); ayrı sürüm klasörüne
+    yazarken mevcut önbellekler buradan okunur."""
     from src.pilot_auto_extract import request_with_retry
     from src import sonuc_olcut_tr as TR
     cagir = cagir or (lambda c, m, s, p, n: request_with_retry(c, m, s, p, n))
     llm = mod == 'rag'
     klasor = Path(cikti_kok) / mod / belge['document_id']
-    imza = surum_imzasi(mod)
+    onbellek_kok = Path(onbellek_kok or cikti_kok)
+    imza = surum_imzasi(mod, tablo_modu)
     manifest_yolu = klasor / 'manifest.json'
     eski = _manifest_oku(manifest_yolu)
-    if eski and eski.get('surum') == imza and eski.get('durum') == 'tamam' and eski.get('model') == model:
+    if _atlanabilir(eski, imza, model, sozlukler):
         return {**eski, 'atlandi': True}
     bas = saat()
-    onbellek = Onbellek(klasor / 'llm_onbellek.jsonl')
-    planlanan = (planla or (lambda b: gorev_plani(b['pages'], b['chunks'])))(belge)
+    onbellek = Onbellek(onbellek_kok / mod / belge['document_id'] / 'llm_onbellek.jsonl')
+    planlanan = (planla or (lambda b: gorev_plani(b['pages'], b['chunks'], tum_tablo_sayfalari=tablo_modu)))(belge)
     gorevler, retrieval = planlanan if isinstance(planlanan, tuple) else (planlanan, {})
+    envanter = None
+    if tablo_modu:
+        from src import tablo_yapisi as Y
+        envanter = Y.tablo_envanteri(belge['pages'])
+        gorevler = list(gorevler) + tablo_gorevleri(envanter, gorevler, belge['pages'], belge.get('chunks') or [])
     calistir = dict(paralel=paralel, butce=butce, yalniz_onbellek=yalniz_onbellek)
     cagri, hatalar, eksik = 0, [], []
     anahtarlar = [None] * len(gorevler)
     tamamlama_sayisi = 0
+    tamamlama_bekleyen = []
     if llm:
         anahtarlar, eksik, c, h = _gorevleri_calistir(gorevler, onbellek, client, model, cagir, **calistir)
         cagri, hatalar = cagri + c, hatalar + h
-        if not eksik and tamamlama:
+        if tablo_modu and tamamlama:
+            # Tamamlama turu yalnız sayfa görevlerinden (tablo görevleri girmez: önbellekteki tamamlama görevleri
+            # değişmez); görevi önbellekte olmayan sayfanın tamamlaması o görevle birlikte bekler.
+            eksik_kume = set(eksik)
+            bekleyen_sayfa = {gorevler[i]['sayfa'] for i in eksik if gorevler[i].get('tur') != 'tablo'}
+            temel = [i for i, g in enumerate(gorevler) if g.get('tur') != 'tablo' and i not in eksik_kume
+                     and g['sayfa'] not in bekleyen_sayfa]
+            ek_gorevler = tamamlama_gorevleri([gorevler[i] for i in temel], [onbellek.get(anahtarlar[i]) for i in temel],
+                                              belge['pages'])
+            tamamlama_bekleyen = sorted(bekleyen_sayfa)
+            tamamlama_sayisi = len(ek_gorevler)
+            a2, e2, c, h = _gorevleri_calistir(ek_gorevler, onbellek, client, model, cagir, **calistir)
+            cagri, hatalar = cagri + c, hatalar + h
+            eksik = eksik + [len(gorevler) + i for i in e2]
+            gorevler, anahtarlar = gorevler + ek_gorevler, anahtarlar + a2
+        elif not eksik and tamamlama:
             ek_gorevler = tamamlama_gorevleri(gorevler, [onbellek.get(a) for a in anahtarlar], belge['pages'])
             tamamlama_sayisi = len(ek_gorevler)
             a2, e2, c, h = _gorevleri_calistir(ek_gorevler, onbellek, client, model, cagir, **calistir)
@@ -810,20 +1249,35 @@ def belge_isle(belge, client, model, *, cikti_kok=CIKTI_KOK, mod='rag', paralel=
                 'mod': mod, 'surum': imza, 'model': model, 'gorev': len(gorevler),
                 'tamamlama_gorevi': tamamlama_sayisi, 'tamamlanan': len(gorevler) - len(eksik), 'api_cagrisi': cagri,
                 'ceviri_cagrisi': 0, 'dogrulayici_cagrisi': 0, 'hatalar': hatalar, 'retrieval': retrieval,
-                'durum': 'yarim'}
-    if not eksik:
+                'sozlukler': sozlukler, 'durum': 'yarim'}
+    tablo_ozeti, yedekler = {}, []
+    if not eksik or tablo_modu:
         kayitlar, ret = [], []
         for g, a in zip(gorevler, anahtarlar):
-            ok, bad = birlestir(g, onbellek.get(a) if llm else [], belge['pages'][g['sayfa']],
-                                belge.get('makale_id'), belge['document_id'])
+            yanit = onbellek.get(a) if llm else []
+            if yanit is None:
+                continue                                  # tablo modu: görev önbellekte yok, bekler
+            if g.get('tur') == 'tablo':
+                ok, bad = _tablo_gorevi_birlestir(g, yanit, belge)
+            else:
+                ok, bad = birlestir(g, yanit, belge['pages'][g['sayfa']], belge.get('makale_id'), belge['document_id'],
+                                    yedek=tablo_modu)
             kayitlar.extend(ok)
             ret.extend(bad)
+        if tablo_modu:
+            kayitlar, tablo_ret, yedekler, tablo_ozeti = tablo_uzlastir(kayitlar, envanter, belge.get('makale_id'),
+                                                                        belge['document_id'])
+            ret.extend(tablo_ret)
         kayitlar = tekillestir(kayitlar)
-        cevirmen = cevirmen or TR.Cevirmen(sozluk, Path(cikti_kok) / 'ceviri_onbellek.jsonl')
+        cevirmen = cevirmen or TR.Cevirmen(sozluk, onbellek_kok / 'ceviri_onbellek.jsonl')
 
-        def cevir(ks):
+        # Tablo modu: çeviri API'si LLM doğrulamasından SONRA ve yalnız kabul edilen kayıtlar için çağrılır (reddedilecek
+        # kaydın terimi çevrilmez). Doğrulayıcı girdisi Türkçe ölçütü içermez: önbellek anahtarları değişmez.
+        ertelenen_ceviri = tablo_modu and llm
+
+        def cevir(ks, api=True):
             terimler = [t for k in ks for t in TR.kayit_terimleri(k)]
-            if llm and not yalniz_onbellek and cevirmen.eksikler(terimler, model):
+            if api and llm and not yalniz_onbellek and cevirmen.eksikler(terimler, model):
                 c, h = cevirmen.cevir_toplu(client, model, terimler, butce=butce, cagir=ceviri_cagir)
                 manifest['ceviri_cagrisi'] += c
                 hatalar.extend({'ceviri': x} for x in h)
@@ -832,16 +1286,19 @@ def belge_isle(belge, client, model, *, cikti_kok=CIKTI_KOK, mod='rag', paralel=
                 if not llm and not k['olcut']:
                     k['olcut'] = k['olcut_en_birlesik']  # parser-only: İngilizce yedek (üretime aktarılmaz)
 
-        cevir(kayitlar)
+        cevir(kayitlar, api=not ertelenen_ceviri)
         gecerli = []
         for k in kayitlar:
             h = dogrula(k, belge['pages'][k['sayfa']], turkce_zorunlu=llm)
+            if ertelenen_ceviri:
+                h = [x for x in h if x != 'olcut_tr_yok']
             if h:
                 ret.append({'sayfa': k['sayfa'], 'neden': ';'.join(h), 'kayit': k})
             else:
                 gecerli.append(k)
         dogrulama = {}
         bekleyen = []
+        ceviri_sonrasi_ret = []                          # kabul edildi, Türkçe ölçüt çevirisi bekliyor
         if llm:
             from src import sonuc_dogrulayici as D
             onarim, kalan_ret = [], []
@@ -852,7 +1309,7 @@ def belge_isle(belge, client, model, *, cikti_kok=CIKTI_KOK, mod='rag', paralel=
                     onarim.append(k)
                 else:
                     kalan_ret.append(x)
-            dg = dogrulayici or D.Dogrulayici(Path(cikti_kok) / 'dogrulayici_onbellek.jsonl', model, client=client,
+            dg = dogrulayici or D.Dogrulayici(onbellek_kok / 'dogrulayici_onbellek.jsonl', model, client=client,
                                               cagir=dogrulayici_cagir, paralel=paralel, butce=butce,
                                               yalniz_onbellek=yalniz_onbellek)
             onceki_cagri = dg.cagri
@@ -864,16 +1321,32 @@ def belge_isle(belge, client, model, *, cikti_kok=CIKTI_KOK, mod='rag', paralel=
                 return [e['metin'] for e in ek_baglam(k['kanit_cumle'], k['sayfa'], chunks, _varsayilan_arama, None, 2)]
 
             def sonlandir(ks):
-                cevir(ks)
-                return [(k, dogrula(k, belge['pages'][k['sayfa']])) for k in ks]
+                cevir(ks, api=not ertelenen_ceviri)
+                return [(k, [x for x in dogrula(k, belge['pages'][k['sayfa']])
+                             if not (ertelenen_ceviri and x == 'olcut_tr_yok')]) for k in ks]
 
             sonuc = D.dogrulama_hatti(gecerli, onarim, belge['pages'], dg, ek_baglam_fn=rag_baglam,
                                       sonlandir=sonlandir)
+            if tablo_modu:
+                sonuc = _tablo_dogrulama_sonrasi(sonuc, envanter, yedekler, belge,
+                                                 lambda ks: cevir(ks, api=not ertelenen_ceviri), dg, rag_baglam,
+                                                 sonlandir, tablo_ozeti, onceki_ret=kalan_ret)
+            if ertelenen_ceviri:
+                cevir(sonuc['kabul'])                    # yalnız kabul edilenlerin eksik terimleri
+                kabul = []
+                for k in sonuc['kabul']:
+                    h = dogrula(k, belge['pages'][k['sayfa']])
+                    if h:
+                        ceviri_sonrasi_ret.append({'kayit': k, 'neden': ';'.join(h)})
+                    else:
+                        kabul.append(k)
+                sonuc['kabul'] = kabul
             manifest['dogrulayici_cagrisi'] = dg.cagri - onceki_cagri
             hatalar.extend({'dogrulayici': x} for x in dg.hatalar)
             gecerli = tekillestir(sonuc['kabul'])
             bekleyen = sonuc['bekleyen']
-            ret = kalan_ret + [dict(x, sayfa=x['kayit']['sayfa']) for x in sonuc['ret'] + sonuc['belirsiz'] + bekleyen]
+            ret = kalan_ret + [dict(x, sayfa=x['kayit']['sayfa']) for x in sonuc['ret'] + sonuc['belirsiz'] + bekleyen
+                               + ceviri_sonrasi_ret]
             dogrulama = {'otomatik_kabul': sum(k['dogrulama']['tur'] == 'otomatik_kabul' for k in gecerli),
                          'revizyonla_kurtarilan': sum(k['dogrulama']['tur'] == 'revizyonla_kurtarildi' for k in gecerli),
                          'reddedilen': len(sonuc['ret']), 'belirsiz': len(sonuc['belirsiz']),
@@ -884,10 +1357,16 @@ def belge_isle(belge, client, model, *, cikti_kok=CIKTI_KOK, mod='rag', paralel=
         if baglanti_sozlugu or sozluk:                    # bağlantı: güncel sözlük; çeviri sözlüğünden bağımsız
             from src.sonuc_baglanti import baglantilari_coz
             baglantilari_coz(gecerli, baglanti_sozlugu or sozluk, {belge['document_id']: belge['pages']}, sozluk_kayit)
-        _json_yaz(klasor / 'kayitlar.json', gecerli)
-        _json_yaz(klasor / 'reddedilenler.json', ret)
+        if tablo_modu:
+            manifest['tablo'] = _tablo_ciktilari(klasor, envanter, gorevler, anahtarlar, eksik, onbellek, gecerli, ret,
+                                                 bekleyen, belge, cevirmen, model, tablo_ozeti, tamamlama_bekleyen)
+        _json_yaz(klasor / 'kayitlar.json', [_json_kaydi(k) for k in gecerli])
+        _json_yaz(klasor / 'reddedilenler.json', [dict(x, kayit=_json_kaydi(x['kayit'])) if isinstance(x.get('kayit'), dict)
+                                                  else x for x in ret])
         durum = 'tamam'
-        if llm and bekleyen:
+        if llm and eksik:
+            durum = 'cikarim_bekliyor'
+        elif llm and bekleyen:
             durum = 'dogrulama_bekliyor'
         elif llm and ceviri_eksik:
             durum = 'ceviri_bekliyor'
@@ -922,12 +1401,29 @@ def _kaynakca_sayfalari(doc):
     return [p['page_number'] for p in doc['pages'] if p['page_number'] not in tutulan]
 
 
-def belge_plani(belge, yeniden_sirala=None):
-    """Belgenin görev planı; önceki çalıştırmaların uygun retrieval isabetleri yeniden kullanılır."""
+def belge_plani(belge, yeniden_sirala=None, tablo_modu=False):
+    """Belgenin görev planı; önceki çalıştırmaların uygun retrieval isabetleri yeniden kullanılır. tablo_modu: tablo
+    algılanan her sayfa görev olur."""
     hazir = eski_retrieval_isabetleri(belge['document_id'], belge['doc'].get('processing_version'),
                                       len(belge['chunks']))
     return gorev_plani(belge['pages'], belge['chunks'], yeniden_sirala=yeniden_sirala,
-                       haric=_kaynakca_sayfalari(belge['doc']), hazir_isabetler=hazir)
+                       haric=_kaynakca_sayfalari(belge['doc']), hazir_isabetler=hazir,
+                       tum_tablo_sayfalari=tablo_modu)
+
+
+def akis_coz(args):
+    """Akış seçimi: 'tablo' (varsayılan, rag modunda tablo modu + ayrı sürüm klasörü) / 'eski' (önceki sürüm, birebir
+    yeniden üretim). --tablo-modu geriye uyumlu eş anlamlıdır. Tablo akışında --tahmin yalnız önbellek çalıştırır."""
+    if args.tablo_modu:
+        args.akis = 'tablo'
+    args.tablo_modu = args.akis == 'tablo' and args.mod == 'rag'
+    if args.tahmin and args.tablo_modu:
+        args.yalniz_onbellek = True
+    if args.cikti is None:
+        args.cikti = str(TABLO_CIKTI_KOK if args.tablo_modu else CIKTI_KOK)
+    if args.onbellek_kok is None:                     # eski akış: önceki davranış (önbellek çıktı kökünde)
+        args.onbellek_kok = str(CIKTI_KOK) if args.tablo_modu else args.cikti
+    return args
 
 
 def main(argv=None):
@@ -935,7 +1431,10 @@ def main(argv=None):
     ap.add_argument('--pdf', nargs='*', default=[])
     ap.add_argument('--klasor')
     ap.add_argument('--makale-eslesme', default='data/normal/rag_kabul_adaylar.json')
-    ap.add_argument('--cikti', default=str(CIKTI_KOK))
+    ap.add_argument('--akis', choices=AKISLAR, default='tablo',
+                    help="tablo (varsayılan): yapısal tablo modeli + sınıfa duyarlı doğrulama, çıktı "
+                         f"{TABLO_CIKTI_KOK}; eski: önceki sürüm (tablo modu yok), çıktı {CIKTI_KOK}")
+    ap.add_argument('--cikti', help=f'çıktı kökü (varsayılan akışa göre: {TABLO_CIKTI_KOK} / {CIKTI_KOK})')
     ap.add_argument('--mod', choices=('rag', 'ayristirici'), default='rag')
     ap.add_argument('--model')
     ap.add_argument('--paralel', type=int, default=3)
@@ -951,7 +1450,11 @@ def main(argv=None):
     ap.add_argument('--tahmin-cikti', help='tahmin raporu JSON yolu')
     ap.add_argument('--fiyat-girdi', type=float, help='tahmin: USD / 1M girdi tokenı (verilmezse maliyet null)')
     ap.add_argument('--fiyat-cikti', type=float, help='tahmin: USD / 1M çıktı tokenı')
-    args = ap.parse_args(argv)
+    ap.add_argument('--tablo-modu', action='store_true', help='geriye uyumluluk: --akis tablo ile aynı')
+    ap.add_argument('--onbellek-kok', help=f'LLM / çeviri / doğrulayıcı önbelleklerinin kökü (varsayılan: {CIKTI_KOK}); '
+                                           'ayrı sürüm klasörüne yazarken mevcut önbellekler buradan okunur')
+    args = akis_coz(ap.parse_args(argv))
+    tablo_tahmin = args.tahmin and args.tablo_modu
     pdfler = list(args.pdf) + (sorted(str(p) for p in Path(args.klasor).glob('*.pdf')) if args.klasor else [])
     eslesme = makale_eslesmesi(args.makale_eslesme) if Path(args.makale_eslesme).exists() else {}
     sozluk = json.loads(Path(args.sozluk).read_text(encoding='utf-8')) if args.sozluk else None
@@ -961,6 +1464,8 @@ def main(argv=None):
     baglanti_sozlugu = json.loads(bs_yolu.read_text(encoding='utf-8')) if bs_yolu.exists() else None
     kayit_yolu = Path(args.sozluk_kayit or SB.GUNCEL_SOZLUK_KAYDI)
     sozluk_kayit = kayit_oku(kayit_yolu) if kayit_yolu.exists() else None
+    sozlukler = {'ceviri': sozluk_kaynagi(args.sozluk),
+                 'baglanti': sozluk_kaynagi(bs_yolu) if baglanti_sozlugu is not None else None}
     from src.rag_klinik_cikarim import default_model
     model = args.model or default_model()
     rerank = None
@@ -969,7 +1474,7 @@ def main(argv=None):
 
         def rerank(sorgu, chunks, k):
             return _rr(sorgu, chunks, top_k=k)
-    if args.tahmin:
+    if args.tahmin and not tablo_tahmin:
         from src.sonuc_tahmin import tahmin_et
         rapor = tahmin_et(pdfler, eslesme, model, cikti_kok=args.cikti, yeniden_sirala=rerank, sozluk=sozluk,
                           paralel=args.paralel, fiyat_girdi=args.fiyat_girdi, fiyat_cikti=args.fiyat_cikti)
@@ -990,15 +1495,15 @@ def main(argv=None):
         pdf_adlari[kimlik] = Path(pdf).name
         klasor = Path(args.cikti) / args.mod / kimlik
         eski = _manifest_oku(klasor / 'manifest.json')
-        if (eski and eski.get('surum') == surum_imzasi(args.mod) and eski.get('durum') == 'tamam'
-                and eski.get('model') == model):
+        if _atlanabilir(eski, surum_imzasi(args.mod, args.tablo_modu), model, sozlukler):
             ozet.append({**eski, 'atlandi': True})                # PDF hiç açılmaz: yeniden işleme yok
         else:
             belge = belge_yukle(pdf, eslesme)
             m = belge_isle(belge, client, model, cikti_kok=args.cikti, mod=args.mod, paralel=args.paralel,
                            butce=butce, yalniz_onbellek=yalniz, sozluk=sozluk,
                            baglanti_sozlugu=baglanti_sozlugu, sozluk_kayit=sozluk_kayit,
-                           planla=lambda b: belge_plani(b, rerank))
+                           planla=lambda b: belge_plani(b, rerank, args.tablo_modu), tablo_modu=args.tablo_modu,
+                           onbellek_kok=args.onbellek_kok, sozlukler=sozlukler)
             ozet.append(m)
         if (klasor / 'kayitlar.json').exists():
             tum_kayitlar.extend(json.loads((klasor / 'kayitlar.json').read_text(encoding='utf-8')))
@@ -1008,6 +1513,17 @@ def main(argv=None):
     if args.aday_disari:
         from src.sonuc_baglanti import normal_aday_v1
         _json_yaz(args.aday_disari, normal_aday_v1(tum_kayitlar, pdf_adlari))
+    if tablo_tahmin:
+        # Tablo akışı tahmini: yalnız önbellek çalıştırmasının bekleyen istekleri üzerinden (API çağrısı yok).
+        from src.sonuc_tahmin import tablo_tahmini
+        rapor = tablo_tahmini(args.cikti, args.onbellek_kok, fiyat_girdi=args.fiyat_girdi,
+                              fiyat_cikti=args.fiyat_cikti, paralel=args.paralel)
+        rapor['belge_durumu'] = [{k: m.get(k) for k in ('pdf', 'durum', 'kayit', 'api_cagrisi')} for m in ozet]
+        metin = json.dumps(rapor, ensure_ascii=False, indent=1)
+        if args.tahmin_cikti:
+            Path(args.tahmin_cikti).write_text(metin, encoding='utf-8')
+        print(metin)
+        return rapor
     return ozet
 
 

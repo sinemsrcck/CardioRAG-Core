@@ -204,4 +204,19 @@ def olcut_durumu(k, cevirmen, model):
     ekler = [f"grup: {parcalar['hasta_grubu']}" if parcalar['hasta_grubu'] else None, ANALIZ_TR.get(k.get('analiz')),
              f"karşılaştırma: {parcalar['karsilastirma']}" if parcalar['karsilastirma'] else None,
              ', '.join(k.get('ek_istatistik') or []) or None]
-    return ' – '.join([temel] + [e for e in ekler if e])[:500], 'tamam'
+    return bolum_eki(' – '.join([temel] + [e for e in ekler if e]), k)[:500], 'tamam'
+
+
+def bolum_eki(olcut, k):
+    """Tablo bölüm başlığı (k['tablo_bolumu']: yapısal modelin kanıt satırına atadığı bölüm; zaman aralığı / ölçüm
+    koşulu taşır, ör. 'Marker change (0-3)h') olcut'ta ya da kaydın ad bileşenlerinde yoksa kaynaktaki biçimiyle
+    eklenir: aynı satır etiketli farklı bölüm satırları SQL'de ayırt edilebilir. Çeviri / API yok; tekrar uygulanırsa
+    ikinci kez eklenmez."""
+    bolum = re.sub(r'\s+', ' ', str(k.get('tablo_bolumu') or '')).strip()
+    if not olcut or not bolum:
+        return olcut
+    bilesen = ' '.join(str(x or '') for x in (olcut, k.get('etken'), k.get('olcut_en'), k.get('olcu'),
+                                              k.get('hasta_grubu'), k.get('karsilastirma')))
+    if bolum.casefold() in re.sub(r'\s+', ' ', bilesen).casefold():
+        return olcut
+    return f'{olcut} – bölüm: {bolum}'
