@@ -1,6 +1,6 @@
 {
  "bicim": "iliski-sozluk-karar-v1",
- "aciklama": "iliski_normalize yeni_varlik_onerileri için sözlük kararları (4 Aralık 2026). Kararlar: yuzey_bicimi (mevcut varlığa bağla), yeni_varlik (kayıt defterine yeni ID), reddet (sözlüğe girmez).",
+ "aciklama": "iliski_normalize yeni_varlik_onerileri için sözlük kararları (4 Aralık 2026). Kararlar: yuzey_bicimi (mevcut varlığa bağla), yeni_varlik (kayıt defterine yeni ID), reddet (sözlüğe girmez). 5 Aralık 2026: kararlar yalnız makale_idler'deki makalelere uygulanır; 'exercize' kararı uygulanır ama tek başına 'exercise' sözlük yüzey biçimi olmaz (sozluk_yuzey_bicimi: false; JCM stres testi bağlamında yanlış eşleşiyordu); ek_yuzey_bicimleri: Empagliflozin (34) doğru yazımı.",
  "yeni_varliklar": [
   {
    "tur": "tani",
@@ -386,6 +386,14 @@
    "ad_en": "Verapamil",
    "ad_tr": "Verapamil",
    "tur_degeri": "ilaç"
+  }
+ ],
+ "ek_yuzey_bicimleri": [
+  {
+   "tur": "tedavi",
+   "varlik_id": 34,
+   "yuzey_bicimi": "empagliflozin",
+   "neden": "doğru yazım; PDF'teki hatalı 'empaglifozin' kaynak eşleşmesi için korunur"
   }
  ],
  "kararlar": [
@@ -3316,7 +3324,9 @@
    ],
    "karar": "yuzey_bicimi",
    "varlik_id": 37,
-   "varlik_ad_en": "Exercise training"
+   "varlik_ad_en": "Exercise training",
+   "sozluk_yuzey_bicimi": false,
+   "not": "tek başına 'exercise' sözlük yüzey biçimi olmaz (stres testi bağlamı); karar yalnız bu kayıt için"
   },
   {
    "tur": "tedavi",

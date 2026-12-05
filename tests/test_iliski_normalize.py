@@ -245,6 +245,82 @@ class IliskiNormalizeTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             N.sozluk_ciktisi(self._sozluk(), [dict(kayitlar[0], kanit_cumle='yok')], [self.YENI])
 
+    def test_kayit_guncelle_sonrasi_sozluk_yeniden_uretiliyor(self):
+        """Kayıt defteri güncellendikten sonra yeni varlığın kayıtları karar_yeni değil birebir eşleşir;
+        sözlük çıktısı yine aynı biçimlerle üretilmeli."""
+        with tempfile.TemporaryDirectory() as d:
+            kayit_yolu = self._ortam(d, [_k('tani', 'Holter monitoring', kanit='24-hour Holter monitoring was performed.')])
+            kararlar = self._kararlar(d, [self.YENI_KARAR], [self.YENI])
+            cikti = Path(d) / 'sozluk_yeni.json'
+            ortak = dict(sozluk=self._sozluk(), kararlar_yolu=kararlar, sozluk_cikti=cikti,
+                         sozluk_denetle=lambda data, icd10: [], icd10_kodlari=set())
+            N.calistir(Path(d) / 'girdi', kayit_yolu, kayit_guncelle=True, **ortak)
+            ilk = cikti.read_bytes()
+            o = N.calistir(Path(d) / 'girdi', kayit_yolu, **ortak)
+            self.assertEqual(o['eslesme_yolu'], {'birebir': 1})
+            self.assertEqual(cikti.read_bytes(), ilk)
+
+    def test_karar_makale_siniri(self):
+        karar = dict(self.YUZEY, makale_idler=['M1'])
+        with tempfile.TemporaryDirectory() as d:
+            kararlar = N.kararlar_oku(self._kararlar(d, [karar]))
+        n = N.normalize_et([_k('tedavi', 'ASA tablet', makale='M1'), _k('tedavi', 'ASA tablet', makale='M2')], self.ix)
+        kalan, red = N.kararlari_uygula(n, kararlar)
+        self.assertEqual(red, [])
+        self.assertEqual([(k['makale_id'], k['eslesme_yolu'], k.get('varlik_id')) for k in kalan],
+                         [('M1', 'karar_yuzey', 10), ('M2', 'yok', None)])
+
+    def test_makale_idler_olmayan_karar_her_yerde(self):
+        with tempfile.TemporaryDirectory() as d:
+            kararlar = N.kararlar_oku(self._kararlar(d, [self.YUZEY]))
+        n = N.normalize_et([_k('tedavi', 'ASA tablet', makale='M1'), _k('tedavi', 'ASA tablet', makale='M2')], self.ix)
+        kalan, _ = N.kararlari_uygula(n, kararlar)
+        self.assertEqual([k['eslesme_yolu'] for k in kalan], ['karar_yuzey', 'karar_yuzey'])
+
+    def _sozluk_aspirin(self, yuzey=()):
+        return self._sozluk(tedavi=[{'tedavi_id': 10, 'ad_en': 'Aspirin', 'ad_tr': 'Aspirin',
+                                     'yuzey_bicimleri': list(yuzey)}])
+
+    def test_sozluk_yuzey_bicimi_false_karar_uygulaniyor_bicim_yazilmiyor(self):
+        karar = dict(self.YUZEY, sozluk_yuzey_bicimi=False)
+        with tempfile.TemporaryDirectory() as d:
+            kararlar = N.kararlar_oku(self._kararlar(d, [karar]))
+        kalan, _ = N.kararlari_uygula(N.normalize_et([_k('tedavi', 'ASA tablet', kanit='One ASA tablet daily.')],
+                                                     self.ix), kararlar)
+        self.assertEqual((kalan[0]['varlik_id'], kalan[0]['eslesme_yolu']), (10, 'karar_yuzey'))
+        self.assertNotIn('sozluk_yuzey_bicimi', kalan[0])            # eslesen.json değişmez
+        out, _ = N.sozluk_ciktisi(self._sozluk_aspirin(), kalan, [], kararlar)
+        self.assertEqual(out['tedavi'][0]['yuzey_bicimleri'], [])
+
+    def _ek(self, bicim='aspirine'):
+        return {'kararlar': {}, 'yeni_varliklar': [],
+                'ek_yuzey_bicimleri': [{'tur': 'tedavi', 'varlik_id': 10, 'yuzey_bicimi': bicim}]}
+
+    def test_ek_yuzey_bicimi_birebir_kayittan(self):
+        kayitlar = N.normalize_et([_k('tedavi', 'Aspirin', kanit='Aspirin (aspirine) was given.')], self.ix)
+        self.assertEqual(kayitlar[0]['eslesme_yolu'], 'birebir')
+        out, ist = N.sozluk_ciktisi(self._sozluk_aspirin(['Aspirin']), kayitlar, [], self._ek())
+        self.assertEqual(out['tedavi'][0]['yuzey_bicimleri'], ['Aspirin', 'aspirine'])
+        self.assertEqual(ist['ek_yuzey_bicimi'], 1)
+        out, ist = N.sozluk_ciktisi(self._sozluk_aspirin(['Aspirin', 'aspirine']), kayitlar, [], self._ek())
+        self.assertEqual(out['tedavi'][0]['yuzey_bicimleri'], ['Aspirin', 'aspirine'])
+        self.assertNotIn('ek_yuzey_bicimi', ist)
+
+    def test_ek_yuzey_bicimi_kanitta_yoksa_hata(self):
+        kayitlar = N.normalize_et([_k('tedavi', 'Aspirin', kanit='Aspirin was given.')], self.ix)
+        with self.assertRaises(ValueError):
+            N.sozluk_ciktisi(self._sozluk_aspirin(), kayitlar, [], self._ek())
+        with self.assertRaises(ValueError):                           # varlık sözlükte yok
+            N.sozluk_ciktisi(self._sozluk(), kayitlar, [], self._ek('Aspirin'))
+
+    def test_ek_yuzey_bicimi_gecersiz_karar_dosyasi(self):
+        with tempfile.TemporaryDirectory() as d:
+            yol = Path(d) / 'k.json'
+            yol.write_text(json.dumps({'bicim': N.KARAR_BICIMI, 'kararlar': [], 'ek_yuzey_bicimleri': [
+                {'tur': 'tedavi', 'varlik_id': '10', 'yuzey_bicimi': 'x'}]}), encoding='utf-8')
+            with self.assertRaises(ValueError):
+                N.kararlar_oku(yol)
+
     def test_sozluk_dogrulama_basarisiz_kayit_degismiyor(self):
         with tempfile.TemporaryDirectory() as d:
             kayit_yolu = self._ortam(d, [_k('tani', 'Holter monitoring', kanit='Holter monitoring was used.')])

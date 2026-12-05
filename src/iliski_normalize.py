@@ -7,8 +7,10 @@ Eşleşme (tür kısıtlı: tani -> tani, tedavi -> tedavi, semptom -> semptom, 
   3) yalnız kısaltma: tek varlığa çıkıyorsa kabul, birden çoksa 'belirsiz'. Bulanık eşleme YOK.
 Eşleşmeyen kayıt için elle sözlük kararı (--kararlar, iliski-sozluk-karar-v1) varsa uygulanır: yuzey_bicimi /
 yeni_varlik -> varlik_id ('karar_yuzey' / 'karar_yeni'), reddet -> reddedilenler.json. Kararı olmayan -> öneri listesi.
+makale_idler'i olan karar yalnız o makalelerin kayıtlarına uygulanır.
 Kendiliğinden ID üretmez. Kayıt defteri yalnız --kayit-guncelle ile (karar dosyasının yeni_varliklar'ı) yazılır;
---sozluk-cikti: --sozluk kopyası + yeni varlıklar + karar yüzey bicimleri (normal_sema.sozluk_dogrula denetimli).
+--sozluk-cikti: --sozluk kopyası + yeni varlıklar + karar yüzey bicimleri (sozluk_yuzey_bicimi: false olan karar hariç)
++ ek_yuzey_bicimleri (kanıtta birebir geçmeli) (normal_sema.sozluk_dogrula denetimli).
 Veritabanı yok.
 """
 import copy
@@ -219,8 +221,10 @@ def ozet(normalize, indeksler=None):
 # ---------------------------------------------------------------------------
 
 def kararlar_oku(yol):
-    """{'kararlar': {(tur, anahtar): karar}, 'yeni_varliklar': [...]}; yol None / dosya yok -> boş."""
-    bos = {'kararlar': {}, 'yeni_varliklar': []}
+    """{'kararlar': {(tur, anahtar): karar}, 'yeni_varliklar': [...], 'ek_yuzey_bicimleri': [...]};
+    yol None / dosya yok -> boş. İsteğe bağlı alanlar: kararda makale_idler (karar yalnız bu makalelerde uygulanır),
+    sozluk_yuzey_bicimi: false (karar uygulanır, biçim sözlük çıktısına yazılmaz); üstte ek_yuzey_bicimleri."""
+    bos = {'kararlar': {}, 'yeni_varliklar': [], 'ek_yuzey_bicimleri': []}
     if not yol or not Path(yol).exists():
         return bos
     data = json.loads(Path(yol).read_text(encoding='utf-8'))
@@ -232,16 +236,24 @@ def kararlar_oku(yol):
         if anah in kararlar and kararlar[anah] != kr:
             raise ValueError(f'aynı (tur, anahtar) için iki farklı karar: {anah}')
         kararlar[anah] = kr
-    return {'kararlar': kararlar, 'yeni_varliklar': list(data.get('yeni_varliklar') or [])}
+    ek = list(data.get('ek_yuzey_bicimleri') or [])
+    for e in ek:
+        if e.get('tur') not in ('tani', 'tedavi', 'semptom', 'hastalik') or not isinstance(e.get('varlik_id'), int) \
+                or not isinstance(e.get('yuzey_bicimi'), str) or not e['yuzey_bicimi'].strip():
+            raise ValueError(f'geçersiz ek yüzey biçimi: {e}')
+    return {'kararlar': kararlar, 'yeni_varliklar': list(data.get('yeni_varliklar') or []), 'ek_yuzey_bicimleri': ek}
 
 
 def kararlari_uygula(normalize, kararlar):
-    """Yalnız eşleşmeyen ('yok') kayıtlara. Dönüş: (kalan kayıtlar, reddedilenler)."""
+    """Yalnız eşleşmeyen ('yok') kayıtlara; makale_idler'i olan karar yalnız o makalelerin kayıtlarına.
+    Dönüş: (kalan kayıtlar, reddedilenler)."""
     yeni_id = {(v.get('tur'), anahtar(v.get('ad_en'))): v.get('id') for v in kararlar['yeni_varliklar']}
     kalan, red = [], []
     for k in normalize:
         kr = kararlar['kararlar'].get((k.get('kategori'), anahtar(k.get('varlik_en')))) \
             if k['eslesme_yolu'] == 'yok' else None
+        if kr is not None and kr.get('makale_idler') is not None and k.get('makale_id') not in kr['makale_idler']:
+            kr = None
         if kr is None:
             kalan.append(k)
             continue
@@ -283,14 +295,24 @@ def kayit_guncellenmis(ham_kayit, yeni_varliklar):
     return yeni
 
 
-def sozluk_ciktisi(sozluk, normalize, yeni_varliklar):
-    """--sozluk kopyası + yeni varlıklar + karar_yuzey bicimleri (yalnız kanıtta birebir geçenler, tekrarsız).
+def sozluk_ciktisi(sozluk, normalize, yeni_varliklar, kararlar=None):
+    """--sozluk kopyası + yeni varlıklar + karar_yuzey bicimleri (yalnız kanıtta birebir geçenler, tekrarsız)
+    + kararlar['ek_yuzey_bicimleri'] (o varlığa bağlı en az bir kaydın kanıtında birebir geçmeli; yoksa ValueError).
+    sozluk_yuzey_bicimi: false olan kararla eşleşen kaydın biçimi sözlüğe yazılmaz.
+    Yeni varlığın biçimleri eşleşme yolundan bağımsız, o (tur, id)'ye bağlı bütün kayıtlardan alınır: kayıt defteri
+    --kayit-guncelle ile güncellendikten sonra aynı kayıtlar karar_yeni yerine birebir / uzun_ad ile eşleşir.
     Dönüş: (sözlük, istatistik)."""
     out = copy.deepcopy(sozluk)
     ist = Counter()
-    bicimler = defaultdict(list)        # (tur, id) -> [(varlik_en, kayit_kimligi)]
+    bicimler = defaultdict(list)        # (tur, id) -> [kayıt]; karar_yuzey / karar_yeni
+    tum = defaultdict(list)             # (tur, id) -> [kayıt]; bütün eşleşme yolları
+    yazilmaz = {a for a, kr in ((kararlar or {}).get('kararlar') or {}).items()
+                if kr.get('sozluk_yuzey_bicimi') is False}
     for k in normalize:
-        if k['eslesme_yolu'] in ('karar_yuzey', 'karar_yeni'):
+        if k.get('varlik_id') is not None:
+            tum[(k['kategori'], k['varlik_id'])].append(k)
+        if k['eslesme_yolu'] in ('karar_yuzey', 'karar_yeni') \
+                and (k['kategori'], anahtar(k.get('varlik_en'))) not in yazilmaz:
             bicimler[(k['kategori'], k['varlik_id'])].append(k)
 
     def kanitta(k):
@@ -318,7 +340,7 @@ def sozluk_ciktisi(sozluk, normalize, yeni_varliklar):
         liste = out.setdefault(tur, [])
         if any(x.get(idcol) == v.get('id') for x in liste):
             continue
-        kayitlar = bicimler.get((tur, v.get('id')), [])
+        kayitlar = tum.get((tur, v.get('id')), [])
         varlik = {idcol: v.get('id'), 'ad_tr': v.get('ad_tr'), 'ad_en': v.get('ad_en'), 'tur': v.get('tur_degeri'),
                   'kaynak_adaylar': sorted({k['kayit_kimligi'] for k in kayitlar}), 'yuzey_bicimleri': []}
         ekle_yeni(varlik, kayitlar)
@@ -333,6 +355,16 @@ def sozluk_ciktisi(sozluk, normalize, yeni_varliklar):
             ist['sozluk_varlik_yok'] += 1
             continue
         ekle(varlik, kayitlar)
+    for e in (kararlar or {}).get('ek_yuzey_bicimleri') or []:
+        tur, vid, bicim = e['tur'], e['varlik_id'], e['yuzey_bicimi']
+        varlik = next((x for x in out.get(tur) or [] if x.get(f'{tur}_id') == vid), None)
+        if varlik is None:
+            raise ValueError(f'ek yüzey biçimi {bicim!r}: {tur} {vid} sözlükte yok')
+        if not any(bicim in (k.get('kanit_cumle') or '') for k in tum.get((tur, vid), [])):
+            raise ValueError(f'ek yüzey biçimi {bicim!r}: {tur} {vid} kayıtlarının hiçbirinin kanıtında birebir geçmiyor')
+        if bicim not in (varlik.get('yuzey_bicimleri') or []):
+            varlik.setdefault('yuzey_bicimleri', []).append(bicim)
+            ist['ek_yuzey_bicimi'] += 1
     return out, dict(ist)
 
 
@@ -362,7 +394,7 @@ def calistir(girdi=GIRDI_KOK, kayit_yolu=VARSAYILAN_KAYIT, sozluk=None, cikti=No
     if sozluk_cikti:
         if sozluk is None:
             raise ValueError('--sozluk-cikti için --sozluk gerekli')
-        sozluk_yeni, sozluk_ist = sozluk_ciktisi(sozluk, normalize, kararlar['yeni_varliklar'])
+        sozluk_yeni, sozluk_ist = sozluk_ciktisi(sozluk, normalize, kararlar['yeni_varliklar'], kararlar)
         if sozluk_denetle is None:
             from src.normal_sema import sozluk_dogrula as sozluk_denetle
         if icd10_kodlari is None:
