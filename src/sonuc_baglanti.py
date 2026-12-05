@@ -7,6 +7,12 @@ Sözlük ve ilişki modüllerine YAZILMAZ; yalnız onların yayımlanmış aray�
   - Çözümleme: sözlük JSON'u (normal-sozluk-v1) verilirse bağlantılar normal_iliski'nin mevcut kurallarıyla kurulur
     (hastalik_bagla: kanıtta tek, olumsuzlanmamış, karşılaştırmasız hastalık; varlik_iliskisi: sözlüğün bu adaya
     eşlediği tanı / tedavi varlığı kanıtta destekleniyorsa). Sözlük kaydı eşlemiyorsa bağlantı NULL kalır.
+
+  python -m src.sonuc_baglanti [--sozluk <json>] [--sozluk-sha256 <h>] [--sozluk-kayit <json>] [--sozluk-kayit-sha256 <h>]
+
+Varsayılan sözlük GUNCEL_SOZLUK (git'te izlenen güncel kopya). Kullanılan sözlük ve kayıt defterinin yolu ve içerik
+hash'i --kayitlar kökündeki baglanti_kaynagi.json'a yazılır; geçmiş bir çalıştırma aynı dosyalar ve hash'lerle
+(--sozluk ONCEKI_SOZLUK --sozluk-sha256 ...) aynen yeniden üretilir. Dosya yoksa ya da hash uyuşmazsa hiçbir şey yazılmaz.
 """
 from src import normal_sema as NS
 
@@ -81,8 +87,39 @@ def normal_aday_v1(kayitlar, pdf_adlari=None):
             'adaylar': adaylar}
 
 
-GUNCEL_SOZLUK = 'data/normal/kurtarma/sozluk_kurtarma.json'     # sözlük modülünün güncel (kalıcı kimlikli) çıktısı
+# Sözlük modülünün güncel (kalıcı kimlikli) çıktısı: iliski_normalize --sozluk-cikti sonucunun git'te izlenen kopyası
+# (data/iliski_cikarim/ git'e girmez). Önceki sözlük yalnız açıkça verilirse kullanılır (geçmiş çalıştırmaları
+# yeniden üretmek için); hangi sözlükle çalışıldığı baglanti_kaynagi.json'a yazılır.
+GUNCEL_SOZLUK = 'data/normal/sozluk_guncel.json'
+ONCEKI_SOZLUK = 'data/normal/kurtarma/sozluk_kurtarma.json'
 GUNCEL_SOZLUK_KAYDI = 'data/clinical/normal_sozluk_kayit.json'  # kalıcı kimlik kayıt defteri (normal_sozluk.KAYIT_YOLU)
+KAYNAK_DOSYASI = 'baglanti_kaynagi.json'
+KAYNAK_BICIMI = 'sonuc-baglanti-kaynagi-v1'
+
+
+class KaynakHatasi(ValueError):
+    pass
+
+
+def icerik_hash(veri):
+    """JSON içeriğinin kanonik sha256'sı (anahtar sırası, boşluk ve satır sonundan bağımsız; core.autocrlf
+    makineden makineye dosya baytlarını değiştirir, içerik hash'i değişmez)."""
+    import hashlib
+    import json
+    metin = json.dumps(veri, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+    return hashlib.sha256(metin.encode('utf-8')).hexdigest()
+
+
+def dosya_kimligi(yol, veri):
+    """{'yol', 'icerik_sha256'} (+ sözlükse arayüz sürümü ve tür başına varlık sayısı); yol None -> None."""
+    if yol is None:
+        return None
+    from pathlib import Path
+    kimlik = {'yol': Path(yol).as_posix(), 'icerik_sha256': icerik_hash(veri)}
+    if isinstance(veri, dict) and 'arayuz_surumu' in veri:
+        kimlik['arayuz_surumu'] = veri['arayuz_surumu']
+        kimlik['varlik_sayilari'] = {t: len(v) for t, v in veri.items() if isinstance(v, list)}
+    return kimlik
 
 
 def _sozluk_adaylari(kayitlar):
@@ -217,14 +254,16 @@ def baglantilari_coz(kayitlar, sozluk, sayfalar=None, kayit=None):
     return kayitlar
 
 
-def baglantilari_yenile(kok, sozluk, kayit, pdf_klasoru, aday_disari=None):
+def baglantilari_yenile(kok, sozluk, kayit, pdf_klasoru, aday_disari=None, kaynak=None):
     """Mevcut kabul edilmiş kayıtların (kok/<belge>/kayitlar.json) bağlantılarını güncel sözlükle yeniden çözer:
     API / çıkarım / doğrulama yok, kayıtların diğer alanları değişmez. Sayfa metni PDF'ten okunur (hastalık bağlamı).
-    Dönüş: özet sayılar."""
+    kaynak: {'sozluk': dosya_kimligi, 'sozluk_kayit': dosya_kimligi | None}; verilirse kok/baglanti_kaynagi.json'a
+    yazılır (+ belge başına yazılan kayitlar.json içerik hash'i: dosya sonradan başka araçla yeniden yazıldıysa
+    anlaşılır). Dönüş: özet sayılar (+ 'kaynak')."""
     import json
     from pathlib import Path
     from src.pilot_clinical import pdf_pages
-    kok, toplam, pdf_adlari = Path(kok), [], {}
+    kok, toplam, pdf_adlari, belge_hash = Path(kok), [], {}, {}
     ozet = {'kayit': 0, 'hastalik_id': 0, 'tani_id': 0, 'tedavi_id': 0, 'degisen': 0}
     for m in sorted(kok.glob('*/manifest.json')):
         man = json.loads(m.read_text(encoding='utf-8'))
@@ -238,6 +277,7 @@ def baglantilari_yenile(kok, sozluk, kayit, pdf_klasoru, aday_disari=None):
         ozet['degisen'] += sum(o != (k.get('hastalik_id'), k.get('tani_id'), k.get('tedavi_id'))
                                for o, k in zip(once, kayitlar))
         yol.write_text(json.dumps(kayitlar, ensure_ascii=False, indent=1), encoding='utf-8')
+        belge_hash[man['document_id']] = icerik_hash(kayitlar)
         pdf_adlari[man['document_id']] = man['pdf']
         toplam.extend(kayitlar)
     ozet['kayit'] = len(toplam)
@@ -246,6 +286,9 @@ def baglantilari_yenile(kok, sozluk, kayit, pdf_klasoru, aday_disari=None):
     if aday_disari:
         Path(aday_disari).write_text(json.dumps(normal_aday_v1(toplam, pdf_adlari), ensure_ascii=False, indent=1),
                                      encoding='utf-8')
+    if kaynak is not None:
+        ozet['kaynak'] = {'bicim': KAYNAK_BICIMI, **kaynak, 'belgeler': dict(sorted(belge_hash.items()))}
+        (kok / KAYNAK_DOSYASI).write_text(json.dumps(ozet['kaynak'], ensure_ascii=False, indent=1), encoding='utf-8')
     return ozet
 
 
@@ -256,15 +299,33 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description='Kabul edilmiş sonuç kayıtlarının bağlantılarını güncel sözlükle yeniler '
                                              '(API yok).')
     ap.add_argument('--kayitlar', default='data/sonuc_cikarim/rag')
-    ap.add_argument('--sozluk', default=GUNCEL_SOZLUK)
-    ap.add_argument('--sozluk-kayit', default=GUNCEL_SOZLUK_KAYDI)
+    ap.add_argument('--sozluk', default=GUNCEL_SOZLUK,
+                    help=f'normal-sozluk-v1 (varsayılan: {GUNCEL_SOZLUK}; önceki: {ONCEKI_SOZLUK})')
+    ap.add_argument('--sozluk-kayit', default=GUNCEL_SOZLUK_KAYDI, help="kayıt defteri ('' : kullanılmaz)")
+    ap.add_argument('--sozluk-sha256', help='beklenen sözlük içerik hash\'i (baglanti_kaynagi.json); uyuşmazsa çalışmaz')
+    ap.add_argument('--sozluk-kayit-sha256', help='beklenen kayıt defteri içerik hash\'i; uyuşmazsa çalışmaz')
     ap.add_argument('--pdf-klasoru', default='data/pdfs')
     ap.add_argument('--aday-disari', default='data/sonuc_cikarim/sonuc_adaylar_normal_aday_v1.json')
     args = ap.parse_args(argv)
+    # Bütün girdi denetimleri hiçbir dosya yazılmadan önce.
+    if not Path(args.sozluk).is_file():
+        raise KaynakHatasi(f'sözlük dosyası yok: {args.sozluk}')
     sozluk = json.loads(Path(args.sozluk).read_text(encoding='utf-8'))
+    kayit_ham = None
+    if args.sozluk_kayit:
+        if not Path(args.sozluk_kayit).is_file():
+            raise KaynakHatasi(f'sözlük kayıt defteri yok: {args.sozluk_kayit}')
+        kayit_ham = json.loads(Path(args.sozluk_kayit).read_text(encoding='utf-8'))
+    kaynak = {'sozluk': dosya_kimligi(args.sozluk, sozluk),
+              'sozluk_kayit': dosya_kimligi(args.sozluk_kayit or None, kayit_ham)}
+    for ad, beklenen, kimlik in (('sözlük', args.sozluk_sha256, kaynak['sozluk']),
+                                 ('kayıt defteri', args.sozluk_kayit_sha256, kaynak['sozluk_kayit'])):
+        if beklenen and (kimlik is None or kimlik['icerik_sha256'] != beklenen):
+            raise KaynakHatasi(f"{ad} içerik hash'i uyuşmuyor: beklenen {beklenen}, "
+                               f"bulunan {kimlik and kimlik['icerik_sha256']}")
     from src.normal_sozluk import kayit_oku
     kayit = kayit_oku(args.sozluk_kayit) if args.sozluk_kayit else None
-    ozet = baglantilari_yenile(args.kayitlar, sozluk, kayit, args.pdf_klasoru, args.aday_disari)
+    ozet = baglantilari_yenile(args.kayitlar, sozluk, kayit, args.pdf_klasoru, args.aday_disari, kaynak=kaynak)
     print(json.dumps(ozet, ensure_ascii=False))
     return ozet
 

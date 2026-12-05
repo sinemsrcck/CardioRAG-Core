@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from src import normal_sema as NS
 from src import sonuc_baglanti as B
@@ -233,6 +234,141 @@ class RolDenetimi(unittest.TestCase):
         k = self.tablo_kaydi(satir, etken='Weight loss', olcut_en='AF burden', tablo='Table 2. Outcomes')
         k = coz(k, sz, 'Table 2 Outcomes ' + satir)
         self.assertIsNone(k['tedavi_id'])
+
+
+
+# --- Sözlük girdisi: varsayılan, kimlik kaydı ve yeniden üretilebilirlik ----------------------------------------------
+
+DOC = 'b' * 64
+KANIT_IKI = ('In patients with heart failure, dapagliflozin and empagliflozin have been shown to significantly '
+             'reduce the risk of hospitalization (HR 0.80, 95% CI 0.70-0.90).')
+
+
+def iki_ilac_kaydi():
+    return kayit(document_id=DOC, kanit_cumle=KANIT_IKI, etken='dapagliflozin and empagliflozin',
+                 olcut_en='hospitalization', deger='0.80', ci95='0.70-0.90')
+
+
+def iki_ilac_sozlugu(empagliflozin_dogru_yazim, dapa_hash=()):
+    """A (önceki): Empagliflozin yalnız PDF yazım hatası 'empaglifozin'; B (güncel): + 'empagliflozin'."""
+    empa = ['empaglifozin'] + (['empagliflozin'] if empagliflozin_dogru_yazim else [])
+    return {'arayuz_surumu': NS.ARAYUZ_SURUMU, 'semptom': [], 'tani': [],
+            'hastalik': [{'hastalik_id': 1, 'ad_tr': 'kalp yetmezliği', 'ad_en': 'heart failure',
+                          'yuzey_bicimleri': ['heart failure'], 'kaynak_adaylar': []}],
+            'tedavi': [{'tedavi_id': 34, 'ad_tr': 'Empagliflozin', 'ad_en': 'Empagliflozin',
+                        'yuzey_bicimleri': empa, 'kaynak_adaylar': []},
+                       {'tedavi_id': 98, 'ad_tr': 'Dapagliflozin', 'ad_en': 'Dapagliflozin',
+                        'yuzey_bicimleri': ['dapagliflozin'], 'kaynak_adaylar': list(dapa_hash)}]}
+
+
+class SozlukGirdisi(unittest.TestCase):
+    def test_varsayilan_guncel_sozluk_izlenen_ve_gecerli(self):
+        self.assertEqual(B.GUNCEL_SOZLUK, 'data/normal/sozluk_guncel.json')
+        self.assertNotEqual(B.GUNCEL_SOZLUK, B.ONCEKI_SOZLUK)
+        yol = Path(B.GUNCEL_SOZLUK)
+        self.assertTrue(yol.is_file())
+        sz = json.loads(yol.read_text(encoding='utf-8'))
+        self.assertEqual(NS.sozluk_dogrula(sz, NS.referans_icd10()), [])
+        empa = next(v for v in sz['tedavi'] if v['tedavi_id'] == 34)
+        self.assertEqual(empa['yuzey_bicimleri'], ['empaglifozin', 'empagliflozin'])
+
+    def test_icerik_hash_bicimden_bagimsiz(self):
+        sz = iki_ilac_sozlugu(True)
+        crlf = json.dumps(sz, indent=4).replace('\n', '\r\n')                # core.autocrlf: farklı dosya baytları
+        self.assertEqual(B.icerik_hash(sz), B.icerik_hash(json.loads(crlf)))
+        self.assertEqual(B.icerik_hash(sz), B.icerik_hash(dict(reversed(list(sz.items())))))
+        self.assertNotEqual(B.icerik_hash(sz), B.icerik_hash(iki_ilac_sozlugu(False)))
+        self.assertIsNone(B.dosya_kimligi(None, None))
+        kimlik = B.dosya_kimligi('x/s.json', sz)
+        self.assertEqual((kimlik['yol'], kimlik['varlik_sayilari']['tedavi']), ('x/s.json', 2))
+
+    def test_onceki_sozluk_acikca_verilince_eski_davranis(self):
+        """Regresyon (sabit beklenen değer): önceki sözlükte ikinci ilaç tanınmaz, kayıt Dapagliflozin'e bağlanır."""
+        k = iki_ilac_kaydi()
+        B.baglantilari_coz([k], iki_ilac_sozlugu(False, [B.aday_hash(k)]), {DOC: {3: KANIT_IKI}})
+        self.assertEqual((k['hastalik_id'], k['tani_id'], k['tedavi_id']), (1, None, 98))
+
+    def test_guncel_sozlukte_iki_ilac_taninir_tedavi_null(self):
+        kayitlar = [iki_ilac_kaydi()]
+        B.baglantilari_coz(kayitlar, iki_ilac_sozlugu(True, [B.aday_hash(kayitlar[0])]), {DOC: {3: KANIT_IKI}})
+        self.assertEqual(len(kayitlar), 1)                                    # kayıt çoğaltılmaz
+        k = kayitlar[0]
+        self.assertIsNone(k['tedavi_id'])
+        self.assertEqual(k['baglanti_nedenleri']['tedavi'], 'kanitta_baska_tedavi_bahsi')
+        self.assertIn('dapagliflozin and empagliflozin', k['kanit_cumle'])   # iki ilaç kanıtta korunur
+        self.assertEqual(k['hastalik_id'], 1)
+
+    def test_sozluk_eslemeden_iki_ilac_belirsiz_null(self):
+        k = iki_ilac_kaydi()
+        B.baglantilari_coz([k], iki_ilac_sozlugu(True), {DOC: {3: KANIT_IKI}})
+        self.assertIsNone(k['tedavi_id'])
+
+
+class BaglantiYenile(unittest.TestCase):
+    def _kok(self, d):
+        kok = Path(d) / 'rag'
+        (kok / DOC).mkdir(parents=True)
+        (kok / DOC / 'manifest.json').write_text(json.dumps({'document_id': DOC, 'pdf': 'x.pdf'}), encoding='utf-8')
+        (kok / DOC / 'kayitlar.json').write_text(json.dumps([iki_ilac_kaydi()], ensure_ascii=False),
+                                                 encoding='utf-8')
+        return kok
+
+    def _dosya(self, d, ad, veri):
+        p = Path(d) / ad
+        p.write_text(json.dumps(veri, ensure_ascii=False), encoding='utf-8')
+        return p
+
+    def _main(self, *argv):
+        with mock.patch('src.pilot_clinical.pdf_pages', return_value=(None, {3: KANIT_IKI})):
+            return B.main(list(argv))
+
+    def test_kaynak_kaydi_ve_ayni_sozlukle_ayni_cikti(self):
+        with tempfile.TemporaryDirectory() as d:
+            kok, sz = self._kok(d), iki_ilac_sozlugu(True)
+            s_yol, aday = self._dosya(d, 's.json', sz), Path(d) / 'aday.json'
+            argv = ('--kayitlar', str(kok), '--sozluk', str(s_yol), '--sozluk-kayit', '', '--pdf-klasoru', d,
+                    '--aday-disari', str(aday))
+            ozet = self._main(*argv)
+            ilk = (kok / DOC / 'kayitlar.json').read_bytes()
+            kaynak = json.loads((kok / B.KAYNAK_DOSYASI).read_text(encoding='utf-8'))
+            self._main(*argv, '--sozluk-sha256', kaynak['sozluk']['icerik_sha256'])
+            self.assertEqual((kok / DOC / 'kayitlar.json').read_bytes(), ilk)
+            kayitlar = json.loads(ilk)
+        self.assertEqual(kaynak['bicim'], B.KAYNAK_BICIMI)
+        self.assertEqual(kaynak['sozluk']['icerik_sha256'], B.icerik_hash(sz))
+        self.assertEqual(kaynak['sozluk']['yol'], s_yol.as_posix())
+        self.assertIsNone(kaynak['sozluk_kayit'])
+        self.assertEqual(kaynak['belgeler'], {DOC: B.icerik_hash(kayitlar)})
+        self.assertEqual(ozet['kaynak'], kaynak)
+        self.assertIsNone(kayitlar[0]['tedavi_id'])
+
+    def test_hash_uyusmazsa_hicbir_sey_yazilmaz(self):
+        with tempfile.TemporaryDirectory() as d:
+            kok = self._kok(d)
+            once = (kok / DOC / 'kayitlar.json').read_bytes()
+            s_yol, aday = self._dosya(d, 's.json', iki_ilac_sozlugu(True)), Path(d) / 'aday.json'
+            k_yol = self._dosya(d, 'kayit.json', {'bicim': 'x'})
+            ortak = ('--kayitlar', str(kok), '--sozluk', str(s_yol), '--pdf-klasoru', d, '--aday-disari', str(aday))
+            for ek in (('--sozluk-kayit', '', '--sozluk-sha256', '0' * 64),
+                       ('--sozluk-kayit', str(k_yol), '--sozluk-kayit-sha256', '0' * 64),
+                       ('--sozluk-kayit', '', '--sozluk-kayit-sha256', '0' * 64)):
+                with self.assertRaises(B.KaynakHatasi):
+                    self._main(*ortak, *ek)
+            with self.assertRaises(B.KaynakHatasi):
+                self._main('--kayitlar', str(kok), '--sozluk', str(Path(d) / 'yok.json'), '--sozluk-kayit', '',
+                           '--pdf-klasoru', d, '--aday-disari', str(aday))
+            self.assertEqual((kok / DOC / 'kayitlar.json').read_bytes(), once)
+            self.assertFalse(aday.exists())
+            self.assertFalse((kok / B.KAYNAK_DOSYASI).exists())
+
+    def test_varsayilan_sozluk_kullaniliyor(self):
+        with tempfile.TemporaryDirectory() as d:
+            kok = self._kok(d)
+            s_yol = self._dosya(d, 'guncel.json', iki_ilac_sozlugu(True))
+            with mock.patch.object(B, 'GUNCEL_SOZLUK', str(s_yol)):
+                ozet = self._main('--kayitlar', str(kok), '--sozluk-kayit', '', '--pdf-klasoru', d,
+                                  '--aday-disari', str(Path(d) / 'a.json'))
+        self.assertEqual(ozet['kaynak']['sozluk']['yol'], s_yol.as_posix())
 
 
 if __name__ == '__main__':
