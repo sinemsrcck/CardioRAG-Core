@@ -1,0 +1,4499 @@
+{
+ "arayuz_surumu": "normal-sozluk-v1",
+ "hastalik": [
+  {
+   "hastalik_id": 1,
+   "ad_tr": "Akut koroner sendromlar",
+   "ad_en": "Acute coronary syndromes",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "4182e045f791a93ad5423118444348daa8185db51cfc5ca66271d32b16ee7c88",
+    "42efd84185a8683764798c10b3651d27134834943fb1285d2d03628aecf4ba2a",
+    "61d6438b24affb0dda08ea9de00b6e05c0865d8e3a4bd9a3fce583860a2ae890",
+    "7591d43e81915ed71ed8bff9bca75990c0d8e950c81769c4f835540b182deede",
+    "8d4a8653f271103631e9d8df4c396e64194708bae9a730f64309113d04c1f5ad",
+    "91b12c849fc01eff7bc0362dd80cafcf6ca437e1819addbedf564aac6590232b",
+    "b275ad8c722d4fec7ef65c9e9fa5b9059729e682e115771f603b6e3052cccb78",
+    "daba703a0d00632ab684a8050f20307b8cd0c7962e3ea0ef0b436aeb24d44f11"
+   ],
+   "yuzey_bicimleri": [
+    "ACS",
+    "Acute coronary syndromes",
+    "acute coronary syndrome"
+   ]
+  },
+  {
+   "hastalik_id": 2,
+   "ad_tr": "Akut kalp yetersizliği",
+   "ad_en": "Acute heart failure",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "bf7d1f6254ba9ee7eb754c2015401150f21c5ff636106775b81738fc3ca5c54e"
+   ],
+   "yuzey_bicimleri": [
+    "acute heart failure"
+   ]
+  },
+  {
+   "hastalik_id": 3,
+   "ad_tr": "Akut enfeksiyon",
+   "ad_en": "Acute infection",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "8320c8bf594da854bc0456a6826b2678ee13e3a2cd583e8fc85eb93c4b0dba87"
+   ],
+   "yuzey_bicimleri": [
+    "Acute infection"
+   ]
+  },
+  {
+   "hastalik_id": 4,
+   "ad_tr": "Akut böbrek hastalığı",
+   "ad_en": "Acute kidney disease",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "3af786e0d22fd15320c5a2093afe9c58a45055ce348b956a85b42efdd3aae6bc"
+   ],
+   "yuzey_bicimleri": [
+    "acute kidney disease"
+   ]
+  },
+  {
+   "hastalik_id": 5,
+   "ad_tr": "Akut miyokart enfarktüsü",
+   "ad_en": "Acute myocardial infarction",
+   "icd10": "I21",
+   "kaynak_adaylar": [
+    "0543ee38a0ee7e3fa537aac5e809c69ca261f9ea649ddec069af7f31bf6d5bcf",
+    "184c6afd5201d643e978757e9076d23d90178bd86443b067875454298d8635e2",
+    "c4fdc383530cf15080a5ffa02e3e096137ed74778c01f68b35a67bbca2541506"
+   ],
+   "yuzey_bicimleri": [
+    "AMI"
+   ]
+  },
+  {
+   "hastalik_id": 6,
+   "ad_tr": "Alerjik reaksiyonlar",
+   "ad_en": "Allergic reactions",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "b9c9959afd1224daf077dfcde99d6e5488f44921ddf269f6b91222da94547b44"
+   ],
+   "yuzey_bicimleri": [
+    "allergic reactions"
+   ]
+  },
+  {
+   "hastalik_id": 7,
+   "ad_tr": "Amiloid kardiyomiyopati",
+   "ad_en": "Amyloid cardiomyopathy",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "e3a9121d0a320a83142a3dd1c0caa640a13dc6063f93ea0501237f1f5e38e34a"
+   ],
+   "yuzey_bicimleri": [
+    "amyloid cardiomyopathy"
+   ]
+  },
+  {
+   "hastalik_id": 8,
+   "ad_tr": "Anjina pektoris",
+   "ad_en": "Angina pectoris",
+   "icd10": "I20.9",
+   "kaynak_adaylar": [
+    "0f814e0cdffe0f2826a0f26b20f7f236113e6a9af50325608f05a1f2fce48454"
+   ],
+   "yuzey_bicimleri": [
+    "angina pectoris"
+   ]
+  },
+  {
+   "hastalik_id": 9,
+   "ad_tr": "Obstrüktif olmayan koroner arter hastalığında anjina",
+   "ad_en": "Angina with non-obstructive CAD",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "f7b06789ba8e000b634259244c0f2597de5be4af2f56258a028e9f6cc11f5d49"
+   ],
+   "yuzey_bicimleri": [
+    "ANOCA",
+    "angina with non-obstructive CAD"
+   ]
+  },
+  {
+   "hastalik_id": 10,
+   "ad_tr": "Astım",
+   "ad_en": "Asthma",
+   "icd10": "J45.9",
+   "kaynak_adaylar": [
+    "29a90c8fc26477eb11f18029a5c491fcfcc6a0c7ed4fdcefed35008922505a50"
+   ],
+   "yuzey_bicimleri": [
+    "asthma"
+   ]
+  },
+  {
+   "hastalik_id": 11,
+   "ad_tr": "Ateroskleroz",
+   "ad_en": "Atherosclerosis",
+   "icd10": "I70",
+   "kaynak_adaylar": [
+    "4977625a560325d9acf481c28e072fb650f5abdf663d8553b54ad7ba563b0289",
+    "4f1c23d529f5c5850ad84b5a442b841bb65cc68fc7081036baf72913971f02fb",
+    "866343d53c58774dd6525f307cc29c5bd622a9f1abc5a6469c6b112db32a1862",
+    "d88307c72667e95261911f8e07efef4423d7d2e695dabd3f401d9f839f319326"
+   ],
+   "yuzey_bicimleri": [
+    "Atherosclerosis",
+    "atherosclerosis"
+   ]
+  },
+  {
+   "hastalik_id": 12,
+   "ad_tr": "Aterosklerotik kardiyovasküler hastalık",
+   "ad_en": "Atherosclerotic cardiovascular disease",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "29039b0f7b1fa2ae9a0780698ddb448b5bd04d74279182f64eb15d85e5c5b9d6"
+   ],
+   "yuzey_bicimleri": [
+    "ASCVD",
+    "atherosclerotic cardiovascular disease"
+   ]
+  },
+  {
+   "hastalik_id": 13,
+   "ad_tr": "Aterosklerotik hastalıklar",
+   "ad_en": "Atherosclerotic diseases",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "3852561217d2d674d2861837977aa78033e9864aad4176756164981a56f3a49f"
+   ],
+   "yuzey_bicimleri": [
+    "atherosclerotic diseases"
+   ]
+  },
+  {
+   "hastalik_id": 14,
+   "ad_tr": "Atriyal fibrilasyon",
+   "ad_en": "Atrial fibrillation",
+   "icd10": "I48",
+   "kaynak_adaylar": [
+    "03a69f11146d98b058c4b4b45384b7448c1234fe4d6bb51007855a6e592d93a1",
+    "22e366ad3aa33e4c8d27dff62d901e5f284fe40292d8693f8b676bdbee24749e",
+    "26ff3b8bbf20396911dc850549a1681d26c1b424ab53d23377fc69514ccb1abb",
+    "2c4b5b5c093c2690d14a6c02898a3892adb5fa4a615bcc5cf8305c58d194eef2",
+    "2c9efa5f1f4652fedf4323f15007c4b5c70ef064373853e27b9cb9a29291582d",
+    "376b7116f48915634d2126a073608d0ca4a2095c72ddd7b169b00807024753b9",
+    "561cad259b30118435d89cade027be35933208c180d62e17f8412ea6febf1cfa",
+    "7141d5c87b3095bd0502a481a7f8153b65cf9dcb5c72ad4178ac4b14bc05ffbc",
+    "792c30884ef47bb30755b2c42e901ad4c48012efe7bb3bbe7dcbc829e7846445",
+    "dcab9e055d0b09c6ff5b93c2e642fa5c6cc3cacbeb492d132a6afc538115654f",
+    "f4e779670f593392f87229df1fbc1e59fd3fb51bf5308f9a662633d2d0cfe48c"
+   ],
+   "yuzey_bicimleri": [
+    "AF",
+    "Atrial fibrillation",
+    "atrial fibrillation"
+   ]
+  },
+  {
+   "hastalik_id": 15,
+   "ad_tr": "Atriyal flutter",
+   "ad_en": "Atrial flutter",
+   "icd10": "I48",
+   "kaynak_adaylar": [
+    "6ff0d3b9a8c3642532d818893ec1a91a12e8f81739d6cf68d054bcbf51767104",
+    "fa217005d5b7e9d143c85724b396b8bdc74c1ec1b6471654d2131388fff0395f"
+   ],
+   "yuzey_bicimleri": [
+    "atrial flutter"
+   ]
+  },
+  {
+   "hastalik_id": 16,
+   "ad_tr": "Otoimmün hastalık",
+   "ad_en": "Autoimmune disease",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "17cf01a9b4f2cb9703a73e8e87262e1c8c14900ae1a1d2cf267917100e24bde8"
+   ],
+   "yuzey_bicimleri": [
+    "autoimmune disease"
+   ]
+  },
+  {
+   "hastalik_id": 17,
+   "ad_tr": "Kanama diyatezleri",
+   "ad_en": "Bleeding dyscrasias",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "539cbe8ce7b39ae3ff51dd49b3ab81150cda53ad0eda15b7040ac8b50fcddfe7"
+   ],
+   "yuzey_bicimleri": [
+    "bleeding dyscrasias"
+   ]
+  },
+  {
+   "hastalik_id": 18,
+   "ad_tr": "Kardiyomiyopati",
+   "ad_en": "Cardiomyopathy",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "c65209c78dd514c55f4821e90d64d6e5d920b975bc896efda58cbd6a6451c757"
+   ],
+   "yuzey_bicimleri": [
+    "cardiomyopathy"
+   ]
+  },
+  {
+   "hastalik_id": 19,
+   "ad_tr": "Kardiyovasküler hastalık",
+   "ad_en": "Cardiovascular disease",
+   "icd10": "I51.6",
+   "kaynak_adaylar": [
+    "bebd31cfcc719926ee851d569d8123731ee6bbdec14deaaf6d14be8ef9da9ffa"
+   ],
+   "yuzey_bicimleri": [
+    "cardiovascular disease"
+   ]
+  },
+  {
+   "hastalik_id": 20,
+   "ad_tr": "Karotis arter darlığı",
+   "ad_en": "Carotid artery stenosis",
+   "icd10": "I65.2",
+   "kaynak_adaylar": [
+    "d5758ee8428da34e3c92d51fe72f59ed6c05b2bac2b67c596aa84646d11e8aee",
+    "e8b4ebf9f7dfdf8e28208116cc404efdb62d39ab57e324170babb3e5d968f4f7"
+   ],
+   "yuzey_bicimleri": [
+    "CAS",
+    "Carotid artery stenosis"
+   ]
+  },
+  {
+   "hastalik_id": 21,
+   "ad_tr": "Serebrovasküler hastalık",
+   "ad_en": "Cerebrovascular disease",
+   "icd10": "I67.9",
+   "kaynak_adaylar": [
+    "1be2c27a6a85827e0718d6fe7905e3197d4a03887d419ae4d209a95e412dd845"
+   ],
+   "yuzey_bicimleri": [
+    "cerebrovascular disease"
+   ]
+  },
+  {
+   "hastalik_id": 22,
+   "ad_tr": "Kronik koroner sendromlar",
+   "ad_en": "Chronic coronary syndromes",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "6b7b57d5ff6d225d3673659dfb512c9bbf2461a1ab82d2939dbe11f857708d83"
+   ],
+   "yuzey_bicimleri": [
+    "CCS",
+    "Chronic coronary syndromes"
+   ]
+  },
+  {
+   "hastalik_id": 23,
+   "ad_tr": "Kronik hepatit",
+   "ad_en": "Chronic hepatitis",
+   "icd10": "K73.9",
+   "kaynak_adaylar": [
+    "32df66778bfe121d55cf36f6ef677311f2e63837908225bbd88f3352c01ce570"
+   ],
+   "yuzey_bicimleri": [
+    "chronic hepatitis"
+   ]
+  },
+  {
+   "hastalik_id": 24,
+   "ad_tr": "Kronik böbrek hastalığı",
+   "ad_en": "Chronic kidney disease",
+   "icd10": "N18",
+   "kaynak_adaylar": [
+    "09bdc2041f8de55b611ec73c7d4aab435192b0303f400aa776017c726fccb9e5",
+    "6a5f6387ac08f1557ccae522cfdf182f316a110aceae0f8fb9c0272a2ce3c136"
+   ],
+   "yuzey_bicimleri": [
+    "CKD",
+    "chronic kidney disease"
+   ]
+  },
+  {
+   "hastalik_id": 25,
+   "ad_tr": "Kronik böbrek yetersizliği",
+   "ad_en": "Chronic renal failure",
+   "icd10": "N18",
+   "kaynak_adaylar": [
+    "4257d1e86d73884d12359bed922f01abfcc50c2f874bc98061693c0f343b98c4",
+    "9c0f94b91853e4857cd1224cc0e0cbfa5be1c07c015fbb2ed37897c6056f8caa"
+   ],
+   "yuzey_bicimleri": [
+    "chronic renal failure"
+   ]
+  },
+  {
+   "hastalik_id": 26,
+   "ad_tr": "Siroz",
+   "ad_en": "Cirrhosis",
+   "icd10": "K74.6",
+   "kaynak_adaylar": [
+    "0f0b54228472f0ae3180491989f867f95b479bd993575c22e7bfecc00aa5b358"
+   ],
+   "yuzey_bicimleri": [
+    "cirrhosis"
+   ]
+  },
+  {
+   "hastalik_id": 27,
+   "ad_tr": "Koagülasyon bozuklukları",
+   "ad_en": "Coagulation disorders",
+   "icd10": "D68.9",
+   "kaynak_adaylar": [
+    "36df91da4c5f90a9fd6d814592ff506b0e27e4940fe76aec8d3cdc75d4eadfc8"
+   ],
+   "yuzey_bicimleri": [
+    "coagulation disorders"
+   ]
+  },
+  {
+   "hastalik_id": 28,
+   "ad_tr": "İleti sistemi hastalığı",
+   "ad_en": "Conduction disease",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "51684782b111393e20f89e389c9df294e8f00bead3eae391cb2745eba313b3a6"
+   ],
+   "yuzey_bicimleri": [
+    "conduction disease"
+   ]
+  },
+  {
+   "hastalik_id": 29,
+   "ad_tr": "Konjestif kalp yetersizliği",
+   "ad_en": "Congestive heart failure",
+   "icd10": "I50.0",
+   "kaynak_adaylar": [
+    "333a7d7bf879a32fe922d8563f60a6011d8f22072335fcda0bc5d129301206e0"
+   ],
+   "yuzey_bicimleri": [
+    "congestive heart failure"
+   ]
+  },
+  {
+   "hastalik_id": 30,
+   "ad_tr": "Kor pulmonale",
+   "ad_en": "Cor pulmonale",
+   "icd10": "I27.9",
+   "kaynak_adaylar": [
+    "587b87673fe746fa01179ceeee5cf2b212eb3b68a718f7214f19027878dd98d3"
+   ],
+   "yuzey_bicimleri": [
+    "cor pulmonale"
+   ]
+  },
+  {
+   "hastalik_id": 31,
+   "ad_tr": "Koroner arter hastalığı",
+   "ad_en": "Coronary artery disease",
+   "icd10": "I25.1",
+   "kaynak_adaylar": [
+    "45094cdf000c3740ca82e01001cab1d0b6c10f8698134c50ff67f2fe086eea84",
+    "5c7022c96359967f8808f068076d114517d8406bf2583029850ed38c6b209356",
+    "6d53fa6eaacfe1c768a8b127a640fb44a55a0c91b1f54f89d8f588a90056cb12",
+    "7b6a94e10f6075b979e870180e48f45a7f7ab234bea5e3b3b9a8db9bd781a4fb",
+    "b4e8c107094a061e3c185642428712d878465cf713b9261ed990b191a0851c92",
+    "d00b4996460dc62aa9d728b89c541e1e03c1cf0739a6f6392b2d8e59b59bc50b",
+    "d3d1c1ec91f56a34b67bbc166c392e9312af0b5db33ad9e1dc0856cf61e23042",
+    "df2b47e516aa4dd4e323561261efb0dff6dfabd1ee040bba4542d305c7a2909e",
+    "e1b70e4b33582b489db9964e812c4e8460e8df141aae773667a75c61693ecd85",
+    "fadd445b729baccf6cd708ac4f31cc671aee15572ab3496878014b532ea04cc9"
+   ],
+   "yuzey_bicimleri": [
+    "CAD",
+    "Coronary artery disease",
+    "coronary artery disease"
+   ]
+  },
+  {
+   "hastalik_id": 32,
+   "ad_tr": "Koroner mikrovasküler disfonksiyon",
+   "ad_en": "Coronary microvascular dysfunction",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "47012ef71fea0a1bfa5e59fc8f165bba8f09116f472994745e02a8634e9d2048",
+    "85a6fa8d4c9da566e55ce8c7045d1a4ec81892d2ee1b082414ec4a372bd78b0e"
+   ],
+   "yuzey_bicimleri": [
+    "CMD",
+    "coronary microvascular dysfunction"
+   ]
+  },
+  {
+   "hastalik_id": 33,
+   "ad_tr": "Koroner arter darlığı",
+   "ad_en": "Coronary stenosis",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "4bfdfa22199487c7ac5dd64415379d4185b2fc6ff2936893fd8023da5160bb03"
+   ],
+   "yuzey_bicimleri": [
+    "coronary stenosis"
+   ]
+  },
+  {
+   "hastalik_id": 34,
+   "ad_tr": "COVID-19",
+   "ad_en": "COVID-19",
+   "icd10": "U07.1",
+   "kaynak_adaylar": [
+    "cdd76682350641550dfa10a2626ba98231f1bc1c273998a2fb2eaa7871cc2d0b"
+   ],
+   "yuzey_bicimleri": [
+    "COVID-19"
+   ]
+  },
+  {
+   "hastalik_id": 35,
+   "ad_tr": "Kritik karotis arter darlığı",
+   "ad_en": "Critical CAS",
+   "icd10": "I65.2",
+   "kaynak_adaylar": [
+    "770f3a128ca55866f9d9a7fa2fb00883df15ae46e3a7337899ff01820e3fff94",
+    "c63bb6a356517615dd830b4c67a6259c676a4489c4fcaf46eb89c1dcbf76d3dc"
+   ],
+   "yuzey_bicimleri": [
+    "critical CAS"
+   ]
+  },
+  {
+   "hastalik_id": 36,
+   "ad_tr": "Kritik sol ana koroner arter darlığı",
+   "ad_en": "Critical left main stenosis",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "0b7e4a4fb68af3bbe47d1b7e0753e8b78604fd9561b1b16c1fc8a2666a546e40"
+   ],
+   "yuzey_bicimleri": [
+    "critical left main stenosis"
+   ]
+  },
+  {
+   "hastalik_id": 37,
+   "ad_tr": "Diyabetes mellitus",
+   "ad_en": "Diabetes mellitus",
+   "icd10": "E14",
+   "kaynak_adaylar": [
+    "00d300a457ea23be58d135211b897f9f7fd85b66156d1c025e9f33b00d603b38",
+    "2141f4df95edeb721bc41edb3ab09d3218b5ae91231631d598b6b00967dc73f0",
+    "47a6e70785f30dea3ed39e328b92a1ee70a010c351e53a5263cb5e59c8ea4b0b",
+    "57194adee8f0fb52cdace07ee007065f6b46d62008552bc0a1b668d2597a6c88",
+    "68efac353c4618a4e09f60d8701b1526bb7be9c09b9964b5073235eea5384d03",
+    "87b7c1aa6ce66c2ed54e9cb9edc537f54c5cc794a5df11be195c68f25ff0a2b5",
+    "90c9c2f715507382dcd00bb6c3d5449d7fb5c292f32a73562455aa629c5ccf29",
+    "91d5b045715ca2d89516ac0a303214ae1b5b4b4cb0cd2f3d85b23707bb78d562",
+    "97161793ef12fe6ee9339e93969d329f652d37a0d7babb55aae0f98f6ccb9135",
+    "98d49619d6dbdd06669ef5cca14cb25fd72eac64d5237c7a6bad15f4dbaf4a99",
+    "aecc497eb922a39a91b7f1ce6171efc87cb7cbc194a22ae6e366909f4e44c55d",
+    "c77440fdda177c5956a2994d2bd4f2d349b83ca65732e04e943fdb355fc41aec",
+    "dd061f001ff6b38394b30e8d70a3db781a5b9d3dc5c10ab8bf452aa0a8f840a1"
+   ],
+   "yuzey_bicimleri": [
+    "DM",
+    "Diabetes",
+    "Diabetes mellitus",
+    "diabetes",
+    "diabetes mellitus"
+   ]
+  },
+  {
+   "hastalik_id": 38,
+   "ad_tr": "Dislipidemi",
+   "ad_en": "Dyslipidemia",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "e79c6aa713c68bf0cd208a911f10a50806cf2381cd4528d204142f55245927cb"
+   ],
+   "yuzey_bicimleri": [
+    "dyslipidemia"
+   ]
+  },
+  {
+   "hastalik_id": 39,
+   "ad_tr": "Son dönem böbrek hastalığı",
+   "ad_en": "End-stage renal disease",
+   "icd10": "N18.5",
+   "kaynak_adaylar": [
+    "4a664d53d4b2ca6ea83794df4684ec463ea17236f7a21325786860de69ffc7fc"
+   ],
+   "yuzey_bicimleri": [
+    "end-stage renal disease"
+   ]
+  },
+  {
+   "hastalik_id": 40,
+   "ad_tr": "Eozinofilik astım",
+   "ad_en": "Eosinophilic asthma",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "1918d3a09cdb6da8f0667a6de2c91c16ad63146857f1669351f9c491a734480e"
+   ],
+   "yuzey_bicimleri": [
+    "eosinophilic asthma"
+   ]
+  },
+  {
+   "hastalik_id": 41,
+   "ad_tr": "Yaygın aort aterosklerozu",
+   "ad_en": "Extensive aortic atherosclerotic disease",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "a51eaf672a3e965e986f6f45bb15803593395ba6fe081bd2236fc9a073c332dd"
+   ],
+   "yuzey_bicimleri": [
+    "extensive aortic atherosclerotic disease"
+   ]
+  },
+  {
+   "hastalik_id": 42,
+   "ad_tr": "Kalp yetersizliği",
+   "ad_en": "Heart failure",
+   "icd10": "I50",
+   "kaynak_adaylar": [
+    "297f66f918e3c2c59c7eedc8f980091f2e9a0e2e541494286545b2a07a25bda5",
+    "40fdcc8e96139915865bd91385b872315cab5511a85978c032481c7903dadf66",
+    "5cd297f353735f7c07bfceb3ec8c92557d1efdc7e1f6bda648515b599ef7ad57",
+    "6043f83081c263b490206300270950dc3eca8cae7c18ec3cb072fde1ecd5d0f8",
+    "7ef2aec69cb160a32d6a2aa809bd041d81cc125250824db421cbdf5bf74bedd9",
+    "86c21e61ea52541143457ca56801b280fd91d248d784acb5296afb4c6a583350",
+    "8cce8b0136cb02ee38e8b3905baf088a8a28ed04894a5dd08d1d1b750dcaff94",
+    "8ee39fd47d7a4f3557b40699520bfcf0c2b43ee9bb3a870b157c9d090deccc6d"
+   ],
+   "yuzey_bicimleri": [
+    "HF",
+    "heart failure"
+   ]
+  },
+  {
+   "hastalik_id": 43,
+   "ad_tr": "Ejeksiyon fraksiyonu azalmış kalp yetersizliği",
+   "ad_en": "Heart failure with reduced ejection fraction",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "363f50752e52a2672a5855b56f5f273dcaa8b7e40ddb99dbf691d22f52e0e356",
+    "9a17b5d366e51b590ff26e262b5a6179a83a3ff8021d09e767768c58658a4da4",
+    "9e0a3c5686858e0ec16f00461c8b6a30e41b93927a59f293ddcd0bae676e4eba",
+    "a2c65d1321d3d9b9d0b5c7533def7859e2c53b5691724c1321252f8d176fb4be"
+   ],
+   "yuzey_bicimleri": [
+    "HFrEF",
+    "Heart Failure with Reduced Ejection Fraction",
+    "heart failure with reduced LVEF",
+    "heart failure with reduced ejection fraction"
+   ]
+  },
+  {
+   "hastalik_id": 44,
+   "ad_tr": "Heterozigot ailesel hiperkolesterolemi",
+   "ad_en": "Heterozygous familial hypercholesterolemia",
+   "icd10": "E78.0",
+   "kaynak_adaylar": [
+    "cf73b42320eb35edb5002caec9531683a06976a16b3928319dcb98591217e1ca"
+   ],
+   "yuzey_bicimleri": [
+    "heterozygous familial hypercholesterolemia"
+   ]
+  },
+  {
+   "hastalik_id": 45,
+   "ad_tr": "Hiperkolesterolemi",
+   "ad_en": "Hypercholesterolemia",
+   "icd10": "E78.0",
+   "kaynak_adaylar": [
+    "09dc581e1edba810db2c1b6e9fd9ab90b60cbb893076a6c9510e8c6cc56a592a"
+   ],
+   "yuzey_bicimleri": [
+    "hypercholesterolemia"
+   ]
+  },
+  {
+   "hastalik_id": 46,
+   "ad_tr": "Hiperglisemi",
+   "ad_en": "Hyperglycemia",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "1343bd7289ef27a9c900ce50ba40b4e8a079d634a71630420a940e28fa599930"
+   ],
+   "yuzey_bicimleri": [
+    "hyperglycemia"
+   ]
+  },
+  {
+   "hastalik_id": 47,
+   "ad_tr": "Hiperlipidemi",
+   "ad_en": "Hyperlipidemia",
+   "icd10": "E78.5",
+   "kaynak_adaylar": [
+    "6dc5175654d0f0c26a9590cf7dddb8387465b3ae4556082fabe565431f7427e6",
+    "a23acf7a37e66311fef89fc2ed0f231f2fb0ed7bf07f3e45d2db43c898cfd2af",
+    "b14b5b44fe73f70b6687f0b20da2a0f5daf448e46b6a93ffc0251cb366478db5"
+   ],
+   "yuzey_bicimleri": [
+    "Hyperlipidemia",
+    "hyperlipidaemia"
+   ]
+  },
+  {
+   "hastalik_id": 48,
+   "ad_tr": "Hipertansiyon",
+   "ad_en": "Hypertension",
+   "icd10": "I10",
+   "kaynak_adaylar": [
+    "1c27d0a74a33cced7be11ece52c3dc6f8754683042f05039195059f7ee8c542c",
+    "25b3561de2294ccdf181cb5d2fc007ad408b7291fbce922abede5330290780ad",
+    "3a1d0bd11192a3f2873dbcdbb85dc726106b2cf992e45b225dfd07c9d0819456",
+    "4e57c1c83cc1e6c3b016d3f8fbeb8da81f0400e30ff373ad688d7d46adfe3b0d",
+    "696ad5ad9bdb0018ee5d06b001d26e053573757bce9bd9b880f9dc6d09bd6fbf",
+    "70ef94dd2342b1ac9ca9653e590854ae32a8e25ec517fe45c1ecb3f9b62d4660",
+    "99e70966eb887cda445b50ccd37bd86aa32addce2b0604cc926399db83484ebf"
+   ],
+   "yuzey_bicimleri": [
+    "Hypertension",
+    "hypertension"
+   ]
+  },
+  {
+   "hastalik_id": 49,
+   "ad_tr": "Hipertiroidi",
+   "ad_en": "Hyperthyroidism",
+   "icd10": "E05",
+   "kaynak_adaylar": [
+    "80c10bd009e809605f9cf146a6cfccbc8339bef035a02252d179e0450fb67945",
+    "a602a71d2e93c389924a4a6628538f607f66618892c81f509580f658a8f755a9"
+   ],
+   "yuzey_bicimleri": [
+    "hyperthyroidism"
+   ]
+  },
+  {
+   "hastalik_id": 50,
+   "ad_tr": "Hipertrofik kardiyomiyopati",
+   "ad_en": "Hypertrophic cardiomyopathy",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "b84390402daa74215d9b55b96769cf3656d4d9127411a68a6f37580a74271354"
+   ],
+   "yuzey_bicimleri": [
+    "hypertrophic cardiomyopathy"
+   ]
+  },
+  {
+   "hastalik_id": 51,
+   "ad_tr": "Hipoglisemi",
+   "ad_en": "Hypoglycemia",
+   "icd10": "E16.2",
+   "kaynak_adaylar": [
+    "7048dac5b3c9499221ce5044c6821a6103e0d6bda6efc48638ea266549dcaa24"
+   ],
+   "yuzey_bicimleri": [
+    "hypoglycemia"
+   ]
+  },
+  {
+   "hastalik_id": 52,
+   "ad_tr": "Hastane içi kardiyak arrest",
+   "ad_en": "In-hospital cardiac arrest",
+   "icd10": "I46",
+   "kaynak_adaylar": [
+    "0f49767003b99ee3aed84a0fff56b1ec81c4a6ed0d5ca06b1571abd9cb8b27cb"
+   ],
+   "yuzey_bicimleri": [
+    "in-hospital cardiac arrest"
+   ]
+  },
+  {
+   "hastalik_id": 53,
+   "ad_tr": "Stent içi restenoz",
+   "ad_en": "In-stent restenosis",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "09ec8a28e0b4db9ec7cb448b9746da47e758f845c51b23c5c3befe0933aa5b91"
+   ],
+   "yuzey_bicimleri": [
+    "ISR",
+    "in-stent restenosis"
+   ]
+  },
+  {
+   "hastalik_id": 54,
+   "ad_tr": "İskemik kalp hastalığı",
+   "ad_en": "Ischemic heart disease",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "0d45ece5c2d0dc3f4587f27691d17d5ae124112df5fae3ae0fcd6441007c0a0c"
+   ],
+   "yuzey_bicimleri": [
+    "ischemic heart disease"
+   ]
+  },
+  {
+   "hastalik_id": 55,
+   "ad_tr": "İskemik sol ventrikül sistolik disfonksiyonu",
+   "ad_en": "Ischemic left ventricle systolic dysfunction",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "ed522b56687e6a55145f8ff405b25c5130964b4a9c5bc9ef8fb7441b78d84772"
+   ],
+   "yuzey_bicimleri": [
+    "ischemic left ventricle systolic dysfunction"
+   ]
+  },
+  {
+   "hastalik_id": 56,
+   "ad_tr": "İskemik inme",
+   "ad_en": "Ischemic stroke",
+   "icd10": "I63",
+   "kaynak_adaylar": [
+    "2b470c84c2607e6ebe75232cf9c93ccc32b6f6a2c0afa5978fa6957e7b172687",
+    "4ea161f438e66bd9c3dfbf5120deec12b3c8304333cf0c07191c8e2941ebaffc",
+    "72f04177871b67698a8dcd8afa1c56efb74ea3a1f9e75870d0c60077679215af"
+   ],
+   "yuzey_bicimleri": [
+    "ischemic stroke"
+   ]
+  },
+  {
+   "hastalik_id": 57,
+   "ad_tr": "Sol ana koroner arter hastalığı",
+   "ad_en": "Left main CAD",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "95b04750b3613f77502c99590c6efcbb88a750c38bc215eeb76163a2aa9a63cf",
+    "f24f1857fe6d27fdcd36c1eefb49268dff4acda4a7f37b96341194eeb6d18527"
+   ],
+   "yuzey_bicimleri": [
+    "left main CAD",
+    "left main disease"
+   ]
+  },
+  {
+   "hastalik_id": 58,
+   "ad_tr": "Sol ventrikül apikal trombüsü",
+   "ad_en": "Left ventricular apical thrombus",
+   "icd10": "I51.3",
+   "kaynak_adaylar": [
+    "134ea53dcc8e4996ebf47eeb8ed947ce901e8223cdda128f6b36f2069de27ba1"
+   ],
+   "yuzey_bicimleri": [
+    "left ventricular apical thrombus"
+   ]
+  },
+  {
+   "hastalik_id": 59,
+   "ad_tr": "Sol ventrikül disfonksiyonu",
+   "ad_en": "Left ventricular dysfunction",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "0271c4d0ecce70c1cea03b4dad1800350de0080c8d4a4b22401623ae5ded74a4"
+   ],
+   "yuzey_bicimleri": [
+    "left ventricular (LV) dysfunction"
+   ]
+  },
+  {
+   "hastalik_id": 60,
+   "ad_tr": "Karaciğer hastalığı",
+   "ad_en": "Liver disease",
+   "icd10": "K76.9",
+   "kaynak_adaylar": [
+    "894784889cc69e235803189c325fbc4f23f4b3d096411c96354d43549668647e"
+   ],
+   "yuzey_bicimleri": [
+    "liver disease"
+   ]
+  },
+  {
+   "hastalik_id": 61,
+   "ad_tr": "Majör aterosklerotik kardiyovasküler hastalık",
+   "ad_en": "Major atherosclerotic cardiovascular disease",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "20f4d0e5315f3237074412831b57bb72adce500bf96dcac030712a2277f2b49d"
+   ],
+   "yuzey_bicimleri": [
+    "major atherosclerotic cardiovascular disease"
+   ]
+  },
+  {
+   "hastalik_id": 62,
+   "ad_tr": "Malignite",
+   "ad_en": "Malignancy",
+   "icd10": "C80",
+   "kaynak_adaylar": [
+    "30dfa440e364e5fbb3b685830fac293bc71db68af7c94af49855ccc49056ca99"
+   ],
+   "yuzey_bicimleri": [
+    "malignancy"
+   ]
+  },
+  {
+   "hastalik_id": 63,
+   "ad_tr": "Obstrüktif olmayan koroner arterlerle seyreden miyokart enfarktüsü",
+   "ad_en": "MI with non-obstructive coronary arteries",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "44b503a0ed5aa309d9b394ab6ca201632b1780b2613baa799f3854e01775bc86",
+    "b3a4458947ef7c57dec7504f39bcee79530503830c725c64348c138f638b0155"
+   ],
+   "yuzey_bicimleri": [
+    "MI with non-obstructive coronary arteries",
+    "MINOCA"
+   ]
+  },
+  {
+   "hastalik_id": 64,
+   "ad_tr": "Hafif mitral darlığı",
+   "ad_en": "Mild mitral stenosis",
+   "icd10": "I05.0",
+   "kaynak_adaylar": [
+    "33222d4e7f7c12b8c80c371992e896747e6d39231f8e2116a02f4106f1507d63",
+    "85e4a99cb4671ea0c2c99a44e908e25152b9da154c6c4f7f3697c87ddfc55919",
+    "dfcdf4a6e9fc8988a4caac88d2f9b4952c83982597706d6d72b621c13aafaa83"
+   ],
+   "yuzey_bicimleri": [
+    "Mild mitral stenosis",
+    "mild mitral stenosis"
+   ]
+  },
+  {
+   "hastalik_id": 65,
+   "ad_tr": "Mitral darlığı",
+   "ad_en": "Mitral stenosis",
+   "icd10": "I05.0",
+   "kaynak_adaylar": [
+    "432bc06e5e4c0baeb58ab9675d996eeed77075d23db410ccd096ace05c4432b3",
+    "d5063764fa08f16650aae02e5947361906d4a1bbc6014b98b3961ad1f4a8b4a3"
+   ],
+   "yuzey_bicimleri": [
+    "mitral stenosis",
+    "mitral valve stenosis"
+   ]
+  },
+  {
+   "hastalik_id": 66,
+   "ad_tr": "Mitral kapak yetersizliği",
+   "ad_en": "Mitral valve regurgitation",
+   "icd10": "I34.0",
+   "kaynak_adaylar": [
+    "2347576acb9d4309bf4ca42a810edb46b08c8bfe9133b21b6b5c4560dea80a8e"
+   ],
+   "yuzey_bicimleri": [
+    "mitral valve regurgitation"
+   ]
+  },
+  {
+   "hastalik_id": 67,
+   "ad_tr": "Orta derecede mitral darlığı",
+   "ad_en": "Moderate mitral stenosis",
+   "icd10": "I05.0",
+   "kaynak_adaylar": [
+    "4016ecf0a5a664a1a8cea50d633c0438258431fba645e6656eb64dfa04dfdc45"
+   ],
+   "yuzey_bicimleri": [
+    "moderate mitral stenosis"
+   ]
+  },
+  {
+   "hastalik_id": 68,
+   "ad_tr": "Çok damar koroner arter hastalığı",
+   "ad_en": "Multivessel CAD",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "46ec5fbe7c45999b7168d8c945341a3dc9f61044b2e3ca69684d776604c2ed39"
+   ],
+   "yuzey_bicimleri": [
+    "multivessel CAD"
+   ]
+  },
+  {
+   "hastalik_id": 69,
+   "ad_tr": "Miyokart enfarktüsü",
+   "ad_en": "Myocardial infarction",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "6885af63b9dbf82fd264af297ccb06e8b999e05a4758999df0e8e7c655a4df42",
+    "88db63a16ec32e6c1c58798e668fb8cb2d68ee5aabe29622a67dc55ce878ac83",
+    "bec1ff7fa769b37b3fb86d2b4a8a69f52da72fdc4d90aa35476c0602eb503d20",
+    "fed415b8b423e8d11bcc421940ad61fa1e809bcafbb2de4573e9986d3e076f47"
+   ],
+   "yuzey_bicimleri": [
+    "MI",
+    "myocardial infarction"
+   ]
+  },
+  {
+   "hastalik_id": 70,
+   "ad_tr": "Nöromüsküler hastalıklar",
+   "ad_en": "Neuromuscular diseases",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "11659dd02af36dea14736799c889cb4fca67a18c492e42bc617ae2ad992b71ec"
+   ],
+   "yuzey_bicimleri": [
+    "neuromuscular diseases"
+   ]
+  },
+  {
+   "hastalik_id": 71,
+   "ad_tr": "Obstrüktif olmayan koroner arter hastalığı",
+   "ad_en": "Non-obstructive CAD",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "50d2c9eee8b4849b8db19d57d1ebecb1562acf652d02872e32e9cac79690a714"
+   ],
+   "yuzey_bicimleri": [
+    "non-obstructive CAD"
+   ]
+  },
+  {
+   "hastalik_id": 72,
+   "ad_tr": "ST segment yükselmesiz miyokart enfarktüsü",
+   "ad_en": "Non–ST-segment elevation myocardial infarction",
+   "icd10": "I21.4",
+   "kaynak_adaylar": [
+    "234eb3794d4977285024684680737c77f776140eb08c6b5687532150f3b2bcc5",
+    "8768c4eee55d845ab1eea961dd4f3f80000857bbc3b85157d992b26fbd5a281e",
+    "a64bfb51aab729dec3e4796a939e23195f2a9f0495aeadd05e2d8b535b3b64f9"
+   ],
+   "yuzey_bicimleri": [
+    "NSTEMI",
+    "non-ST segment elevation myocardial infarction",
+    "non–ST-segment elevation myocardial infarction"
+   ]
+  },
+  {
+   "hastalik_id": 73,
+   "ad_tr": "Valvüler olmayan atriyal fibrilasyon",
+   "ad_en": "Non-valvular AF",
+   "icd10": "I48",
+   "kaynak_adaylar": [
+    "e194b21ec84440bb44429824b88b00e86500be3760ec475d859cc1946c1f5203"
+   ],
+   "yuzey_bicimleri": [
+    "non-valvular AF"
+   ]
+  },
+  {
+   "hastalik_id": 74,
+   "ad_tr": "Obezite",
+   "ad_en": "Obesity",
+   "icd10": "E66",
+   "kaynak_adaylar": [
+    "412e05e4c37b298d768c99e101ddd37d10e65f850b11195e2fc7f8ce4c6781ab",
+    "9eeb2c541c921d65e627444f08c227903aad9794465b9e2a3ba2ef4c8fd2e7e1",
+    "fd3c4757ab3a6886d5fde467f03ea702f7fff943567c9b17e5e892ba61f37679"
+   ],
+   "yuzey_bicimleri": [
+    "Obesity",
+    "obesity"
+   ]
+  },
+  {
+   "hastalik_id": 75,
+   "ad_tr": "Devam eden akut koroner oklüzyon",
+   "ad_en": "Ongoing acute coronary occlusion",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "cd756d8fdf0af72fac50efe840cd39308b5b917758937718f2bfc8b70f1ee9b9"
+   ],
+   "yuzey_bicimleri": [
+    "ongoing acute coronary occlusion"
+   ]
+  },
+  {
+   "hastalik_id": 76,
+   "ad_tr": "Hastane dışı kardiyak arrest",
+   "ad_en": "Out-of-hospital cardiac arrest",
+   "icd10": "I46",
+   "kaynak_adaylar": [
+    "3a242e9e2dd15feb8509e9c961c3357c62c103c2760353493323760d356db1c9"
+   ],
+   "yuzey_bicimleri": [
+    "out-of-hospital cardiac arrest"
+   ]
+  },
+  {
+   "hastalik_id": 77,
+   "ad_tr": "Paraziter hastalık",
+   "ad_en": "Parasitic disease",
+   "icd10": "B89",
+   "kaynak_adaylar": [
+    "16d748951519fde8ea98de855ed8ff5b589d566f3c05dbebc18c3ad5531e8252"
+   ],
+   "yuzey_bicimleri": [
+    "parasitic disease"
+   ]
+  },
+  {
+   "hastalik_id": 78,
+   "ad_tr": "Paraziter enfeksiyonlar",
+   "ad_en": "Parasitic infections",
+   "icd10": "B89",
+   "kaynak_adaylar": [
+    "e10541ae86936cdb079a990ea2d6a3266f8f9056d78dc0233398afead86e44ec"
+   ],
+   "yuzey_bicimleri": [
+    "parasitic infections"
+   ]
+  },
+  {
+   "hastalik_id": 79,
+   "ad_tr": "Perikardit",
+   "ad_en": "Pericarditis",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "8502d3514a7b256356ebf525c559d061ef0911762542df6bb0e1ee744688c40f"
+   ],
+   "yuzey_bicimleri": [
+    "pericarditis"
+   ]
+  },
+  {
+   "hastalik_id": 80,
+   "ad_tr": "Geçirilmiş miyokart enfarktüsü",
+   "ad_en": "Prior myocardial infarction",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "2970bcc73f4e80ff9a57a1d94c57e6520ae7573e372ab9a184b22aae8ef55a3f"
+   ],
+   "yuzey_bicimleri": [
+    "prior myocardial infarction"
+   ]
+  },
+  {
+   "hastalik_id": 81,
+   "ad_tr": "Protez kapak hastalığı",
+   "ad_en": "Prosthetic valve disease",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "cb6d347142ad5a9af9774486b4f4409f1685a538e2ffe92086cb15e3b01e297f"
+   ],
+   "yuzey_bicimleri": [
+    "prosthetic valve disease"
+   ]
+  },
+  {
+   "hastalik_id": 82,
+   "ad_tr": "Böbrek işlev bozukluğu",
+   "ad_en": "Renal impairment",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "e4436f7f548bd215884a7fd70583456fa507ade84b5c3f0fb52adb7dadcc9921"
+   ],
+   "yuzey_bicimleri": [
+    "renal impairment"
+   ]
+  },
+  {
+   "hastalik_id": 83,
+   "ad_tr": "Sepsis",
+   "ad_en": "Sepsis",
+   "icd10": "A41.9",
+   "kaynak_adaylar": [
+    "749d24339030225614802b966f141a93ab81042d496f51d55d74603d3f7eb69a"
+   ],
+   "yuzey_bicimleri": [
+    "sepsis"
+   ]
+  },
+  {
+   "hastalik_id": 84,
+   "ad_tr": "Şiddetli anemi",
+   "ad_en": "Severe anemia",
+   "icd10": "D64.9",
+   "kaynak_adaylar": [
+    "9c90247289663431ba7bb3f934026b9b7170d5056bd5a84f32bad5727922da13"
+   ],
+   "yuzey_bicimleri": [
+    "severe anemia"
+   ]
+  },
+  {
+   "hastalik_id": 85,
+   "ad_tr": "Ağır iskemik kardiyomiyopati",
+   "ad_en": "Severe ischemic cardiomyopathy",
+   "icd10": "I25.5",
+   "kaynak_adaylar": [
+    "e722e33f81eb3b4215abb0fbe9a2003a180d755832940cf3bfb8d01bcc04e415"
+   ],
+   "yuzey_bicimleri": [
+    "severe ischemic cardiomyopathy"
+   ]
+  },
+  {
+   "hastalik_id": 86,
+   "ad_tr": "Ciddi kapak hastalığı",
+   "ad_en": "Severe valve disease",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "da7fce31a684dc22e9503b45efe8fcb322a89f405a59a1228bcf419766a9e723"
+   ],
+   "yuzey_bicimleri": [
+    "severe valve disease"
+   ]
+  },
+  {
+   "hastalik_id": 87,
+   "ad_tr": "Uyku apnesi",
+   "ad_en": "Sleep apnea",
+   "icd10": "G47.3",
+   "kaynak_adaylar": [
+    "8d619b7d1c23df35505cb053c0bfe4ea45f4cb61e319825163ba0a28a3768c29"
+   ],
+   "yuzey_bicimleri": [
+    "sleep apnea"
+   ]
+  },
+  {
+   "hastalik_id": 88,
+   "ad_tr": "Küçük damar hastalığı",
+   "ad_en": "Small-vessel disease",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "38cc32adaecc3cc41e214875b99dd658ad588206891666a471d04767283a45c6"
+   ],
+   "yuzey_bicimleri": [
+    "small-vessel disease"
+   ]
+  },
+  {
+   "hastalik_id": 89,
+   "ad_tr": "Spontan intraserebral kanama",
+   "ad_en": "Spontaneous intracerebral hemorrhage",
+   "icd10": "I61",
+   "kaynak_adaylar": [
+    "da511cce667b82edbe0cee1d0f07a248f7a5db78327b7ce639efd7f4f7ac14bb"
+   ],
+   "yuzey_bicimleri": [
+    "spontaneous intracerebral hemorrhage"
+   ]
+  },
+  {
+   "hastalik_id": 90,
+   "ad_tr": "ST segment yükselmeli miyokart enfarktüsü",
+   "ad_en": "ST-segment elevation myocardial infarction",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "0f61a7fad281400ef433d5a50a189fc03f9b8678b43ba0c1ba7f0f01719155b6",
+    "3fbe138ffde5c7169fc5097e0812219b76c8d792aea4da5c346ca7fb9ad61b7e",
+    "7aadfced11329a19054a98b2865817ca182fb263fd121b50e9e0efcf9b8edb0b",
+    "848bd4e9dd5d5ce696b19f18a056c68ac26917b88062b82e7ed98366ff729fdd",
+    "d0d92899e7dc5c5f7ea57161a9840392ae2875ef4fdb9c5029109a1c5d931c02"
+   ],
+   "yuzey_bicimleri": [
+    "ST segment elevated myocardial infarction",
+    "ST-segment elevation myocardial infarction",
+    "STEMI"
+   ]
+  },
+  {
+   "hastalik_id": 91,
+   "ad_tr": "Stabil koroner arter hastalığı",
+   "ad_en": "Stable CAD",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "1ea1bb429bec1fd585efabcec7046fdd55fc2ae5ad4ff5d8f29b3d011302c2ea",
+    "59b10e85895fad62f5517cfe63efaf0349ab04490144d5da05f780ef08c06d75"
+   ],
+   "yuzey_bicimleri": [
+    "stable CAD"
+   ]
+  },
+  {
+   "hastalik_id": 92,
+   "ad_tr": "Subklinik ateroskleroz",
+   "ad_en": "Subclinical atherosclerosis",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "2070cedd687554b748a3407a68b429192c5be1b7b8c27b266775ba416dc28f39"
+   ],
+   "yuzey_bicimleri": [
+    "subclinical atherosclerosis"
+   ]
+  },
+  {
+   "hastalik_id": 93,
+   "ad_tr": "Ani kardiyak ölüm",
+   "ad_en": "Sudden cardiac death",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "27a682a1558e19f4bf780b4b0d8c01e8658ab916f933abcd22f5afd915a01781"
+   ],
+   "yuzey_bicimleri": [
+    "sudden cardiac death"
+   ]
+  },
+  {
+   "hastalik_id": 94,
+   "ad_tr": "Taşikardi",
+   "ad_en": "Tachycardia",
+   "icd10": "R00.0",
+   "kaynak_adaylar": [
+    "2454514137b70a1b7c005066f294bfb12772a58399de6fd332692d8de3a81467"
+   ],
+   "yuzey_bicimleri": [
+    "tachycardia"
+   ]
+  },
+  {
+   "hastalik_id": 95,
+   "ad_tr": "Travma",
+   "ad_en": "Trauma",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "990dedf8f679c3c0185b942d8fa1be713d54c2788f4a84e5b00280dbba3f1040"
+   ],
+   "yuzey_bicimleri": [
+    "trauma"
+   ]
+  },
+  {
+   "hastalik_id": 96,
+   "ad_tr": "Tip 2 diyabet",
+   "ad_en": "Type 2 DM",
+   "icd10": "E11",
+   "kaynak_adaylar": [
+    "31845bd5fdac0847140db6134bcdd45157878cefc64646dd2d4990963b4ceced",
+    "c43bfcd0768942694cbf46b6126cfa965f6e450324ce5f3d559bab28895fdd7e"
+   ],
+   "yuzey_bicimleri": [
+    "T2DM",
+    "Type 2 DM"
+   ]
+  },
+  {
+   "hastalik_id": 97,
+   "ad_tr": "Tip 2 miyokart enfarktüsü",
+   "ad_en": "Type 2 MI",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "0b659cee22214d4f0df5aac7883c2b32ebabfd3899f73482aa37272a0a4b9e79"
+   ],
+   "yuzey_bicimleri": [
+    "type 2 MI"
+   ]
+  },
+  {
+   "hastalik_id": 98,
+   "ad_tr": "Kararsız anjina",
+   "ad_en": "Unstable angina",
+   "icd10": "I20.0",
+   "kaynak_adaylar": [
+    "046827a0ba291d9806eac9ee99e5eb9e4ff27fba530cda46811eaeb4bde4829d",
+    "37e17bbadf2565835295ea37fb49c82a5b5d1ac2ba1cca87445e9c2a0f291cd7"
+   ],
+   "yuzey_bicimleri": [
+    "UA",
+    "unstable angina",
+    "unstable angina pectoris"
+   ]
+  },
+  {
+   "hastalik_id": 99,
+   "ad_tr": "Kalp kapak hastalığı",
+   "ad_en": "Valvular heart disease",
+   "icd10": null,
+   "kaynak_adaylar": [
+    "5a2d5cbe16de5dd8fb09ba8aeed3556c8af744910774db2bbdbdf570f31b7218",
+    "af5ea470ae92cd9702f050425c86725fdbe6aac936b363fb82e29aadda9d8c7c"
+   ],
+   "yuzey_bicimleri": [
+    "valvular heart disease"
+   ]
+  }
+ ],
+ "semptom": [
+  {
+   "semptom_id": 1,
+   "ad_tr": "Anjina",
+   "ad_en": "Angina",
+   "kaynak_adaylar": [
+    "9f499ec653d560dec34c011fa1f2a0840b8df5134afab330b8eb2b73e55d8361",
+    "b11f747d2d029e24c4861be1a31cf49ca9b54db64ad8d7c4122fe1d0e3661d5b"
+   ],
+   "yuzey_bicimleri": [
+    "angina",
+    "refractory angina"
+   ]
+  },
+  {
+   "semptom_id": 2,
+   "ad_tr": "Anjinal semptomlar",
+   "ad_en": "Angina symptoms",
+   "kaynak_adaylar": [
+    "91bc93165e5eac24523052080eb3585e3bb3272c935237d9f06ba9b63fa722af",
+    "f8dd3969727c56ce4adbd733bc4bb8ea9048ad263fe585dd5b4f08fd2a830778"
+   ],
+   "yuzey_bicimleri": [
+    "angina symptoms",
+    "anginal symptoms",
+    "“stable” anginal symptoms"
+   ]
+  },
+  {
+   "semptom_id": 3,
+   "ad_tr": "Göğüs ağrısı",
+   "ad_en": "Chest pain",
+   "kaynak_adaylar": [
+    "b991f3da7ff130c1b3e67aaa887c2b96d06a087b205d4e1dac62291c4d31f1bd"
+   ],
+   "yuzey_bicimleri": [
+    "chest pain",
+    "acute chest pain",
+    "stable chest pain"
+   ]
+  },
+  {
+   "semptom_id": 4,
+   "ad_tr": "Dispne",
+   "ad_en": "Dyspnea",
+   "kaynak_adaylar": [
+    "ce6dfcdc02d0ea942ffeef2caea9b62cc1dd89d6c9277d4eacc2c247e94f6a66",
+    "f810e85580e5da9dd299fcdaf02c589d3e0c15dba9c868b853afb9d075aa6bca"
+   ],
+   "yuzey_bicimleri": [
+    "dyspnea"
+   ]
+  },
+  {
+   "semptom_id": 5,
+   "ad_tr": "Efor intoleransı",
+   "ad_en": "Exertional intolerance",
+   "kaynak_adaylar": [
+    "b673c34a9808ae9edafad6941959dc82526f12b84f10549e1470dc734a60d25a"
+   ],
+   "yuzey_bicimleri": [
+    "exertional intolerance"
+   ]
+  },
+  {
+   "semptom_id": 6,
+   "ad_tr": "Yorgunluk",
+   "ad_en": "Fatigue",
+   "kaynak_adaylar": [
+    "1b549e54a96e69de2f82d0ee8bb822b2de7c3fcbeb0a9f94a2f38adecf68ee3e"
+   ],
+   "yuzey_bicimleri": [
+    "fatigue"
+   ]
+  },
+  {
+   "semptom_id": 7,
+   "ad_tr": "Çarpıntı",
+   "ad_en": "Palpitations",
+   "kaynak_adaylar": [
+    "539ea1086fb47c9935a0723bc12c4082b2a1b6cdf36d002bb0329848ca8357c8"
+   ],
+   "yuzey_bicimleri": [
+    "palpitations"
+   ]
+  },
+  {
+   "semptom_id": 8,
+   "ad_tr": "Presenkop",
+   "ad_en": "Presyncope",
+   "kaynak_adaylar": [
+    "cd5e33698256db153de9bb821dbe59eac87f44bdae4cc46c35cc1463cbdef7e5"
+   ],
+   "yuzey_bicimleri": [
+    "presyncope"
+   ]
+  }
+ ],
+ "tani": [
+  {
+   "tani_id": 1,
+   "ad_tr": "Kan basıncı ≥140/90 mmHg",
+   "ad_en": "Blood pressure ≥140/90 mmHg",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "6cb8c0cd67c1fd69c9346e2aaba6cc0e121a7a282aa37f464e303e87eab11486"
+   ],
+   "yuzey_bicimleri": [
+    "140/90 mmHg",
+    "hypertension"
+   ]
+  },
+  {
+   "tani_id": 2,
+   "ad_tr": "99. persentil üst referans sınırı",
+   "ad_en": "99th percentile upper reference limit",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "af5fc62844bb7d657d21a56384cd594b19bfbd02fc67c8e11771b2c5b10d5082"
+   ],
+   "yuzey_bicimleri": [
+    "99 percantil upper referance limit (99th URL)",
+    "first troponin value <18ng / l (<99th URL)",
+    "<18ng / l (99th URL)"
+   ]
+  },
+  {
+   "tani_id": 3,
+   "ad_tr": "Belirgin tekrarlayan P dalgalarının yokluğu, düzensiz atriyal aktivite",
+   "ad_en": "Absence of distinct repetitive P waves, irregular atrial activity",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "b1fb0e9676a2ea6ce4da699cc52402dbe4d19e45fb2cc4ef91a8bbd1ab113212"
+   ],
+   "yuzey_bicimleri": [
+    "absence of distinct repetitive P waves, irregular atrial activity"
+   ]
+  },
+  {
+   "tani_id": 4,
+   "ad_tr": "Bir yıldan uzun süren atriyal fibrilasyon atağı",
+   "ad_en": "AF episode lasting >1 year",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "523bb4183b585f8e015fd1e71f47799d88bda9d32d4dbf185a34996546bcc85a",
+    "95de7661f2d9349d06db279e11f57879d477607d7df713fa2709cc4f4913b5b5"
+   ],
+   "yuzey_bicimleri": [
+    "AF episode lasting >1 year",
+    "continuous AF episode lasting >1 year"
+   ]
+  },
+  {
+   "tani_id": 5,
+   "ad_tr": "Atriyal hızları dakikada 190 atımın üzerinde olan asemptomatik atriyal taşiaritmiler",
+   "ad_en": "Asymptomatic atrial tachyarrhythmias with atrial rates >190 beats per minute",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "3cf1dcd2c1ca7f4250ac35b7b338764c56d3a8bac4ce52c33630ecd748ad329a"
+   ],
+   "yuzey_bicimleri": [
+    "asymptomatic atrial tachyarrhythmias with atrial rates >190 beats per minute"
+   ]
+  },
+  {
+   "tani_id": 6,
+   "ad_tr": "Kan oksijen düzeyine bağımlı (BOLD) kardiyak manyetik rezonans",
+   "ad_en": "Blood-oxygen-level-dependent (BOLD) CMR",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "884e6fa4d5f298aefca13ed6b0b566a9418f86e4f3d82b4e74f3759860d29840",
+    "f41edbeb69abf314da0807ac237b9c3af642e723067da3b92b60e674f0ee3fd1"
+   ],
+   "yuzey_bicimleri": [
+    "Blood-oxygen-level-dependent (BOLD) CMR"
+   ]
+  },
+  {
+   "tani_id": 7,
+   "ad_tr": "Kan basıncı ölçümü",
+   "ad_en": "Blood pressure measurement",
+   "tur": "fizik muayene / klinik skor",
+   "kaynak_adaylar": [
+    "3234e0ea616d8610e251d947be1e9d953e677ec443bc52f81b4f6ae34749a5ca"
+   ],
+   "yuzey_bicimleri": [
+    "blood pressure measurements"
+   ]
+  },
+  {
+   "tani_id": 8,
+   "ad_tr": "Koroner arter kalsiyum skorlaması",
+   "ad_en": "Coronary artery calcium (CAC) scoring",
+   "tur": "risk / prognoz skoru",
+   "kaynak_adaylar": [
+    "51282c2f595c4ac820579ba2e2f6b618f1a25fa8c17a25a9af71bdc1e3929de4",
+    "8c790e09b176bf5588427d6878bedf4152573d0fef2661a50cfc21dd6220107a",
+    "c9c3ea00a2f5e29b3b5d31548041a5607307c403629e316a6c04405921789e09"
+   ],
+   "yuzey_bicimleri": [
+    "CAC scoring",
+    "CAC testing",
+    "CACS",
+    "coronary artery calcium (CAC) data from CCTA",
+    "CAC",
+    "CAC-DRS",
+    "Agatston scores",
+    "absence of CAC",
+    "CAC imaging"
+   ]
+  },
+  {
+   "tani_id": 9,
+   "ad_tr": "Kardiyak biyobelirteçler",
+   "ad_en": "Cardiac biomarkers",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "f61e36cbccbacf9a6a757fa1c2c72a81c08a1f85490d870ad531f3a9d25a4a38",
+    "11201803791f7339b9d3861450b76301a37cf10900c31804e30a97e0025f0851"
+   ],
+   "yuzey_bicimleri": [
+    "Cardiac biomarkers",
+    "cardiac biomarker levels"
+   ]
+  },
+  {
+   "tani_id": 10,
+   "ad_tr": "İmplante edilebilir kardiyak elektronik cihaz sorgulaması",
+   "ad_en": "Cardiac implanted electronic device interrogation",
+   "tur": "EKG / ritim izlemi",
+   "kaynak_adaylar": [
+    "2e1fcf24e0df8bd4111169b414bb07a85c84c1e2775cd04ab9a00d8aa236b63e",
+    "2fe703bc272c1e876a2a531c98999de05cc70a58f049354845a98750a4d227ab"
+   ],
+   "yuzey_bicimleri": [
+    "cardiac implanted electronic device interrogation",
+    "interrogation of cardiac implanted electronic devices"
+   ]
+  },
+  {
+   "tani_id": 11,
+   "ad_tr": "Kardiyak manyetik rezonans görüntüleme",
+   "ad_en": "Cardiac magnetic resonance",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "160fef219a47f6d16c9f820bb11c05fdc785d900992b23136542dbe03397a1d3",
+    "4f321d3cecbdcd4b7862b662c2a04ab1def8b966b05ec183b7d42a4dca4b8630",
+    "bef5c7756e2dbfaf17e6ff88689c15f8bbe685baa87122e38f47afecab9ebc64"
+   ],
+   "yuzey_bicimleri": [
+    "CMR"
+   ]
+  },
+  {
+   "tani_id": 12,
+   "ad_tr": "Karotis Doppler ultrasonografisi",
+   "ad_en": "Carotid Doppler ultrasonography",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "f7ca9bbc87c3d7c54f937f4c6ea2dd343901c43bccc8259cbca4bfb354515eef"
+   ],
+   "yuzey_bicimleri": [
+    "carotid Doppler ultrasonography",
+    "carotid ultrasound examinations"
+   ]
+  },
+  {
+   "tani_id": 13,
+   "ad_tr": "İki aşamalı kemilüminesans immünoenzimatik (sandviç) yöntemi",
+   "ad_en": "Chemiluminescent immunoassay two step immunoenzymatic (sandwich) method",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "66595cea017bcf790622b61563cdc17e370614bc21deceb0b287e627f60657c0"
+   ],
+   "yuzey_bicimleri": [
+    "chemiluminescent immunoassay two step immunoenzymatic (sandwich) method"
+   ]
+  },
+  {
+   "tani_id": 14,
+   "ad_tr": "Koroner anjiyografi",
+   "ad_en": "Coronary angiography",
+   "tur": "invaziv tanı işlemi",
+   "kaynak_adaylar": [
+    "9e987b683f15010289429325e1a4ba33df108ebc9a84b340dae392b3f29e1d42"
+   ],
+   "yuzey_bicimleri": [
+    "coronarography",
+    "ICA",
+    "emergency coronarography"
+   ]
+  },
+  {
+   "tani_id": 15,
+   "ad_tr": "Koroner bilgisayarlı tomografi anjiyografisi",
+   "ad_en": "Coronary computed tomography angiography",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "07550995eedd9506fd785b96517275f29c0be116fdc3f30487f7f988a5b648db",
+    "08211cc581b9641800958136f621db8c6c5b98d7ef859f2bb350181867df6e7f",
+    "11b45029548650d950ec0938d44c077d9fb2a005d133ae41eddac575ec13714c",
+    "1cbbf220e2e0f5f9b51a31f3aeb6847729fe085f82f51407d398117a68d04b36",
+    "35963da42ceffc75a8fb5fb98f3e090b43094d493732007194955bb48e2c17f3",
+    "5e7753a0aa7d4c14a983c29576eeea76a25fd2c82a2dd8b7f20388efa9d8b75c",
+    "617a57c68ffdb77ebbb1bbedef6dbff3143b9d101824c3fd3bdbeb0f8a0f4876",
+    "882bcfa7acb9e778956b7b0490c730c2405580688feb5b9078416e9320866192",
+    "8aac3d09b797ba193c3472d78d69d2fee5db4fb802caa8ea616a236f17251ed2",
+    "922f3ea14855a50f574e6ceafc6890de01336cd408a6e1cc9393ad2bf232ba1e",
+    "9be00aeaa73f3ff8fac35c57e5f477e382644638ccfb3c039335b8b37d060178",
+    "9d7361500f1a6d2439d2ed6cc96e5434c02af293ff4911fa87d712de628c342e",
+    "b892f0fb0f44598cace521f1b3db77b8ca402a26ae5513206a40dca255e1bd3f",
+    "bcdbab84d9ed004d756a7ae42d8a27f6344815e7e59a101a82d22b7a8734a284",
+    "cebec3cf9243e6edd24a2dea8c02a15203e62bf296c52fb17bae5db55ae8d958",
+    "cf0a63b0a01f9d23dd08444e9070e78a2eb4388f2badeed52f56e2a07b9af8fe",
+    "d25567df6195bf681729815c926fa487d4a58b9428db5e58610d67ac152dbbe8",
+    "d50e4246f597b4f8a1504b9392236e6de2795e98445846f667fc243b4acc85e3",
+    "d73dbac1077a63bc9b51f6239c58b608ce90c2033adcf1a2544c7236878172e4",
+    "e4bbb65d4d90c33ed8249127ecfdb337f42911dfa51273ef476aa77da8bee60b",
+    "f2741458f7370ecf7799a34045e29296c0138db6d73c6ab91e8dab1dffc8236d"
+   ],
+   "yuzey_bicimleri": [
+    "CCTA"
+   ]
+  },
+  {
+   "tani_id": 16,
+   "ad_tr": "Koroner manyetik rezonans anjiyografi",
+   "ad_en": "Coronary magnetic resonance angiography",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "215c453fa6c50a2284d6c34446a83229d3cd270d3ebffd122a6bbb31e74f6498",
+    "36fab5c6977d06a1350b841fe80c9388d78ac504b5fd683acdeec6010cff1d65"
+   ],
+   "yuzey_bicimleri": [
+    "CMRA",
+    "Coronary magnetic resonance angiography"
+   ]
+  },
+  {
+   "tani_id": 17,
+   "ad_tr": "Bilgisayarlı tomografi",
+   "ad_en": "Computed tomography",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "1c5ed5b3337b9d631094e53b44e1255f0f176b5d3e955ad3b3b0d4c98c85d1b7",
+    "7b79ed80e4ea4462b461615963962a24e3a576cd4b2b6cddb96a6bc0daa4d87c"
+   ],
+   "yuzey_bicimleri": [
+    "CT",
+    "cardiac computed tomography"
+   ]
+  },
+  {
+   "tani_id": 18,
+   "ad_tr": "Delta yüksek duyarlıklı troponin I >%148,3",
+   "ad_en": "Delta hs-troponin I >148.3%",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "8651cdda437f0ae0e68ea6738cc357ba476941df0644d7fa7d7230b7212c23ad"
+   ],
+   "yuzey_bicimleri": [
+    "delta HS troponin I >148.3%",
+    "delta HS between 0-3 hours troponin I"
+   ]
+  },
+  {
+   "tani_id": 19,
+   "ad_tr": "Delta yüksek duyarlıklı troponin I >%47,2",
+   "ad_en": "Delta hs-troponin I >47.2%",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "1c8dd30380deceeb4b3554139c2cbf5fe187ac5b8078cf52bd90605dd25a0b4c"
+   ],
+   "yuzey_bicimleri": [
+    "delta HS troponin I >47.2%",
+    "delta HS between 1-3 hours troponin I"
+   ]
+  },
+  {
+   "tani_id": 20,
+   "ad_tr": "Delta yüksek duyarlıklı troponin I >%66,7",
+   "ad_en": "Delta hs-troponin I >66.7%",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "01250c4fcf777ef6176286f0558b72cd84fe443db768856a2281eca0e58c4520"
+   ],
+   "yuzey_bicimleri": [
+    "delta HS troponin I >66.7%"
+   ]
+  },
+  {
+   "tani_id": 21,
+   "ad_tr": "Doppler ultrasonografi",
+   "ad_en": "Doppler ultrasonography",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "f05ba9f57daaa57e7155dfcaf71bf127331c8f4fe069d47fe5e26cd749f14199"
+   ],
+   "yuzey_bicimleri": [
+    "Doppler ultrasonography"
+   ]
+  },
+  {
+   "tani_id": 22,
+   "ad_tr": "Yama tipi EKG izlemi",
+   "ad_en": "ECG patch monitoring",
+   "tur": "EKG / ritim izlemi",
+   "kaynak_adaylar": [
+    "07b62af730848ad9e96189dac2cec6704855be3bf95ba7c9329f814692308145",
+    "a9c989b2cef458b30e0b201453d51a2109e674dfdbe751d0247e4ec6cc0eafdb"
+   ],
+   "yuzey_bicimleri": [
+    "ECG patch monitoring",
+    "ECG patch monitor"
+   ]
+  },
+  {
+   "tani_id": 23,
+   "ad_tr": "Ekokardiyografi",
+   "ad_en": "Echocardiography",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "5a2e6746f20179b6c91dbfb8336c228f42ffe6656726dfb2af5539228a31ffe3",
+    "b073ba9cc783c7d2ceb58355d8e3a1ff5cfcf79478a686187679d9e5a89f7c80",
+    "e7cf6714715c7caaf9a31d20114d79f1e3dd67f43d397a2a7ad8fbfa24c3120a",
+    "3c47feb00d66bb0fbb088d495e92a63cf2e018e05a596438b853d2de05b566d0"
+   ],
+   "yuzey_bicimleri": [
+    "ECO",
+    "echocardiography"
+   ]
+  },
+  {
+   "tani_id": 24,
+   "ad_tr": "Elektrokardiyografi",
+   "ad_en": "Electrocardiography",
+   "tur": "EKG / ritim izlemi",
+   "kaynak_adaylar": [
+    "466fa80756d7050e92d6c43ae459c4fad159f01378838da02862eea59ea1e38d",
+    "6f61a2b59c04f376b1347a975f06d6da6742b87b27fc1d41041e67ab89a4dea2",
+    "8630211a39ad9335b233ab2335788890d633f767c1ba597d99039c1e84669a7f",
+    "adae8b057fbbd887d7e215753948c630ec162c2dcde0f5b789001d7f0fac624f",
+    "c9c9e2c596b630c00a3b5c9cbe9c21f0417c4dbf5463fd989035074d93d3d572",
+    "ca200aad0073d312b48e6714083e3c85051ed5e2713258c019a149ed12071515"
+   ],
+   "yuzey_bicimleri": [
+    "12-lead ECG",
+    "ECG",
+    "ECGs",
+    "electrocardiography",
+    "ECG findings",
+    "resting ECG changes",
+    "ECG changes",
+    "12lead electrocardiography",
+    "electrocardiogram",
+    "electrocardiogram (ECG) monitoring",
+    "ECG correlation"
+   ]
+  },
+  {
+   "tani_id": 25,
+   "ad_tr": "Egzersiz elektrokardiyografisi",
+   "ad_en": "Exercise ECG",
+   "tur": "EKG / ritim izlemi",
+   "kaynak_adaylar": [
+    "111604476efccc6d2a10363dc6df4a8ce08b6f29a3fcc7e0002014b040bb2a0b",
+    "8da7ee7b47992bbcce6727e4f239524d2c3262262bdd2ff1e1cf0756905d7411",
+    "e887b5fcc42597203763f46c493b0a49937cc3f1a4bf7961dca6bbd9c1eb86b8"
+   ],
+   "yuzey_bicimleri": [
+    "EXERCISE ECG",
+    "exercise ECG findings"
+   ]
+  },
+  {
+   "tani_id": 26,
+   "ad_tr": "Fraksiyonel akım rezervi",
+   "ad_en": "Fractional flow reserve",
+   "tur": "invaziv tanı işlemi",
+   "kaynak_adaylar": [
+    "28292b9a93ffb90fab7acccc6fc84ee34066e0d56692ab1c14563e3437680a6f",
+    "2a8d2b1cccc740ee1f5dff86977be26b976429e226c6e14db37819ebf20785c6",
+    "7d860cc3776d49767e1d5945885e5023c760ebd4a0cc41ce8a578f58907a19d7",
+    "7f762094e54fe9612da41ba41402ad61b83e16bee4344131f847e30e5d47fe79",
+    "81610d27ed676a631fffdfa6ea68555960f403571ef50f19d302848984e3db00",
+    "90a9ec20aded078474523ac937a1d8978a6e99f83ce8465b0ffe2e3d36bd202b",
+    "cc5220bcb889821813413df22beef963ce61144058a10184e43fd0f75ff3f235",
+    "ddf4888ba60b7136cc69f2fc0fcd5522ff6a61f2f656b0499f620864c1a706ab",
+    "dfec608d08e0f29e33302c57e52a45912da2ab43f0646aeb54ff6851bb35c5c1",
+    "ef9082ee4b2710ee83655e07a3d716079f2c7f94d4fe5668871d6ca7b4407b68"
+   ],
+   "yuzey_bicimleri": [
+    "FFR",
+    "FFR and similar indexes",
+    "FFR assessment"
+   ]
+  },
+  {
+   "tani_id": 27,
+   "ad_tr": "Fraksiyonel akım rezervi >0,80",
+   "ad_en": "Fractional flow reserve >0.80",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "76cb4071f2b06f342a2458cc15ae1f7a75b235ac8258864f87c62d905fe30aca"
+   ],
+   "yuzey_bicimleri": [
+    "FFR > 0.80"
+   ]
+  },
+  {
+   "tani_id": 28,
+   "ad_tr": "Bilgisayarlı tomografi kaynaklı fraksiyonel akım rezervi",
+   "ad_en": "CT-derived fractional flow reserve",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "c8519f04fbb12b47d07a6e1d98e3f08b1d20f116ed000ce227f3231799f759a3",
+    "e64a24c28c77946eb4f021e318f9bdb9a5a49aa9aec6f6a58fe50cc4f0ac373b"
+   ],
+   "yuzey_bicimleri": [
+    "FFR-CT",
+    "CT-FFR"
+   ]
+  },
+  {
+   "tani_id": 29,
+   "ad_tr": "Glomerüler filtrasyon hızı <30 mL/dk",
+   "ad_en": "Glomerular filtration rate <30 mL/min",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "c5022624b769fb16033c0fa2fc44e45681b8a743ddf8e550cee646cf6ade6627"
+   ],
+   "yuzey_bicimleri": [
+    "glomerular filtration rate <30 mL/min"
+   ]
+  },
+  {
+   "tani_id": 30,
+   "ad_tr": "Hibrit PET/BT anjiyografi görüntülemesi",
+   "ad_en": "Hybrid PET/CTTA imaging",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "f854c887fbaa6f867f6a14ba85aee3bcb4c1e3557b3bfc7337ca24b2848e0b81"
+   ],
+   "yuzey_bicimleri": [
+    "Hybrid PET/CTTA imaging"
+   ]
+  },
+  {
+   "tani_id": 31,
+   "ad_tr": "İmplante edilebilir loop kaydedici",
+   "ad_en": "Implantable loop recorder",
+   "tur": "EKG / ritim izlemi",
+   "kaynak_adaylar": [
+    "7bdc19ef84a34628286a7f252c2e17536b427a4dfe6d2bb0f43cec4a85ab4102",
+    "b54ec849ac9271a8385503b963ffeefd929c3b40143c2a9283dd6691d7073337"
+   ],
+   "yuzey_bicimleri": [
+    "ILR",
+    "implantable loop recorder",
+    "implantable monitor"
+   ]
+  },
+  {
+   "tani_id": 32,
+   "ad_tr": "İç karotis arter tepe sistolik hızı ≥230 cm/s",
+   "ad_en": "Internal carotid artery PSV ≥230 cm/s",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "4220183c5de8942f34e764ef665d18c1b8b40470c78da24806c214ff591c818b"
+   ],
+   "yuzey_bicimleri": [
+    "internal carotid artery PSV of ≥ 230 cm/s",
+    "peak systolic velocity (PSV)"
+   ]
+  },
+  {
+   "tani_id": 33,
+   "ad_tr": "İntrakoroner görüntüleme",
+   "ad_en": "Intracoronary imaging",
+   "tur": "invaziv tanı işlemi",
+   "kaynak_adaylar": [
+    "045dee5f9f0d69684ba8a75a2ac6afc49cd8b1e546d93703041857a2381661a0",
+    "4e4b0ca3f90ca2d69feba17f97967c15d8d5839e1f11108eafdcde2d1091643c"
+   ],
+   "yuzey_bicimleri": [
+    "intracoronary imaging"
+   ]
+  },
+  {
+   "tani_id": 34,
+   "ad_tr": "Belirgin P dalgaları olmaksızın düzensiz atriyal aktivite (fibrilasyon dalgaları)",
+   "ad_en": "Irregular atrial activity (fibrillatory waves) without discrete P waves",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "9fbf844168ea0705c8596c461ad85830305f959836b883b6ff0a7d4b4f4339c7"
+   ],
+   "yuzey_bicimleri": [
+    "irregular atrial activity (fibrillatory waves) without discrete P waves"
+   ]
+  },
+  {
+   "tani_id": 35,
+   "ad_tr": "Ritim şeridinde 30 saniyeden uzun süren atak",
+   "ad_en": "Episode lasting >30 seconds on rhythm strip",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "be9c618b769823774494e196f7ad02b3413a3302131dc193c126caaa29d1324c"
+   ],
+   "yuzey_bicimleri": [
+    "lasting for longer than 30 seconds on rhythm strip"
+   ]
+  },
+  {
+   "tani_id": 36,
+   "ad_tr": "LDL kolesterol >130 mg/dL",
+   "ad_en": "LDL cholesterol >130 mg/dL",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "443115b998ea6182363aed08e79ce5ec4050fa12c980e1cd5912e1aad661ec3f"
+   ],
+   "yuzey_bicimleri": [
+    "ligh densisity lipoproteine value was determined to be higher than 130 mg/dL",
+    "hypercholesterolemia"
+   ]
+  },
+  {
+   "tani_id": 37,
+   "ad_tr": "Lipit profili",
+   "ad_en": "Lipid panel",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "d66c05f41d91516e389ee265cfeea9db435926a3f166fdaaa541b3feaf40f783"
+   ],
+   "yuzey_bicimleri": [
+    "Lipid panel"
+   ]
+  },
+  {
+   "tani_id": 38,
+   "ad_tr": "Modifiye Simpson yöntemi",
+   "ad_en": "Modified Simpson's method",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "4515c735c240bd07016e5f1c8b9fbbee2694b6919cdea0a157c0371dbf9edce2",
+    "c41fd19e2f6bdfaca9fc70f9a121024d5ea4cdbea52f08d2bed0ed70e13bf33d"
+   ],
+   "yuzey_bicimleri": [
+    "modified Simpsons method"
+   ]
+  },
+  {
+   "tani_id": 39,
+   "ad_tr": "SPECT ile miyokart perfüzyon görüntülemesi",
+   "ad_en": "Myocardial perfusion imaging with SPECT",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "d5411174a3db65237b1783c6fa905ce91813b79233baefd88af59ffe0cbd1cb0"
+   ],
+   "yuzey_bicimleri": [
+    "Myocardial perfusion imaging with SPECT",
+    "nuclear imaging",
+    "single photon emission computed tomography (SPECT) imaging",
+    "SPECT",
+    "single-photon-emission computed tomography (SPECT)"
+   ]
+  },
+  {
+   "tani_id": 40,
+   "ad_tr": "Optik koherens tomografi",
+   "ad_en": "Optical coherence tomography",
+   "tur": "invaziv tanı işlemi",
+   "kaynak_adaylar": [
+    "2409860ba54a694c82302ef0b3f8d74718939644f50de620a7d30a075298bd5b",
+    "32bd3f8a1e727b5b27c9ec0d42c46bce6deeef4bdc6cc1382282a34ff91980cc",
+    "679dcd7d5bbe38d28322cd911bd98a3cfd5a4da2cdba74435e101be8f0642369"
+   ],
+   "yuzey_bicimleri": [
+    "OCT",
+    "optical coherence tomography"
+   ]
+  },
+  {
+   "tani_id": 41,
+   "ad_tr": "Paroksismal atriyal fibrilasyon",
+   "ad_en": "Paroxysmal AF",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "2e5ceb83a94d5547555ee1f55036d62047615c653a17a6c3bf6398e3b3e022cb",
+    "badf57d476f6aff829ae8245431465f0f4aa3ee24f8925137fc803b8281f2b11"
+   ],
+   "yuzey_bicimleri": [
+    "paroxysmal",
+    "3a, paroxysmal"
+   ]
+  },
+  {
+   "tani_id": 42,
+   "ad_tr": "Perfüzyon koroner bilgisayarlı tomografi anjiyografisi",
+   "ad_en": "Perfusion CCTA",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "f6a0349e76e0364939f113b4f69c74ae9c7034d46d74b37603238258efc0579f"
+   ],
+   "yuzey_bicimleri": [
+    "perfusion CCTA",
+    "CT-MPI",
+    "CCTA perfusion"
+   ]
+  },
+  {
+   "tani_id": 43,
+   "ad_tr": "Perfüzyon kardiyak manyetik rezonans görüntüleme",
+   "ad_en": "Perfusion CMR",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "6330a89f12daf1a339aa67cd74891a1dbc753fad536fbcda7113f1933579b79c"
+   ],
+   "yuzey_bicimleri": [
+    "perfusion CMR"
+   ]
+  },
+  {
+   "tani_id": 44,
+   "ad_tr": "Persistan atriyal fibrilasyon",
+   "ad_en": "Persistent AF",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "64641ab5dfd26703e8e53c0b1503088e3c5b70c7324fb27a5cccb9580f4e5e0f",
+    "bd4bdd49f4537f415e94c613aa3cd1784535fd5d52491ea8eafd65c135161855",
+    "c7b1f365044f7e8824ab4faf2e13dbc748e826c5d04e722ebf43eec790c38b98",
+    "ebcba516d539801123eaed3663cd1fda6d90046b83cc6c8c21b17624105f80b9"
+   ],
+   "yuzey_bicimleri": [
+    "persistent",
+    "persistent AF",
+    "3C, persistent AF",
+    "Persistent AF >6 mo"
+   ]
+  },
+  {
+   "tani_id": 45,
+   "ad_tr": "Koroner fizyoloji testleri",
+   "ad_en": "Coronary physiology tests",
+   "tur": "invaziv tanı işlemi",
+   "kaynak_adaylar": [
+    "4166cbf69ae0539893d80d9579396005d444abf7e61b5d39bba8a9b2727b702d"
+   ],
+   "yuzey_bicimleri": [
+    "physiology tests"
+   ]
+  },
+  {
+   "tani_id": 46,
+   "ad_tr": "Pozitron emisyon tomografisi",
+   "ad_en": "Positron emission tomography",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "1ec3fd44915e47ee3081aa62272eed2c7ad399eb399a5a53198b5cc7a51e68e2",
+    "85c12227f0d18120ce6934208f293876b68c4b6253dd16825b1b8fb0647b500d",
+    "881dbf12a976563301ecf91630521b5c6f262e9136ef3d7205ab557632b638ab",
+    "966480b6db12faca77567a897e282c717aaeaa255aec83e8942b450ac4eacfd1",
+    "d32b592da4c543dd37526e313cdff92ac98c665b75cf15c707278ddd37c7e11a",
+    "ed616c69812c754e535bef3a3ef0635959baf5855b90cb70943cbe456aeefd15",
+    "fe8aeffed3076c8bfed8156d8a6bf77ad54f8279896b1573a32f51b8e9be277f"
+   ],
+   "yuzey_bicimleri": [
+    "PET"
+   ]
+  },
+  {
+   "tani_id": 47,
+   "ad_tr": "Ritim şeridi",
+   "ad_en": "Rhythm strip",
+   "tur": "EKG / ritim izlemi",
+   "kaynak_adaylar": [
+    "0649116a0b98c3c793b1d53493eb04ea5a73110ccae02ecc047d4037a997549b"
+   ],
+   "yuzey_bicimleri": [
+    "rhythm strip"
+   ]
+  },
+  {
+   "tani_id": 48,
+   "ad_tr": "Benek izleme ekokardiyografisi",
+   "ad_en": "Speckle-tracking echocardiography",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "408e41f941f6c7992b42270f01789504db60527cba746ee2b1d7f74648071d32",
+    "5aa145bb373b4be742269dbea9b70e5da00f95bb0fa97d49f13b7d95fa110fec",
+    "8129cd139138a7bb8f5b871484cdd0ab4f4b6d35c52b3b31d32a6ec70a76f4f5"
+   ],
+   "yuzey_bicimleri": [
+    "STE",
+    "speckle-tracking echocardiography"
+   ]
+  },
+  {
+   "tani_id": 49,
+   "ad_tr": "Atriyal fibrilasyon evre 1 (risk altında)",
+   "ad_en": "AF stage 1 (at risk)",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "00b49576083bbec081e84e98ab0958816b03a288fbce92d6a8fa104812126270",
+    "a9fdfd557bab851340751ffdfbd077a3855306dab59231c9f543dcf170a11b87"
+   ],
+   "yuzey_bicimleri": [
+    "stage 1 at risk for AF",
+    "stage 1, at risk",
+    "stage 1"
+   ]
+  },
+  {
+   "tani_id": 50,
+   "ad_tr": "Atriyal fibrilasyon evre 2 (AF öncesi)",
+   "ad_en": "AF stage 2 (pre-AF)",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "8808579a4e891fc05f90a50198c676d1c072866554cd9c727d62790a30d988de",
+    "ed06f1a7582a49b87d88afbf2cf1333aea331c153e72ff2a5274c294904e8990"
+   ],
+   "yuzey_bicimleri": [
+    "Stage 2, pre-AF",
+    "preAF",
+    "stage 2, preAF",
+    "stage 2"
+   ]
+  },
+  {
+   "tani_id": 51,
+   "ad_tr": "Atriyal fibrilasyon evre 3",
+   "ad_en": "AF stage 3",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "419268d5a9444c217326d0066fa9d353cfa656644511992eb080e0580c1be630"
+   ],
+   "yuzey_bicimleri": [
+    "Stage 3 AF",
+    "stage 3"
+   ]
+  },
+  {
+   "tani_id": 52,
+   "ad_tr": "Atriyal fibrilasyon evre 4 (kalıcı atriyal fibrilasyon)",
+   "ad_en": "AF stage 4 (permanent AF)",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "67e5891b88d411a96e595b1e284037944a7c830fa5cbec82bb5cff0bd6fd7e43",
+    "c58b041bdb979275fd57691ad7fb7bab44ba20285dc6a09c271af8ec359b24ad"
+   ],
+   "yuzey_bicimleri": [
+    "stage 4 AF",
+    "stage 4, permanent AF",
+    "stage 4"
+   ]
+  },
+  {
+   "tani_id": 53,
+   "ad_tr": "Stres kardiyak manyetik rezonans görüntüleme",
+   "ad_en": "Stress cardiac magnetic resonance",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "6b604b673d2ffdee16aae91d098f5d538e08abbbd449e2e8f4a6a233b3d75c3e",
+    "b3b51f9dee23d7cd3203f88740761d8630d6128e93a4cddd01bf1afc3a0710af",
+    "b772437c715b76fb14a63016cbf0c7828d9ee45e9b564990182867668b36c82a",
+    "ce44d9936886cb6da35ca2b560ee895f8fbd840965abbaf90ea7a04868fddd95",
+    "e5934ec9589d2630e1900743da0a5fd14c8bf2ed79b4c630dc56020a7837c6c1",
+    "f000cb2e0805a72b108404cf84c75b8f4ebeab5cdf6c125a24533220ccb50660",
+    "fe94dddea913be4b171f4fc7c38c265e07aff374bde2f96d3a223bf9642339ce"
+   ],
+   "yuzey_bicimleri": [
+    "CMR STRESS",
+    "Stress-CMR"
+   ]
+  },
+  {
+   "tani_id": 54,
+   "ad_tr": "Stres ekokardiyografi",
+   "ad_en": "Stress echocardiography",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "16f98a1884d62d1bb6a3cc2548b0b58ab3b8b17dd3d40fcbb58738f50c54b875",
+    "81a7938c1eec670c99ed6314f11ac302c0859afe39ed90298fae08af9a4c1354",
+    "b0d1e1bd13b570d9a9b32626fea0ae828b369278b27f57741c28e3496316a06e",
+    "ba319f07f55a3a600c0c1eb16a459ebb819d6bf9992029f645b49c752b215fad",
+    "bfa95b291a3dddffefc2d020cf4568727fe8ef6772bccedbe5fe38790350581f",
+    "fcb75bd245c3321dbdf201a1780df91ff061ca98fbee6a081eefaa35228d2f96",
+    "fdcf2c8c635a1dfe0bb2d9c37f055083edb37ce33cfa6a1d49877d6e68264e96"
+   ],
+   "yuzey_bicimleri": [
+    "ECHO STRESS",
+    "SE"
+   ]
+  },
+  {
+   "tani_id": 55,
+   "ad_tr": "Efor testi",
+   "ad_en": "Stress test",
+   "tur": "diğer",
+   "kaynak_adaylar": [
+    "4e35641339ee139ed09174ad8481a30bbf12741c4d7a09073c792621d54ad107",
+    "69dcfc5ccff260ebd53eec17a5a6a4cf41300b9bdc75d799662dd2c099d12c30",
+    "8af96101c801b2890b6738d977c3e0144b607be604e9f9902b1cc021ebe8578d"
+   ],
+   "yuzey_bicimleri": [
+    "stress test",
+    "stress-testing",
+    "non-invasive stress imaging test",
+    "cardiac stress testing"
+   ]
+  },
+  {
+   "tani_id": 56,
+   "ad_tr": "Transtorasik ekokardiyografi",
+   "ad_en": "Transthoracic echocardiography",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "b181e3d0ed4e77ed57e9000917a6c7566c341bf6ab908411aa94abdef4dff454",
+    "cae1253432c5cbcd0c8e8156d17dcaa6da77f5d9d8fbce5a4b28419318b22e51"
+   ],
+   "yuzey_bicimleri": [
+    "transthoracic color doppler cardiac ultrasound",
+    "transthoracic echocardiogram"
+   ]
+  },
+  {
+   "tani_id": 57,
+   "ad_tr": "Ultrasonografi",
+   "ad_en": "Ultrasound",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "1c6c53f6e648db07ab985e43b5c70e485aad4294b33893842072c555d500ac98",
+    "29376f1d36a2f2aa00ff615b46cc72b4fd1d075671c283d4b081d471156ea6d9",
+    "5161f7a5c94c358a3a42449e15cc99eeedad6aa54bf2c49e8c6d5ac9c6da0fd0",
+    "dbeaf244af12c98b5771ae0343865beff9f7bb65278e5f8525fc2efdfae369e8"
+   ],
+   "yuzey_bicimleri": [
+    "ultrasound",
+    "high-resolution ultrasound device"
+   ]
+  },
+  {
+   "tani_id": 58,
+   "ad_tr": "Giyilebilir cihazlar",
+   "ad_en": "Wearable devices",
+   "tur": "EKG / ritim izlemi",
+   "kaynak_adaylar": [
+    "2cc4af2a59c11be69c90904aeeb536a8aa653b333af53fb8254c8658d05056b7",
+    "cbe15d86c1b768d4a9cc57d7b60ed7e7a2cea902e73234fd623e587e7a6a1d29"
+   ],
+   "yuzey_bicimleri": [
+    "wearable devices",
+    "wearable monitor",
+    "consumer wearable devices (eg, smartwatches)"
+   ]
+  },
+  {
+   "tani_id": 59,
+   "ad_en": "AF stage 3d",
+   "ad_tr": "Atriyal fibrilasyon evre 3d",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "101f7a75635ad1c9b9a8c93d617f7063d14024b2e62ff10252bdc23fc385b560"
+   ],
+   "yuzey_bicimleri": [
+    "3d, in which AF was treated successfully with catheter ablation",
+    "3d"
+   ]
+  },
+  {
+   "tani_id": 60,
+   "ad_en": "Carotid artery stenosis ≥70%",
+   "ad_tr": "Karotis arter darlığı ≥%70",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "2d137e0f34302adba1fbf5d9589ddb481c4fb7bc849ecdd245592d0795c3a695"
+   ],
+   "yuzey_bicimleri": [
+    "≥ 70% CAS",
+    "Stenosis of ≥ 70%"
+   ]
+  },
+  {
+   "tani_id": 61,
+   "ad_en": "Complete blood count",
+   "ad_tr": "Tam kan sayımı",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "9c16c26fc4503af79277dfdfeb6c2a2a2c8254d2e0c1adde7c18a85078a62431"
+   ],
+   "yuzey_bicimleri": [
+    "complete blood count"
+   ]
+  },
+  {
+   "tani_id": 62,
+   "ad_en": "Coronary flow reserve",
+   "ad_tr": "Koroner akım rezervi",
+   "tur": "invaziv tanı işlemi",
+   "kaynak_adaylar": [
+    "6728654f91ac6461f2515d87919ecee6b60cec77d62a6b7688bcbc6a60336408"
+   ],
+   "yuzey_bicimleri": [
+    "coronary flow reserve (CFR)",
+    "coronary flow velocity reserve in the left anterior descending coronary artery (CFVR-LAD)"
+   ]
+  },
+  {
+   "tani_id": 63,
+   "ad_en": "Diabetes mellitus study definition",
+   "ad_tr": "Çalışmanın diabetes mellitus tanımı",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "24c4942d32dc6848083d60084ed4a53ba8d1c704eb3fb0e777e8bc2278196224"
+   ],
+   "yuzey_bicimleri": [
+    "fasting serum glucose value ≥ 126 mg/dL, HbA1c ≥ 6.5%, or using DM medication",
+    "DM"
+   ]
+  },
+  {
+   "tani_id": 64,
+   "ad_en": "Eosinophil-to-lymphocyte ratio",
+   "ad_tr": "Eozinofil-lenfosit oranı",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "1141887571fb50339b41c82921bd78904e43adb021efcd7f73583faf65957e53"
+   ],
+   "yuzey_bicimleri": [
+    "eosinophil-to-lymphocyte ratio",
+    "ELR",
+    "ELR ≤ 0.112",
+    "ELR >0.112"
+   ]
+  },
+  {
+   "tani_id": 65,
+   "ad_en": "Index of microvascular resistance",
+   "ad_tr": "Mikrovasküler direnç indeksi",
+   "tur": "invaziv tanı işlemi",
+   "kaynak_adaylar": [
+    "fbc7549db024df7680f0188cc5d4c7a62c0c7e7016e28e04531eebc82df2f66f"
+   ],
+   "yuzey_bicimleri": [
+    "index of microvascular resistance (IMR)"
+   ]
+  },
+  {
+   "tani_id": 66,
+   "ad_en": "Mitral valve gradient <5 mmHg",
+   "ad_tr": "Mitral kapak gradyanı <5 mmHg",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "19dc6da3d3f0d4a7c0f8dcab7c5228f0d81a7cf32f06f6c791b242edf3553417"
+   ],
+   "yuzey_bicimleri": [
+    "mitral valve gradient  <5 mmHg",
+    "mild mitral stenosis"
+   ]
+  },
+  {
+   "tani_id": 67,
+   "ad_en": "Platelet-to-lymphocyte ratio",
+   "ad_tr": "Trombosit-lenfosit oranı",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "5e2f19e9d37c217874a0118ca98544a203f70fc2a84709f2e76ebdfd0c0d88bb"
+   ],
+   "yuzey_bicimleri": [
+    "platelet-to-lymphocyte ratio",
+    "PLR"
+   ]
+  },
+  {
+   "tani_id": 68,
+   "ad_en": "Rise or fall in troponin",
+   "ad_tr": "Troponin değerinde artış veya azalış",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "3fdb690aa20be4df2f14d85db45d408e247ce5484ab141ec7777bc30c0e30492"
+   ],
+   "yuzey_bicimleri": [
+    "increase or decrease in the troponin value",
+    "an increase or decrease in the troponin value",
+    "a change of >20% in the HS troponin value"
+   ]
+  },
+  {
+   "tani_id": 69,
+   "ad_en": "Serial troponin measurement",
+   "ad_tr": "Seri troponin ölçümü",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "7d778da3ba26b6ea4ae744f18e4459fc6cadaee3d523717c42f4bf4045b0456a"
+   ],
+   "yuzey_bicimleri": [
+    "Blood was drawn 3 times for troponin value",
+    "arrival and 3rd hour troponin value",
+    "serial measurements",
+    "troponin measurement intervals",
+    "second troponin sample"
+   ]
+  },
+  {
+   "tani_id": 70,
+   "ad_en": "Stress coronary computed tomography angiography",
+   "ad_tr": "Stres koroner bilgisayarlı tomografi anjiyografisi",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "5d3bb2d7196b6843c1d7bd5b72f19df44bf4633a83e6edf9077a5e30bdb93505"
+   ],
+   "yuzey_bicimleri": [
+    "stress CCTA"
+   ]
+  },
+  {
+   "tani_id": 71,
+   "ad_tr": "Delta yüksek duyarlıklı troponin I",
+   "ad_en": "Delta hs-troponin I",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "0335744f6a6c081eb327839b4aa133b840fcbf5b0b47e612c0ef0e9225cd1c30",
+    "0ab01b3e21d81073ae978b182e9ad6ad6d83232fe63cd08fda68580b9b10da2e",
+    "211a9fcfbc9c8230efa240e1722db5eb6516ad60fedd1756466ffdae1ef1c99b",
+    "26e6e65b3db7918f1e0f2154d5717742e5550b6282ebbc4bb3d77b70dd301768",
+    "3d2f321aacc8dd9778d50a919cb7270183c8a962be270e7e966f84c5ac826747",
+    "5db96839a920c5e16856d867602cdde2fac4703add2008a073d039dadf2cdbb6",
+    "62d6ad76264d95fc3206bf7949c9536127c09dfc3df18960857e4b33e5b5b913",
+    "95412a178476c0483c62b37bdcc825f1753a910cac6716bccd7ab03ab1364964",
+    "9841af41145209311a7a74905176ac49e51df54b84057abdca69a9305cffb809",
+    "a1227e43a5ca95fdf9e11413c2bc91d37762dc6b43bd23230f0634227e9c2bf4",
+    "a90cbd5c8a3888ced2e872994a00db53528c86b2ce6380194e55c6f83a8e4b01",
+    "b498a2d94e7ccea5e8343452ab9039aade016b120597d0543e4e336ceb50d76c",
+    "cb92a1122b96926847678bdeb3cb8d4300de8a50e230797071386b2255b76745",
+    "d798fcebee047d0d2d30a794db309ecbe29c3c9b43641e0fe751fe6ede1f0d8a",
+    "d7c92e33e80b3cd8c65725457f26865d68c73e585ff5517a3c39509b4b39f8ae",
+    "da97a174ae5644aaad7dcd5245c07f8f9e0806b9200e5148cc8136886fa2f19d",
+    "f5db2d49b8ac419d891f8085e6e84bd92dc983522fc99e6c1fb089967a311df6",
+    "f7090940e87a94f873705e4a4320caf37c98e74a769711866255aa93415d675f",
+    "f84c2a0649d3077be0adc64e34bf257e48a2a47a7329d3408f8645c9b6a50bf4"
+   ],
+   "yuzey_bicimleri": [
+    "change of HS Troponin-I",
+    "delta HS troponin I (0h-1h)",
+    "delta HS troponin I (0h-3h)",
+    "delta HS troponin I (1h-3h)",
+    "delta HS troponin I levels",
+    "delta HS troponin I >20%",
+    "delta HS troponin I",
+    "change in delta HS troponin I levels",
+    "1 hour delta troponin levels",
+    "percentage change in HS troponin I at the 1st hour",
+    "percentage change at the 3rd hour",
+    "delta HS troponin I (0-1h)",
+    "delta HS troponin I (0-3h)",
+    "delta HS troponin I (1-3h)",
+    "delta HS troponin I 0-1h",
+    "delta HS troponin I 0-3h"
+   ]
+  },
+  {
+   "tani_id": 72,
+   "ad_tr": "Uzun süreli persistan AF",
+   "ad_en": "Long-standing persistent AF",
+   "tur": "tanı ölçütü / eşik",
+   "kaynak_adaylar": [
+    "35ce6d38a95c7c1a2815dfe8bbb114e1080890c1cf31423f2224e074bd33ab04",
+    "3979479bea6e8c5df1418dcdcf608f2b4aaf9241bb64c5e37ee6054288f8419f"
+   ],
+   "yuzey_bicimleri": [
+    "longstanding persistent",
+    "3C, long-standing persistent AF"
+   ]
+  },
+  {
+   "tani_id": 73,
+   "ad_tr": "Atriyal yüksek hızlı epizodlar",
+   "ad_en": "Atrial high-rate episodes",
+   "tur": "EKG / ritim izlemi",
+   "kaynak_adaylar": [
+    "8dbe5cf8d6bf5a81633fc6b32b1dd8ca1b2aa11ac45a41655ed17d88e7e4efc7"
+   ],
+   "yuzey_bicimleri": [
+    "AHREs"
+   ]
+  },
+  {
+   "tani_id": 74,
+   "ad_tr": "Apolipoprotein B",
+   "ad_en": "Apolipoprotein B",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "982ec314bac8b626a10a43e114a5ef85fb1840b5e15efea5f059236db335776a"
+   ],
+   "yuzey_bicimleri": [
+    "Apolipoprotein-B (ApoB)"
+   ]
+  },
+  {
+   "tani_id": 75,
+   "ad_tr": "Karotis manyetik rezonans görüntüleme",
+   "ad_en": "Carotid magnetic resonance imaging",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "ba2ec17d628d15dec072304db52de14280f4a8b7ac28a68815a040f51362b320"
+   ],
+   "yuzey_bicimleri": [
+    "carotid magnetic resonance"
+   ]
+  },
+  {
+   "tani_id": 76,
+   "ad_tr": "CHA2DS2-VASc skoru",
+   "ad_en": "CHA2DS2-VASc score",
+   "tur": "risk / prognoz skoru",
+   "kaynak_adaylar": [
+    "49b96dcf8911508cfa1735ff33a7b2514c733c54e579b8c55146f9744d500651",
+    "83675258a0b7f9feb3fadf3ac7ba69644417e9291968114ec3116829d46eb8a5"
+   ],
+   "yuzey_bicimleri": [
+    "CHA2DS2-VASc ≥2",
+    "CHA2DS2-VASc score"
+   ]
+  },
+  {
+   "tani_id": 77,
+   "ad_tr": "Femoral ultrasonografi",
+   "ad_en": "Femoral ultrasound",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "6a7438bf9eae93c656de4124f9bd521dadd935f7f0ff5c3f7c396b1f7aecf581"
+   ],
+   "yuzey_bicimleri": [
+    "femoral ultrasound [US]"
+   ]
+  },
+  {
+   "tani_id": 78,
+   "ad_tr": "Framingham risk skoru",
+   "ad_en": "Framingham Risk Score",
+   "tur": "risk / prognoz skoru",
+   "kaynak_adaylar": [
+    "e62dfde269530dc0398a4a5a52c83d62c635e87e77cae416eef1db5e6f50192e"
+   ],
+   "yuzey_bicimleri": [
+    "Framingham Risk Score (FRS)"
+   ]
+  },
+  {
+   "tani_id": 79,
+   "ad_tr": "HAS-BLED skoru",
+   "ad_en": "HAS-BLED score",
+   "tur": "risk / prognoz skoru",
+   "kaynak_adaylar": [
+    "1cb52239d608a05e28f6ec55bd47bb188950d566b98ba2665a163b352dbce961"
+   ],
+   "yuzey_bicimleri": [
+    "HAS-BLED"
+   ]
+  },
+  {
+   "tani_id": 80,
+   "ad_tr": "HbA1c",
+   "ad_en": "HbA1c",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "1e36dd5dcc252804129522cb23a9bfe4756c79ef9ecf5ddfbb12ad1591af167a",
+    "7fa60f44feaf7ded2529be3d1f889fe10020615dc614113009e0af6520b043b8"
+   ],
+   "yuzey_bicimleri": [
+    "HbA1c",
+    "HbA1c value"
+   ]
+  },
+  {
+   "tani_id": 81,
+   "ad_tr": "HbA1c/C-peptid oranı",
+   "ad_en": "HbA1c/C-peptide ratio",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "1f7e0a8557ea500a865b3e413ea572386f3f57721f7e8ced2c0f756530d8f8fd",
+    "2e3bad020b2f08e2fc26b0d0d9076810341604a5a54c2b992ee51c68d9011ad5",
+    "a4495eabc558ab1752c2687099679bda8485d3f0d95d53456b6b67a0a269c291",
+    "df93fcebd25b6bfdcf2568abd57799b1c1ae1a7f6c30624821c795698e42c77f",
+    "ecb4217e899d9fe87127db9b8e8268cc5b3085b2527b61b9aea12e3719f48f35"
+   ],
+   "yuzey_bicimleri": [
+    "HCR",
+    "HCR value",
+    "HCR rate"
+   ]
+  },
+  {
+   "tani_id": 82,
+   "ad_tr": "HEMORR2HAGES skoru",
+   "ad_en": "HEMORR2HAGES score",
+   "tur": "risk / prognoz skoru",
+   "kaynak_adaylar": [
+    "5c6a1b7b2ee36c148b3269046d24bb837710aa8e63f4076405051b552aa01c8e"
+   ],
+   "yuzey_bicimleri": [
+    "HEMORR2HAGES"
+   ]
+  },
+  {
+   "tani_id": 83,
+   "ad_tr": "Yüksek duyarlıklı kardiyak troponin",
+   "ad_en": "High-sensitivity cardiac troponin",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "0187134de8f80fa027aca67fc64bc2a9ba90af184cdeabd26e375ecc169cb4b3",
+    "23b0bd2e680b61f5625ad760c789f164127ac9e9b77122deafd13777250d7722",
+    "6f97728b4a9eb16fc2f06031fb5dad10335f9a2bbb3642f261e6b6722e519dc6"
+   ],
+   "yuzey_bicimleri": [
+    "high sensitive cardiac troponin (hs-cTn) levels",
+    "HS troponin I",
+    "HS troponin I level"
+   ]
+  },
+  {
+   "tani_id": 84,
+   "ad_tr": "Yüksek duyarlıklı CRP",
+   "ad_en": "High-sensitivity CRP",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "f475f5d9a08f4f51326c57901d803e47a4435bca51b2b20f4dcf9a72f3e72923"
+   ],
+   "yuzey_bicimleri": [
+    "high-sensitivity CRP (HsCRP)"
+   ]
+  },
+  {
+   "tani_id": 85,
+   "ad_tr": "İnterlökin-6",
+   "ad_en": "Interleukin-6",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "dd23a5d24d0c91cf5757c8cab507714c566c493033c57fc3dae2fc62575811f4"
+   ],
+   "yuzey_bicimleri": [
+    "Interleukin-6 (IL-6)"
+   ]
+  },
+  {
+   "tani_id": 86,
+   "ad_tr": "Lipoprotein(a)",
+   "ad_en": "Lipoprotein(a)",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "28542f582bfd0b27e15713ca43bad1458504b0bf6333ad3ef9ade06d63b327cc"
+   ],
+   "yuzey_bicimleri": [
+    "Lipoprotein(a) (Lpa)"
+   ]
+  },
+  {
+   "tani_id": 87,
+   "ad_tr": "Metabolik panel",
+   "ad_en": "Metabolic panel",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "cd8e294ccee08e167985cc580e631f8eacefb3f1946d564011675e53a8e65d66"
+   ],
+   "yuzey_bicimleri": [
+    "metabolic panel"
+   ]
+  },
+  {
+   "tani_id": 88,
+   "ad_tr": "Nötrofil yüzdesi",
+   "ad_en": "Neutrophil percentage",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "418fc47cb4a030454aaa80b643d890da01b849aade7e6065e5728309e8dcf231"
+   ],
+   "yuzey_bicimleri": [
+    "Neu%"
+   ]
+  },
+  {
+   "tani_id": 89,
+   "ad_tr": "Test öncesi olasılık",
+   "ad_en": "Pre-test probability",
+   "tur": "risk / prognoz skoru",
+   "kaynak_adaylar": [
+    "47ee351e87707cdfddcfacd5b48b70a6bb75c2f0eaf1ea5b7f4c756c265267ea",
+    "ff489b7b78cf782b7c07ed4093ce21ff24b775a235e3181d0c2f8bb2bbb555c0"
+   ],
+   "yuzey_bicimleri": [
+    "pre-test probability and clinical likelihood of CAD",
+    "pre-test probability (PTP) of obstructive CAD"
+   ]
+  },
+  {
+   "tani_id": 90,
+   "ad_tr": "SCORE2",
+   "ad_en": "SCORE2",
+   "tur": "risk / prognoz skoru",
+   "kaynak_adaylar": [
+    "0907c1e4141a6318cc314095957e5d8283a2a990217559669ec75a9697e8651e",
+    "a37caed8dea5e25c1977396546851c54c4c0992cb1fdcefd861cdc7b591bc362"
+   ],
+   "yuzey_bicimleri": [
+    "The Systematic Coronary Risk Evaluation 2 (SCORE2)",
+    "SCORE2–Older Persons (SCORE2-OP)"
+   ]
+  },
+  {
+   "tani_id": 91,
+   "ad_tr": "SYNTAX skoru",
+   "ad_en": "SYNTAX score",
+   "tur": "risk / prognoz skoru",
+   "kaynak_adaylar": [
+    "6b1e16d3b6914f257169d41df1ded92f2e9759786d21a940646906555cd74e93",
+    "71f9b0b85fa7d7165234734fa98b1823bf196f838cf9fa17f35a5837fb2d9f5f",
+    "bd78e0806d94b1529bbcb0c89ad2d6ec31c4a3afd08728b321149b3eb51b3d4d"
+   ],
+   "yuzey_bicimleri": [
+    "SYNTAX score",
+    "SYNTAX score II"
+   ]
+  },
+  {
+   "tani_id": 92,
+   "ad_tr": "Tiroid fonksiyon testleri",
+   "ad_en": "Thyroid function tests",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "57a11dbc4675a3c4f81efbce4a9434ca176f19e814cafb44d1f74076f96a9b46"
+   ],
+   "yuzey_bicimleri": [
+    "thyroid function"
+   ]
+  },
+  {
+   "tani_id": 93,
+   "ad_tr": "Transözofageal ekokardiyografi",
+   "ad_en": "Transesophageal echocardiography",
+   "tur": "görüntüleme",
+   "kaynak_adaylar": [
+    "5757eb12bb96c8980187780220dc730acf4bf193d6061e0c4c382eae7647fda9"
+   ],
+   "yuzey_bicimleri": [
+    "transesophageal echocardiogram"
+   ]
+  },
+  {
+   "tani_id": 94,
+   "ad_tr": "Kardiyak troponin",
+   "ad_en": "Cardiac troponin",
+   "tur": "laboratuvar / biyobelirteç",
+   "kaynak_adaylar": [
+    "21a4c4641c9f07d14a6a6483658a421266b986b71094a58bdd3184d3e1852f78",
+    "245b0a040684074270a1c4526aed799ed5901accec9a5666fbe5445c571f1f7f",
+    "5bc8a2f981e13dcd0572440527a94e28b7c378ad8533407c5c72fb1ef39a0838",
+    "aa5a1668f021c3dd8aff6b5ba5a7b0ce590820eaf83cfc382d0e3f77bb4efaf6"
+   ],
+   "yuzey_bicimleri": [
+    "Troponin T",
+    "Troponin I",
+    "troponin value"
+   ]
+  }
+ ],
+ "tedavi": [
+  {
+   "tedavi_id": 1,
+   "ad_tr": "Alirokumab",
+   "ad_en": "Alirocumab",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "c74576bad208d3bfcfac9e2c2b989690b7bcb636fcf902349f281f988556e683",
+    "e8c3b7a64d94d28ab8c6359ad45c69f0cfe60ced0b2861482ac8946ce9f15f13"
+   ],
+   "yuzey_bicimleri": [
+    "Alirocumab",
+    "alirocumab"
+   ]
+  },
+  {
+   "tedavi_id": 2,
+   "ad_tr": "Antiinflamatuvar tedavi",
+   "ad_en": "Anti-inflammatory treatment",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "1042d1a7370160c99da28a188cb0646aa85b139b1e40d0d63feddfc7d9cd905e",
+    "d8afac136e91e49d312cdf57d3971757e26582b36305b5afe9a155a01c715ac7"
+   ],
+   "yuzey_bicimleri": [
+    "anti-inflammatory treatment",
+    "Anti-Inflammatory Drugs",
+    "anti-inflammatory therapy"
+   ]
+  },
+  {
+   "tedavi_id": 3,
+   "ad_tr": "Antiaritmik ilaçlar",
+   "ad_en": "Antiarrhythmic drugs",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "bc9918fffb9e47c67ed47b7ad405c5a4bb7b28490b70d49a497fc7196f6ddb72",
+    "f08fa64b7d37f78b1766c19936d4dc7eeb3bebdd31e135a76362e24f38b4ba5a"
+   ],
+   "yuzey_bicimleri": [
+    "AADs",
+    "antiarrhythmic drugs",
+    "daily use of AAD",
+    "daily AAD",
+    "AAD",
+    "initiation of an antiarrhythmic drug"
+   ]
+  },
+  {
+   "tedavi_id": 4,
+   "ad_tr": "Antikoagülasyon",
+   "ad_en": "Anticoagulation",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "247096865f719d54af97196f611ac6eb1da8ca0f7ad17cc2d5a5a48f0620c53c",
+    "38f762577762ac634ef1303d198dd19cc7e48ab8d94c1e51b4272612ce6b4fab",
+    "73bc4c7dc099cf1ccd933b9a39b7d3ec5171102200f6ebc9754eab3fce271a52",
+    "7df346020ede33748f3b7ee34bf32f2c7e63379674901b0d791c1d93ad0efa40",
+    "d3a16503592203ad22d09e57e3ab3d704d4294d1f8df4457a23b9dfa19ddfc19",
+    "ecf7b164dffca4691df0e34478bcf371f83c7bc0115b95094c44c3af25d076e2"
+   ],
+   "yuzey_bicimleri": [
+    "Anticoagulant medication",
+    "Anticoagulation",
+    "anticoagulant therapy",
+    "anticoagulants",
+    "anticoagulation",
+    "chronic anticoagulant therapy",
+    "therapeutic anticoagulation"
+   ]
+  },
+  {
+   "tedavi_id": 5,
+   "ad_tr": "Antiplatelet ilaçlar",
+   "ad_en": "Antiplatelet drugs",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "c8d91a87edff35d31b3d3cbb01a8cd711a0c174e816e8e163473d1d55df10376",
+    "ce1cb296b8d9c629cb67bd904a681b30b71297214a6bb01fc9d69d6d34373b3c"
+   ],
+   "yuzey_bicimleri": [
+    "antiplatelet",
+    "antiplatelet drugs"
+   ]
+  },
+  {
+   "tedavi_id": 6,
+   "ad_tr": "Apiksaban",
+   "ad_en": "Apixaban",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "7729c3f332b4036b78c4c6e6a9e29cb84fe3a3ac6cd9b7f58eb22a0a2282197e",
+    "ee1ec027a06ebff69d6bd6d26a82ec65647e65d6860e512978243a47407334f4"
+   ],
+   "yuzey_bicimleri": [
+    "Apixaban"
+   ]
+  },
+  {
+   "tedavi_id": 7,
+   "ad_tr": "Aspirin",
+   "ad_en": "Aspirin",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "3590431865fec58f63ff071df79bce06473ca4157863d63ac5895b17003cd1a3",
+    "44b45250724afd50e4328c8b885a80e0cc0e5ea2ba561be58ceda1f648ca525f",
+    "949b4dc4558bdf31fd2bdcfb663a32d2a88edb93c0b77e5dadcfe847f7ddfaa1",
+    "c5682bb7d5e6ab73c1620f4b04458084b75cdb5912b013d4afd5f81576f95106",
+    "f372ba17c1c19446f920055e53e82eb73d48f85506a214996ec9f7951ee74ed3"
+   ],
+   "yuzey_bicimleri": [
+    "Acetylsalicylic acid",
+    "Aspirin",
+    "aspirin"
+   ]
+  },
+  {
+   "tedavi_id": 8,
+   "ad_tr": "Beta blokerler",
+   "ad_en": "Beta blockers",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "8929e314d23cff1cea63ccb2d79bfbe15e0d18ad23b340b366d8e36c19d9e6b0",
+    "e7c9c193587ee17702f14e19c5c3c77e1be8112b6bc378a2fb2bd4679b7f07f0"
+   ],
+   "yuzey_bicimleri": [
+    "Beta bloker",
+    "β -blockers"
+   ]
+  },
+  {
+   "tedavi_id": 9,
+   "ad_tr": "Biyoemilebilir vasküler iskeleler",
+   "ad_en": "Bioresorbable vascular scaffolds",
+   "tur": "cihaz",
+   "kaynak_adaylar": [
+    "41418cc2143b94a06a27d44cf155f0d7ad5584b7f78805260576a34be5900924",
+    "6b1d9ebc277d5563e9b63b399d29011ed102d8c16eedeeb35386e16bdd514fa0"
+   ],
+   "yuzey_bicimleri": [
+    "BVS",
+    "Bioresorbable vascular scaffolds"
+   ]
+  },
+  {
+   "tedavi_id": 10,
+   "ad_tr": "Bivalirudin",
+   "ad_en": "Bivalirudin",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "678cc232d03e0a24b18c91b1b92a9b33e58885e0a56ff36112a6159edcbc0d54"
+   ],
+   "yuzey_bicimleri": [
+    "bivalirudin"
+   ]
+  },
+  {
+   "tedavi_id": 11,
+   "ad_tr": "Koroner arter baypas greftleme",
+   "ad_en": "Coronary artery bypass grafting",
+   "tur": "cerrahi",
+   "kaynak_adaylar": [
+    "015fdd04a9169946b568a749d002eaab16d21d9278626e1ebc2226c667bfba44",
+    "1066274973d5c555a6acca2291486077599cec4e5d56aaa16babc2c71188a030",
+    "295702c2afe7667c58cce99809bd044b3a1cdb0974465aefe2235a60098cff2c",
+    "46c8510c0b823d70fbc35f4e03c7d622b2d58f8272d75edb8923d6021ba295bf",
+    "69276ea0478d9898eaa6a4c7e1647e8da1e355e4fa93a46018d084d68e042404",
+    "83f74c1cc71545c52bf1505ceef47647a90a2b80bd984389b166084b46268a8b",
+    "8c9a2524aa4a30cbc721a2ed6e51317d763d730c30ea0bd95d02ae589cf05b3b",
+    "8f3021efc39b8e290f6b68ead08573ea0dfc26639c0743f961d462476a17bf8f",
+    "9a1b3510e483248224cc00b970be329aee2934ce287d728646ca1392fc8688c1",
+    "9d7361500f1a6d2439d2ed6cc96e5434c02af293ff4911fa87d712de628c342e"
+   ],
+   "yuzey_bicimleri": [
+    "CABG",
+    "emergency CABG",
+    "internal thoracic artery (ITA) bypass"
+   ]
+  },
+  {
+   "tedavi_id": 12,
+   "ad_tr": "Kalsiyum kanal blokerleri",
+   "ad_en": "Calcium channel blockers",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "2dc330da26486dfddf1d370e46d10f3dddd793fd03d7da32b73f8c5d274fa23e",
+    "7ab6d0d9821207549de47a113e25c92e97376c4ff93360d044cb4ef02ea2c023"
+   ],
+   "yuzey_bicimleri": [
+    "Calcium channel blokers"
+   ]
+  },
+  {
+   "tedavi_id": 13,
+   "ad_tr": "Kangrelor",
+   "ad_en": "Cangrelor",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "3e272717d45b94c9422dd6ddd4908b515c98300c45e71110e733e3bc484b2d28",
+    "8ab4f5f5fc55e0c79f6a3ded03a028432816900c5204380df3a10d731ee490f2"
+   ],
+   "yuzey_bicimleri": [
+    "cangrelor"
+   ]
+  },
+  {
+   "tedavi_id": 14,
+   "ad_tr": "Kardiyoversiyon",
+   "ad_en": "Cardioversion",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "da1c674d29ae83833f1707b04b15504e885d350efc474214d397edcf48f168b9"
+   ],
+   "yuzey_bicimleri": [
+    "cardioversion",
+    "Emergent cardioversion"
+   ]
+  },
+  {
+   "tedavi_id": 15,
+   "ad_tr": "Karotis endarterektomisi",
+   "ad_en": "Carotid endarterectomy",
+   "tur": "cerrahi",
+   "kaynak_adaylar": [
+    "47cf14aaf7c9ac39ab618a604bc3729710d420cc0d02c1e9dbac4b0ed933c6f7",
+    "d590b5fc864f143012fe80479fa6274a9cc10a535a757051877942302bea5f2e",
+    "d7abe714bbfe79d94a15d4a36b568040e4af820d48061dd6833ce7fc4aec4572",
+    "e4a044744ccb5d385a00724b22df005a71e70da93b3e194656b03696b0c582c5",
+    "e60d792462ce5e042186a4929c0dbccb851110a5aeca66678f372f96e4f9dd55"
+   ],
+   "yuzey_bicimleri": [
+    "carotid endarterectomy"
+   ]
+  },
+  {
+   "tedavi_id": 16,
+   "ad_tr": "Kateter ablasyonu",
+   "ad_en": "Catheter ablation",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "086211e6047918587e059bade7101b0e80a2eaf1f7afa533e9e8d29e31ea2fcb",
+    "0d1d1e644d2d267961cef9230df2788443ea7dffc20148e07cc9bf67ece0cb39",
+    "0f93088b79d1fab885e1aab1d773f33f9821674183a47a2261cfa30910a59202",
+    "1f4a5a03d53000d5381d9a2de30247a92e3b25a14abd8d96711883881dae0b2a",
+    "4eaa339c70eb9d8cc2b313e2299cf91497b6405c7a131a93f4b3cf852f0a7d66",
+    "868290cc833cd2dfb1b582d869e5edfc59274cd40ccd30f3a62aaa446c591c80",
+    "8c33d11a762fa9fa0388931fb5013c368e0fec08345a2673b08c02e19961dcae",
+    "bc728d26c183e27916551994d73150de14fcf33f4a075453146bff00a3c84e70",
+    "dc903b5885ff162ddb11872fd3a2de93d098bfcfd11482397ac8aec6b2db71d5"
+   ],
+   "yuzey_bicimleri": [
+    "Catheter ablation",
+    "catheter ablation",
+    "catheter ablation procedures",
+    "ablation",
+    "pulmonary vein isolation"
+   ]
+  },
+  {
+   "tedavi_id": 17,
+   "ad_tr": "Klopidogrel",
+   "ad_en": "Clopidogrel",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "f05d972ad7a3f32ddc15fc26c6e550af425a1b5954c101365928abe3ca581aa3"
+   ],
+   "yuzey_bicimleri": [
+    "clopidogrel"
+   ]
+  },
+  {
+   "tedavi_id": 18,
+   "ad_tr": "Kolşisin",
+   "ad_en": "Colchicine",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "12cc1ec655e3127e5ba378ad4d6a9a0190bc2e41455ddeb7d154158672719c66",
+    "64a8e1b35ef62ab888e0097ce10cc9e79ce85d94bc3c6a84a1da0d8df8e6bd23",
+    "65f38f3b05db42f121adabf1df6f93f7d198e2103fc9655718afcebe9181b55a",
+    "990fc4ba6e0853c647cced056fbfa6d712f33fb71ae31c464bc7aaede8fc6def",
+    "e5bca9f8d48b91ea3d0112fc11bffd9600f6491fb251c0fbdb5f2aa7ea3d42ed",
+    "ea31428b023e9fa659da7ea9e7b54c690cc32cf95579873a444d7ed4ea93403d",
+    "ebd2fc599bb6ccf7ac4b8b1d0f21c1562a9e85099a194d6ab021b37f9c569939"
+   ],
+   "yuzey_bicimleri": [
+    "Colchicine",
+    "colchicine",
+    "low-dose colchicine"
+   ]
+  },
+  {
+   "tedavi_id": 19,
+   "ad_tr": "Toplum temelli müdahale modelleri",
+   "ad_en": "Community response models",
+   "tur": "diğer",
+   "kaynak_adaylar": [
+    "d4df160f673b8474c7d451af15477dd5854cc06395485859f7812c01f24dd021",
+    "f68f91cbb769fc1800da4a82ddbcbcab1e89592fa3e0a429c262e7d137512199"
+   ],
+   "yuzey_bicimleri": [
+    "community response models",
+    "integrated community response schemes",
+    "development of community response models"
+   ]
+  },
+  {
+   "tedavi_id": 20,
+   "ad_tr": "Tam revaskülarizasyon stratejisi",
+   "ad_en": "Complete revascularization strategy",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "1960477c15cf4931c72b7eb90876153075c4ca33dc709377bfe60521405689f6",
+    "3f33a670531a3e408d5f05bcdbc2327ee64ed6ad5d5d19829e16d4ca9601ec31",
+    "8e415e4ab6b2924495a58da615f85d77fe22a2513de9561a71a312bc371dc425",
+    "a69cd7b3f92d4203db483908bf83a01dec952d692fbb794ca0dc24f9e816d755"
+   ],
+   "yuzey_bicimleri": [
+    "complete revascularization strategy",
+    "treatment of non-culprit lesions",
+    "full revascularization strategy",
+    "PCI of non-culprit lesions",
+    "PCI of all significant lesions in a single procedure",
+    "FFR-guided complete revascularization",
+    "revascularization of non-culprit lesions",
+    "a complete revascularization"
+   ]
+  },
+  {
+   "tedavi_id": 21,
+   "ad_tr": "Kapsamlı bakım",
+   "ad_en": "Comprehensive care",
+   "tur": "diğer",
+   "kaynak_adaylar": [
+    "2ce3feec2f88192ddb953fcbcd1229e9a501dbe1e560afa7ae54891f1eb9a550"
+   ],
+   "yuzey_bicimleri": [
+    "Comprehensive care",
+    "Comprehensive care addressing lifestyle and risk factor modification, AF symptoms, risk of stroke, and other associated medical conditions"
+   ]
+  },
+  {
+   "tedavi_id": 22,
+   "ad_tr": "Konservatif tedavi",
+   "ad_en": "Conservative management",
+   "tur": "diğer",
+   "kaynak_adaylar": [
+    "80f3d9f18e99b95a820497d1fb9139caf874c5d0abc8640640c2eb366edc288c"
+   ],
+   "yuzey_bicimleri": [
+    "conservative management",
+    "initial conservative strategy"
+   ]
+  },
+  {
+   "tedavi_id": 23,
+   "ad_tr": "Dabigatran",
+   "ad_en": "Dabigatran",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "0b5521f0cc16b7a07bd08e89acd2e2409445819c1ac0b720dc6cafc8d5cec757",
+    "5e298e311b1f753580a3e6c87a00d67ed6ff1ec721a984d57899c35c6278d9e1",
+    "9158a82da6b64ed8126576d6cc5b8d294e74a41dc7ff90e5cb5a0044ed8c0e67"
+   ],
+   "yuzey_bicimleri": [
+    "Dabigatran",
+    "dabigatran"
+   ]
+  },
+  {
+   "tedavi_id": 24,
+   "ad_tr": "Klopidogrel ile ikili antiplatelet tedavi",
+   "ad_en": "DAPT with clopidogrel",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "241fbba3b883b22098b588e98bfff5113f3ad4405616736a5c8500e682e2e899"
+   ],
+   "yuzey_bicimleri": [
+    "DAPT with clopidogrel"
+   ]
+  },
+  {
+   "tedavi_id": 25,
+   "ad_tr": "Dijitalis",
+   "ad_en": "Digitalis",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "a1f5149f2fff9ade7a293abf585b6e0a9c824ade22ac5bf98d55a6c15058e282"
+   ],
+   "yuzey_bicimleri": [
+    "digitalis"
+   ]
+  },
+  {
+   "tedavi_id": 26,
+   "ad_tr": "Digoksin",
+   "ad_en": "Digoxin",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "0ab3f4147f36505b5837d8d8f75241cb43951d570eee5bcc6921ee5cb05040f5"
+   ],
+   "yuzey_bicimleri": [
+    "Digoxin"
+   ]
+  },
+  {
+   "tedavi_id": 27,
+   "ad_tr": "Dihidropiridin",
+   "ad_en": "Dihydropyridine",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "171ea9ddd8c13f5b13e0aebdb7000e0bc382df71b00a9feef29e6c5f7afb072d",
+    "eaf53c84ed6a0b08a9323b2390a22f757dd2903355c6d1857b9d57f5a69e452b"
+   ],
+   "yuzey_bicimleri": [
+    "Dihydropyridine"
+   ]
+  },
+  {
+   "tedavi_id": 28,
+   "ad_tr": "Doğrudan etkili oral antikoagülanlar",
+   "ad_en": "Direct oral anticoagulants",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "ae44f0f4a309e067f1b4ca27918a8724af9fdbbe05f5c49fcfaec08f57686b37"
+   ],
+   "yuzey_bicimleri": [
+    "DOACs",
+    "new oral anti-coagulant (NOAC)"
+   ]
+  },
+  {
+   "tedavi_id": 29,
+   "ad_tr": "İlaç kaplı balon",
+   "ad_en": "Drug-coated balloon",
+   "tur": "cihaz",
+   "kaynak_adaylar": [
+    "4ed199bd3d21472de205bdf2de26b6ef17e9c3854fb11aaa5ffb17c77306017e",
+    "5fe5c37d5b031d2909d4861c3f0fb31673922307e239efdd123e41646572f501"
+   ],
+   "yuzey_bicimleri": [
+    "DCB",
+    "DCB technology",
+    "Drug-coating balloon",
+    "Drug-coating balloon (DCB) technology"
+   ]
+  },
+  {
+   "tedavi_id": 30,
+   "ad_tr": "İkili antiplatelet tedavi",
+   "ad_en": "Dual antiplatelet therapy",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "002fc3ac049474cad9d87dd09055f0ef0c0b91c51091d3dec63b25e04b49907c",
+    "8d7577afec383b9dd359f597d3798ed33b04e665d9548367dfe986a2d64182a4",
+    "b8ab7e26305e384b2aa990ed8e07af51693cf7a3b03ed5e6faf4b877072b22f3",
+    "caef50d2469a2630defad8a4688ad13260967274b6778f2c8e4c73ab08d3a9f1",
+    "d5fc19798403962943d7747a38fc30e574902b04358d0a25326fd4a3ade0fdfb"
+   ],
+   "yuzey_bicimleri": [
+    "DAPT",
+    "DAPT regimen",
+    "DAPT strategy",
+    "dual antiplatelet therapy",
+    "DAPT regimen consisting of a potent P2Y12 receptor inhibitor and aspirin",
+    "long-term DAPT"
+   ]
+  },
+  {
+   "tedavi_id": 31,
+   "ad_tr": "İkili antitrombotik tedavi",
+   "ad_en": "Dual antithrombotic therapy",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "27307afbf5108a94392dbc3ace13985bc27d79a57a1884b9fe6c2ff04f8119aa",
+    "64e32ad8fd0a635991c229dc4784e1e94594b942306f753c889632e7bb537f92"
+   ],
+   "yuzey_bicimleri": [
+    "DAT",
+    "Dual Antithrombotic Therapy",
+    "dual antithrombotic therapy",
+    "dual antithrombotic therapy (DAT) with dabigatran and a P2Y12 inhibitor",
+    "OAC plus single antiplatelet therapy"
+   ]
+  },
+  {
+   "tedavi_id": 32,
+   "ad_tr": "DynamX Bioadaptor",
+   "ad_en": "DynamX Bioadaptor",
+   "tur": "cihaz",
+   "kaynak_adaylar": [
+    "457d6b36065f919244e872bae612867d8beda72199a7538d6971718c3de7103c"
+   ],
+   "yuzey_bicimleri": [
+    "DynamX Bioadaptor"
+   ]
+  },
+  {
+   "tedavi_id": 33,
+   "ad_tr": "Edoksaban",
+   "ad_en": "Edoxaban",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "0c8ac544b0b9a250180c3ebc6fc8cfc0c6c2ef537984931b9b86e32552ead32f",
+    "b34a2d084486849acdb74643b17800455208868fa2d0f6d9967d16d57c71807b"
+   ],
+   "yuzey_bicimleri": [
+    "Edoxaban"
+   ]
+  },
+  {
+   "tedavi_id": 34,
+   "ad_tr": "Empagliflozin",
+   "ad_en": "Empagliflozin",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "c43d25f9adc0a35706486c5421b9d1a05cdf63abadd8889cb34945be0e063110"
+   ],
+   "yuzey_bicimleri": [
+    "empaglifozin"
+   ]
+  },
+  {
+   "tedavi_id": 35,
+   "ad_tr": "Enoksaparin",
+   "ad_en": "Enoxaparin",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "92e765f95b90740a6a98a6bc4fa57d1bbacff7726b7d9fb74f4096395fd413f5"
+   ],
+   "yuzey_bicimleri": [
+    "enoxaparin"
+   ]
+  },
+  {
+   "tedavi_id": 36,
+   "ad_tr": "Evolokumab",
+   "ad_en": "Evolocumab",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "876f51934d19abe29201d8061d66f6c6ddbc85d9ec13b61faf7c47358e4a3399"
+   ],
+   "yuzey_bicimleri": [
+    "evolocumab"
+   ]
+  },
+  {
+   "tedavi_id": 37,
+   "ad_tr": "Egzersiz eğitimi",
+   "ad_en": "Exercise training",
+   "tur": "yaşam tarzı / rehabilitasyon",
+   "kaynak_adaylar": [
+    "9bdf98ff4a638045f968ad9299168eb91289662c8432af68921d9795d4bae714",
+    "a25cb75f9ff77e63431017db703f5ddd318e10b815b501fd7535e95c233a62a0",
+    "de44614167431cb8a1735cb026a148b73d5b6a4936177a7c6552f1d8f2e07feb"
+   ],
+   "yuzey_bicimleri": [
+    "exercise training",
+    "exercise",
+    "moderate exercise",
+    "Moderate to vigorous exercise training, targeting 210 min per week"
+   ]
+  },
+  {
+   "tedavi_id": 38,
+   "ad_tr": "Ezetimib",
+   "ad_en": "Ezetimibe",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "dc31190db65a021da78ce3efc3abdf94db722c274fb339b98c26d4c4a6a36f3e"
+   ],
+   "yuzey_bicimleri": [
+    "ezetimibe"
+   ]
+  },
+  {
+   "tedavi_id": 39,
+   "ad_tr": "Fibrinolitik ajanlar",
+   "ad_en": "Fibrinolytic agents",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "504575b327a7a363ca6af487e987b7483e14d3e5e3082cf7f5d4a63ae4247fbe",
+    "cc7cc6db75196a4435f2ed54250cbf74ea035bb922f25465c7c20d3327ab52b3"
+   ],
+   "yuzey_bicimleri": [
+    "fibrinolytic agents",
+    "fibrinolysis",
+    "thrombolysis"
+   ]
+  },
+  {
+   "tedavi_id": 40,
+   "ad_tr": "İnklisiran",
+   "ad_en": "Inclisiran",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "5ec09b3858e53f969f90e07c2c0bc92d3948d0d79bcc5f3e81405738567f59fd"
+   ],
+   "yuzey_bicimleri": [
+    "Inclisiran",
+    "small interfering RNA therapeutic agent",
+    "Inclisiran’s administration"
+   ]
+  },
+  {
+   "tedavi_id": 41,
+   "ad_tr": "SGLT2 inhibisyonu",
+   "ad_en": "SGLT2 inhibition",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "e90a34059a45068c6b4729f40918bda97f7fd41ed8dd39b09e52469b0860ca9e"
+   ],
+   "yuzey_bicimleri": [
+    "inhibition of SGLT2",
+    "Pharmacological inhibition of SGLT2",
+    "SGLT2i"
+   ]
+  },
+  {
+   "tedavi_id": 42,
+   "ad_tr": "İnvaziv revaskülarizasyon",
+   "ad_en": "Invasive revascularization",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "70fbb7b672b67fe47bd118d0da82648dfd6ec1b7383bae428fd1b7a3ed5c4a40"
+   ],
+   "yuzey_bicimleri": [
+    "invasive revascularization",
+    "emergency invasive revascularisation procedure"
+   ]
+  },
+  {
+   "tedavi_id": 43,
+   "ad_tr": "İnvaziv strateji",
+   "ad_en": "Invasive strategy",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "47faf233ce911c9c24d87f9ebefedf8a345f7dafad89f89f30c78e13a04fa283",
+    "ca3c83ea04e2159fe78dd9c32cae7694d5db4374bf73c6163e0428588a59996e"
+   ],
+   "yuzey_bicimleri": [
+    "invasive strategy",
+    "early invasive strategy",
+    "initial invasive strategy",
+    "invasivestrategy group",
+    "invasive therapy",
+    "invasive treatment",
+    "an invasive approach",
+    "invasive approach"
+   ]
+  },
+  {
+   "tedavi_id": 44,
+   "ad_tr": "Yaşam tarzı değişiklikleri ve risk faktörlerinin kontrolü",
+   "ad_en": "Lifestyle and risk factor modification",
+   "tur": "yaşam tarzı / rehabilitasyon",
+   "kaynak_adaylar": [
+    "12ff5afb5343619ea483a39cb8db367766b145e9ff41407867babfcf707984d3",
+    "4ca96a035dff0ed47fb42e4d307943b400a40e754f759c38a607479c0da853fc",
+    "5ec13d518665826c9019fd426088d000b473491b5ec746c318afb0ab7849f832",
+    "8527b3d715db0092995ec25836f3f4071ccf3aaa4e03659039e2a517d6ea8c0c",
+    "9a67419281bc05a1c07fde1345024acc635a280881059630b15fa6249d27f5da",
+    "e3878b10aab004f59b525d93973183ef9e1a914f95dad7083667c8bec25d32b6"
+   ],
+   "yuzey_bicimleri": [
+    "Lifestyle and risk factor modification",
+    "lifestyle and risk factor modification"
+   ]
+  },
+  {
+   "tedavi_id": 45,
+   "ad_tr": "Lipit düşürücü tedavi",
+   "ad_en": "Lipid-lowering therapy",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "3b106a9959f8f60b18c9a90dba2b1a75e64df0d9fe0734c9f13b9c03b4b35378",
+    "bebb5ea2293bc5c8ac8b81bae29dc120d20a0cbc13a98d7fcae79601032d65ee"
+   ],
+   "yuzey_bicimleri": [
+    "low-lipid therapy",
+    "Lipid-lowering therapies",
+    "other lipidlowering agents",
+    "maximum tolerated dose of lipid-lowering therapies"
+   ]
+  },
+  {
+   "tedavi_id": 46,
+   "ad_tr": "Medikal tedavi",
+   "ad_en": "Medical therapy",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "02659b5911c473111d1aeb8921760f89df4a57a5906c40c80ed2c52b27df358c",
+    "3508f1f5e4e9f07f6a0e0c812a4543073b4890bbce7104d5b48f160ce016b7da",
+    "9de005c39539a906bdb9464ac019fd8835fccde0ca54683d2fbcffa6ed57b4a0",
+    "a5ccb0887f5927c0fc6dc2a0929ae0590254d1a80dd3872d672bd35303e6c367"
+   ],
+   "yuzey_bicimleri": [
+    "medical therapy",
+    "the medical therapy",
+    "the medical therapy alone",
+    "medical therapy alone",
+    "medical treatment"
+   ]
+  },
+  {
+   "tedavi_id": 47,
+   "ad_tr": "Monoklonal antikorlar",
+   "ad_en": "Monoclonal antibodies",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "2dc795a963528966a4a93f0add9773ec2a6af99de6fbe168de221322c24ca70d"
+   ],
+   "yuzey_bicimleri": [
+    "Monoclonal antibodies",
+    "monoclonal therapy"
+   ]
+  },
+  {
+   "tedavi_id": 48,
+   "ad_tr": "Dihidropiridin dışı",
+   "ad_en": "Nondihydropyridine",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "3f8e8e7d172c54d1e72871eb96b61bc43b597c35dd5dbc50ef8948e0572b095b",
+    "40f3b88b441e51ef5414f0bf66f832f1bd8c57853f10dc36c0a2055ebfdf4474"
+   ],
+   "yuzey_bicimleri": [
+    "Nondihydropyridine",
+    "nondihydropyridine calcium channel blockers"
+   ]
+  },
+  {
+   "tedavi_id": 49,
+   "ad_tr": "Oral antikoagülan monoterapisi",
+   "ad_en": "OAC monotherapy",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "8e8f4f9bfe8acb7a24867e06d24866333cf20acbd42fbe46b976b33ae7abb645"
+   ],
+   "yuzey_bicimleri": [
+    "OAC monotherapy"
+   ]
+  },
+  {
+   "tedavi_id": 50,
+   "ad_tr": "Pompasız koroner arter baypas greftleme",
+   "ad_en": "Off-pump CABG",
+   "tur": "cerrahi",
+   "kaynak_adaylar": [
+    "3284f878ef84bf9526c18c67824cbcf3ee99c2d9534d10874a1eaa0229df03c7",
+    "74368de48078bb459deb17e44b157ecf4325370a60cecff5662fc8f9ba9eb9bf",
+    "ae091736a765f872074126efcf510507e5bbf9ff65a94ff1942a887acdaf1064"
+   ],
+   "yuzey_bicimleri": [
+    "Off-pump CABG",
+    "offpump CABG"
+   ]
+  },
+  {
+   "tedavi_id": 51,
+   "ad_tr": "Açık kalp ameliyatı",
+   "ad_en": "Open-heart surgery",
+   "tur": "cerrahi",
+   "kaynak_adaylar": [
+    "7a0cf1510073a703b1dc7b6533ee089738fccb08697e89520abbff27d2f21a63"
+   ],
+   "yuzey_bicimleri": [
+    "open-heart surgery"
+   ]
+  },
+  {
+   "tedavi_id": 52,
+   "ad_tr": "Optimal medikal tedavi",
+   "ad_en": "Optimal medical therapy",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "532ac4472f5ba529bd60791b27868630f6091f9270748712e79e55a0d7a9e473"
+   ],
+   "yuzey_bicimleri": [
+    "optimal medical therapy",
+    "OMT"
+   ]
+  },
+  {
+   "tedavi_id": 53,
+   "ad_tr": "Oral antikoagülanlar",
+   "ad_en": "Oral anticoagulants",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "098355ce80c2dc4393235a5de461dbd99590a38cd784c3bec32b5223d7c676a6",
+    "174487594b449a3538e59ea68095e7ef0da6a7bbc1adc11106f0880c7faa957a",
+    "2df4929d85ddc4c9840ea50dbfad438cb06172dfc6ce077eb80065c15c4756f3",
+    "6345aded85e1aae2cd5fe2fdf63598dfaadd1c9c53ad1604aefbe7cbd48c253b",
+    "69c968ee22b09e249a58d4d5b06de5e11f2a89d99d359841be193ce262379b87",
+    "8691d269a921d8f0630eb3c1ec92e81f04f0eabd0a72f59c4e8426e605b88ce5",
+    "9483a4e75d2624db4708d2e3bc250791bb0e50f7c5adac96cc02088399367f4d",
+    "9545f830dd71b9f19727b0419307378478ee57e484f866e070737f55f9ec26a6",
+    "dc1f86a5326dfc956fbec0f997ab44a4be0bed4c9839c15dc83a751899612bc3",
+    "f2857bffd77667ec94d38fb96e515c0d190a9cbd606a21c853659d7ea5d37c18"
+   ],
+   "yuzey_bicimleri": [
+    "OAC",
+    "OACs",
+    "OAC therapy"
+   ]
+  },
+  {
+   "tedavi_id": 54,
+   "ad_tr": "Parenteral antikoagülasyon",
+   "ad_en": "Parenteral anticoagulation",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "59c88c5ff3c37546a1901c14454530833e7622954dcd0f1d4e1098f7068b7d63"
+   ],
+   "yuzey_bicimleri": [
+    "parenteral anticoagulation"
+   ]
+  },
+  {
+   "tedavi_id": 55,
+   "ad_tr": "Perkütan koroner girişim",
+   "ad_en": "Percutaneous coronary intervention",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "20ea8a5e65204481a966a13f3cac0cbdce4b695578bd194abe83a7298453b872",
+    "211633e70d8fc308b689586b2a845ee6820ae29e8f62ae6bea6d7eedb79a9cde",
+    "2c46526eec97e5e64eb55d18821fee4962e0ed6373ab1ee1fe182a51cf2ff9e1",
+    "2d3a661553bde5685c4de0fd17cc5a6b447411c40d2fc98a621c56b9200c111b",
+    "6bfaf47d3d5e2566b7bc3946110ebd03556a3def3a28ed1abd8e180e6ef98a38",
+    "707374a692e7cb5676afcae9a128101cb1dfd6f75be9a7855f0c49e5af278570",
+    "74e15b3dfff0f8be055f004cd7bd0b3033200970c5deaaab29d6f7f9d883aaac",
+    "7ab7bf4051024acafef83a531a36e8687e659f0c6ef2130d7e99e8e7a3cb73f1",
+    "886e3cde21b8728dfec3aaa71733c344a268b356373efb8aef01744aa81fae26",
+    "8a0638e3a0013aa7ea0423897a423927c987c22841ed9cdcd410018bf29a99ca",
+    "90f835b32e2cded7699702adff2be3034a353e7cfb2befce89a8cd5d57327b6a",
+    "9cbac31b83a89b6e4133cc65583ab221c937859e1a14b570198d3c7423c00286",
+    "a424729321bc0d23cdc89b3e8ff159aaa69643253cd3a68b22868e92f832eeea",
+    "af8e36236429881390544ff5a2909cef0087b7f53f939eed6c4cefb8d5f4c4a1",
+    "c47c2e413d8e82ba9fc796fb6c03131229e9115d2d4d025f4ce4e8fa01c1c9fe",
+    "cf0a63b0a01f9d23dd08444e9070e78a2eb4388f2badeed52f56e2a07b9af8fe",
+    "d15fa8c3fc9a2ba4da0bbb37af643c61d1cadfc3895ba05fb1cedcc69e8d441c",
+    "ddf4888ba60b7136cc69f2fc0fcd5522ff6a61f2f656b0499f620864c1a706ab",
+    "de09304ec491ae034d57a883c108650edef1eb44d580bcbb5024823c6ad8bb1b",
+    "f22f74ee328745a3c8b59a87fe1ec957bcc46849e94f98d98fdc3a833924feef"
+   ],
+   "yuzey_bicimleri": [
+    "PCI",
+    "1-stage percutaneous coronary intervention (1S-PCI)",
+    "multistage percutaneous coronary intervention (MS-PCI)",
+    "PCIs",
+    "an initial strategy of PCI",
+    "FFR-guided PCI",
+    "percutaneous treatment",
+    "preventive PCI",
+    "PCI with DES"
+   ]
+  },
+  {
+   "tedavi_id": 56,
+   "ad_tr": "Cepte hap tedavisi",
+   "ad_en": "Pill-in-the-pocket treatment",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "9cf375031e4b1404fb34fbc499c489a4a788e70ac2bab1d82498d7c8bc18b691"
+   ],
+   "yuzey_bicimleri": [
+    "Pill-in-thepocket treatment",
+    "“pill-in-the-pocket”"
+   ]
+  },
+  {
+   "tedavi_id": 57,
+   "ad_tr": "Prasugrel",
+   "ad_en": "Prasugrel",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "0c799b2dfcc1017a2cf40f391bdcbaa92a61434f355e5391840af5cb101f3969"
+   ],
+   "yuzey_bicimleri": [
+    "prasugrel"
+   ]
+  },
+  {
+   "tedavi_id": 58,
+   "ad_tr": "Primer perkütan koroner girişim",
+   "ad_en": "Primary PCI",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "2a4843d7f112151ed7d19d9520c5d37df33a73aec7ca860fa5dbd754a63c78ad",
+    "40d0875a742fef035d3188151fca4beaefd0b306a5b013a45e7cf3dbaf1d6478",
+    "43ad578d1bcef5cd4b8623eb9edcc12aab534f696104d0fafd88d42b19af6760",
+    "51d0b1b5becd852a506dc95e7af76b348ce00e45274dc43be49028a13343f581",
+    "bd999d43dd8898c1d119d2287a52ed596d771254b1136ef09ad9b545b83659e4",
+    "ca1a1a2dccc0a22cf6fc774c0cdb4dd9e840049ed2d2eb2adead9d75e2f11aa3"
+   ],
+   "yuzey_bicimleri": [
+    "PPCI"
+   ]
+  },
+  {
+   "tedavi_id": 59,
+   "ad_tr": "PCSK9 inhibitörleri",
+   "ad_en": "PCSK9 inhibitors",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "4758ca1f46ed3d4614d042c7a196705c326a38e5771eb833a6c87883974bc108",
+    "4a8463c2dea08612552a1958d838ebc33d825d417407855e2c5ab2c08ae10f5d",
+    "eabb0fe42090734a6fdea09d6dd844cc7bac35093a89229108677d3b3b7bb8c9"
+   ],
+   "yuzey_bicimleri": [
+    "PCSK9",
+    "PCSK9 long-term therapy",
+    "monoclonal antibodies against PCSK9"
+   ]
+  },
+  {
+   "tedavi_id": 60,
+   "ad_tr": "Hız kontrolü",
+   "ad_en": "Rate control",
+   "tur": "diğer",
+   "kaynak_adaylar": [
+    "585be613c08de0b4054f48e9e1986b1b4f48dfc84a40b8f9b92fd8e48c58a944",
+    "63a47c6e6eed297ff8a71b36269bbb8c0f0f71135d7047ff2e5839f688d91dac",
+    "84e53db232e68ae7a412ab89ffac8eadc10a42154df3776084e91e543fd3fe9a",
+    "b30d15507fa051267420aa150d868e8d80c3ddbcda8c089513ef49eeb0ea2b01"
+   ],
+   "yuzey_bicimleri": [
+    "Rate control",
+    "rate control",
+    "rate control therapy"
+   ]
+  },
+  {
+   "tedavi_id": 61,
+   "ad_tr": "Revaskülarizasyon stratejisi",
+   "ad_en": "Revascularization strategy",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "2409860ba54a694c82302ef0b3f8d74718939644f50de620a7d30a075298bd5b",
+    "5ca9d40d227ff05c306790d0dee36b2bebb0f47e0895630495910d0cf398f8b2",
+    "679dcd7d5bbe38d28322cd911bd98a3cfd5a4da2cdba74435e101be8f0642369",
+    "fa8920fd1f4aea895de16fcc39b34f3840b707be8d169d118f82244401b149a8",
+    "ffb086991d213f6b2c4b14323af8408d49061a478222480347cdc3ce6638660b"
+   ],
+   "yuzey_bicimleri": [
+    "revascularization strategy",
+    "revascularization",
+    "an early revascularization",
+    "the early revascularization",
+    "the revascularization",
+    "elective revascularization",
+    "coronary revascularization"
+   ]
+  },
+  {
+   "tedavi_id": 62,
+   "ad_tr": "Ritim kontrolü",
+   "ad_en": "Rhythm control",
+   "tur": "diğer",
+   "kaynak_adaylar": [
+    "1d582a7712252cb89df411ef6576df993d5dc8155fb9b8a679052098be14253b",
+    "236bb0f7c1a42397111847897cda94ffe099a55337878ee91ceb84956feb8642",
+    "2c1bc40f62418c4e5d187214df32a539f1544d5b5a38100472356287ccacf579",
+    "2f7bec55c17bf20391fd36d0c62d5ea40227fa7540f1522b3bf9ae7babee1c1e",
+    "65ee16e75bb61344a147d06c1f343857664e69d8a5f34577463aed30fdc22e0e"
+   ],
+   "yuzey_bicimleri": [
+    "Rhythm control",
+    "rhythm control",
+    "Early rhythm control"
+   ]
+  },
+  {
+   "tedavi_id": 63,
+   "ad_tr": "Rivaroksaban",
+   "ad_en": "Rivaroxaban",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "34785c79a89c7c019d46faae399ed71bf605e1312ae51b6886e3b6cb4e0ac160",
+    "4306d6cade79c4cebf14b96fdb3bfa0463e732231439b81b2ec9e347582f230b",
+    "e1df38367d7ac503facaddf762714dc5eace97536be379b10dbf7afee47d3bd6"
+   ],
+   "yuzey_bicimleri": [
+    "Rivaroxaban",
+    "rivaroxaban",
+    "rivaroxaban monotherapy"
+   ]
+  },
+  {
+   "tedavi_id": 64,
+   "ad_tr": "Robot yardımlı perkütan koroner girişim",
+   "ad_en": "Robotic-assisted PCI",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "2fb749499ac5f6954440e7aa86917175ca8b9fe8c61d380bd1573024b2fe5ea9"
+   ],
+   "yuzey_bicimleri": [
+    "Robotic-assisted PCI"
+   ]
+  },
+  {
+   "tedavi_id": 65,
+   "ad_tr": "Statinler",
+   "ad_en": "Statins",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "017ba6509cd7a7d253e01bef7253dc776a1b3cbac54e66b60229ba36d2450de4",
+    "10815714ed752b625681042981e0403cb20950a4151a4fea5eae9f1b0ee03830",
+    "2f9d09597784998f39631d9fa9980d4f86fe15225faea748384a78cbd576b4e1",
+    "65d47b5fb1aa23f486cfd49969b98a967fd25c82787d8d40177628e991f1eabf",
+    "a321a8bfad5c9d24d14bc9fa9e9b21e62f988794646b611bb28e9818ef90d8fc",
+    "caac59d52ff535fcde059dda78e1e62d14964b69c4245bedaa019477164a42b9",
+    "ceea436cfd7f059be0228e046571384ac6cf9e706fee9b93638f024d59b80038",
+    "f30e28b891baaeec2d062179816ae86486e1aa94f6975e44a9a243f5dcd57b06"
+   ],
+   "yuzey_bicimleri": [
+    "Statin",
+    "statin",
+    "statin therapy",
+    "statins",
+    "high-intensity statin",
+    "maximum tolerated statin dose",
+    "intensive statin treatment"
+   ]
+  },
+  {
+   "tedavi_id": 66,
+   "ad_tr": "Cerrahi revaskülarizasyon",
+   "ad_en": "Surgical revascularization",
+   "tur": "cerrahi",
+   "kaynak_adaylar": [
+    "dc93daa4d6cd4574345dd3f12d326a01c9cb9f47895bbf18702dc8540f04c49e"
+   ],
+   "yuzey_bicimleri": [
+    "surgical revascularization",
+    "surgical revascularization procedures",
+    "surgical treatment"
+   ]
+  },
+  {
+   "tedavi_id": 67,
+   "ad_tr": "Tikagrelor",
+   "ad_en": "Ticagrelor",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "3820010eeb25e555eb72d82c8e7b99ffaaa50325e94b025ecfecbf617cbf66c3"
+   ],
+   "yuzey_bicimleri": [
+    "ticagrelor"
+   ]
+  },
+  {
+   "tedavi_id": 68,
+   "ad_tr": "Tam endoskopik koroner arter baypası",
+   "ad_en": "Totally endoscopic coronary artery bypass",
+   "tur": "cerrahi",
+   "kaynak_adaylar": [
+    "4039049c8dfd7717c18ad0865627c7367cf41660472f7cbbb95844abd8e8e4e0",
+    "85f43c1200acbabfcacfcc9b549d299454cf0eda11348173d7a920f9e66db970"
+   ],
+   "yuzey_bicimleri": [
+    "Totally endoscopic coronary artery bypass"
+   ]
+  },
+  {
+   "tedavi_id": 69,
+   "ad_tr": "Fraksiyone olmayan heparin",
+   "ad_en": "Unfractionated heparin",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "6e233f1e820f54f49a8e756e8d47d5d167c4572cee18e7686c0e3cc4a28dc462"
+   ],
+   "yuzey_bicimleri": [
+    "UFH",
+    "unfractioned heparin"
+   ]
+  },
+  {
+   "tedavi_id": 70,
+   "ad_tr": "Varfarin",
+   "ad_en": "Warfarin",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "20e08fc4d2a0651d683a7b5ae251f5eb3832de6af02b61ba2a100319d2045e89",
+    "24da6826dbfd9528b3e6900281544b7101ed3f868b052991c59186c20eb6b907",
+    "65a747d3bc4716e3552bb9d92dd64dbd774e00a866cc31954162cf0106e052ae"
+   ],
+   "yuzey_bicimleri": [
+    "Warfarin",
+    "warfarin"
+   ]
+  },
+  {
+   "tedavi_id": 71,
+   "ad_tr": "Kilo verme",
+   "ad_en": "Weight loss",
+   "tur": "yaşam tarzı / rehabilitasyon",
+   "kaynak_adaylar": [
+    "7ea7517d40d77d9fec2b248ac3c81bb0b440fe731516e9421ff4d47b53da028c",
+    "7ef8435b0512640a38440b75cb983faed49a264265f1f3767b918c4ff84c520a"
+   ],
+   "yuzey_bicimleri": [
+    "Weight loss",
+    "Weight loss, targeting ≥10% weight reduction"
+   ]
+  },
+  {
+   "tedavi_id": 72,
+   "ad_en": "Alcohol consumption reduction or cessation",
+   "ad_tr": "Alkol tüketimini azaltma veya bırakma",
+   "tur": "yaşam tarzı / rehabilitasyon",
+   "kaynak_adaylar": [
+    "1c27ee4903938a852257ae982345957aa360ef1474f4f31b3a942be00fd57a85"
+   ],
+   "yuzey_bicimleri": [
+    "minimize<br>or eliminate alcohol<br>consumption",
+    "reducing alcohol consumption"
+   ]
+  },
+  {
+   "tedavi_id": 73,
+   "ad_en": "Angiotensin II receptor blockers",
+   "ad_tr": "Anjiyotensin II reseptör blokerleri",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "6fd6930f40ce3d231a7af9ec55f1ead7020ce87256bafac3db758e617840f194"
+   ],
+   "yuzey_bicimleri": [
+    "angiotensin II receptor blockers (ARB)"
+   ]
+  },
+  {
+   "tedavi_id": 74,
+   "ad_en": "Biolimus-eluting stent",
+   "ad_tr": "Biolimus salınımlı stent",
+   "tur": "cihaz",
+   "kaynak_adaylar": [
+    "47ee5585e41399d9bd824c3544e13c9d7c62b770d965388334c93bd2e3857a97"
+   ],
+   "yuzey_bicimleri": [
+    "biolimus eluting stent (BES)"
+   ]
+  },
+  {
+   "tedavi_id": 75,
+   "ad_en": "Blood pressure control",
+   "ad_tr": "Kan basıncı kontrolü",
+   "tur": "diğer",
+   "kaynak_adaylar": [
+    "0c431c9101e05f707b88a3926ff277ea2d49a316003ce909371c9a299925e854"
+   ],
+   "yuzey_bicimleri": [
+    "Optimal blood pressure<br>control"
+   ]
+  },
+  {
+   "tedavi_id": 76,
+   "ad_en": "Cryoablation",
+   "ad_tr": "Kriyoablasyon",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "a78aaeed116d83d06a5aeb300cdfa98c9dadb6c137ce08bc1d3f6eea8399096a"
+   ],
+   "yuzey_bicimleri": [
+    "cryoablation"
+   ]
+  },
+  {
+   "tedavi_id": 77,
+   "ad_en": "Everolimus-eluting stent",
+   "ad_tr": "Everolimus salınımlı stent",
+   "tur": "cihaz",
+   "kaynak_adaylar": [
+    "a17b5d6ecf20cc1eac8edea3ee9ec1688b44d68405ffc2bf94086c148749f2f9"
+   ],
+   "yuzey_bicimleri": [
+    "everolimus-eluting stents",
+    "PCI with everolimus stents"
+   ]
+  },
+  {
+   "tedavi_id": 78,
+   "ad_en": "Flecainide",
+   "ad_tr": "Flekainid",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "851a61bb493303641b5ed996efe70949083f2565bd67dcaec1f987210c5d545f"
+   ],
+   "yuzey_bicimleri": [
+    "flecainide"
+   ]
+  },
+  {
+   "tedavi_id": 79,
+   "ad_en": "Mineralocorticoid receptor antagonists",
+   "ad_tr": "Mineralokortikoid reseptör antagonistleri",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "f2e806957b24600629d01243b3d895693c8aa742b43e759efc2ddb1660b28694"
+   ],
+   "yuzey_bicimleri": [
+    "mineralocorticoid receptor antagonists (MRA)"
+   ]
+  },
+  {
+   "tedavi_id": 80,
+   "ad_en": "Propafenone",
+   "ad_tr": "Propafenon",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "46fe5d1db4fd9e95dd99fab0dbb31fa94c884187c73be24ab18d27ca84e69ff1"
+   ],
+   "yuzey_bicimleri": [
+    "propafenone"
+   ]
+  },
+  {
+   "tedavi_id": 81,
+   "ad_en": "Radiofrequency ablation",
+   "ad_tr": "Radyofrekans ablasyonu",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "dc94eda8020abf95391dc9e6cff4c07fe50f65735f772fcd0fa67a46bcf0f9ed"
+   ],
+   "yuzey_bicimleri": [
+    "radiofrequency ablation"
+   ]
+  },
+  {
+   "tedavi_id": 82,
+   "ad_en": "Smoking cessation",
+   "ad_tr": "Sigara bırakma",
+   "tur": "yaşam tarzı / rehabilitasyon",
+   "kaynak_adaylar": [
+    "c9403974484fc16e16da687d7cc1072f703af842b4c7a31009614726fd535548"
+   ],
+   "yuzey_bicimleri": [
+    "quit smoking",
+    "goal-directed medical therapy for tobacco cessation"
+   ]
+  },
+  {
+   "tedavi_id": 83,
+   "ad_en": "Thrombus aspiration",
+   "ad_tr": "Trombüs aspirasyonu",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "151e5ecd4bb22b7af3e5472bf5fbeafefa228dc7eb05b5f9c4784500cc8a0c28"
+   ],
+   "yuzey_bicimleri": [
+    "thrombospiration"
+   ]
+  },
+  {
+   "tedavi_id": 84,
+   "ad_en": "Triple antithrombotic therapy",
+   "ad_tr": "Üçlü antitrombotik tedavi",
+   "tur": "diğer",
+   "kaynak_adaylar": [
+    "a554c773d79b91faa83ea7efb1d12609a1507d920326863c29791e6e76296e1e"
+   ],
+   "yuzey_bicimleri": [
+    "triple antithrombotic therapy",
+    "Triple Therapy with Warfarin",
+    "TAT"
+   ]
+  },
+  {
+   "tedavi_id": 85,
+   "ad_tr": "P2Y12 inhibitörleri",
+   "ad_en": "P2Y12 inhibitors",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "10df793e151bad98cb1bad82acae7baf5c88f83823a597f5d78559e57b531f94",
+    "30f271acb5455a3d1cb4b3795dc66f98f212062a7a43c66b4ff96ed9cc536ba3",
+    "5077b645cf9cf9c62eb3fd519a71bea39c0c6458afe99542fdbb1fe37696c176",
+    "74c8b6c3c140481399abceea45674226b9978acf86e1625b6615aac5572fdcdb",
+    "799fb2d2b710d9fe54ad356ca6fd931b79f4cd95f619e020a23d3a03158bda15",
+    "c3f19827c2003468773534e2f59ac71a4affcf6e9f3c2c5766952edadc1c2786",
+    "d289bc811f29dd41c55ee0144ca821245b710c9597c0ee98cd7aaac0aa91c606"
+   ],
+   "yuzey_bicimleri": [
+    "P2Y12 receptor inhibitors",
+    "potent P2Y12 receptor inhibitor",
+    "P2Y12-inhibitor",
+    "P2Y12 inhibitor",
+    "a P2Y12 inhibitor",
+    "P2Y12 inhibitors"
+   ]
+  },
+  {
+   "tedavi_id": 86,
+   "ad_tr": "Amiodaron",
+   "ad_en": "Amiodarone",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "684e835cd1965e3f643892899ee276ed302d191dea9c597ebd823e04c3b92c4d"
+   ],
+   "yuzey_bicimleri": [
+    "amiodarone"
+   ]
+  },
+  {
+   "tedavi_id": 87,
+   "ad_tr": "Antialerjik ilaç",
+   "ad_en": "Anti-allergic medication",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "aaaa1aee72de73c4fca1cab6eee71f630afee80cb7bb516dfc5830b2ef1de9b1"
+   ],
+   "yuzey_bicimleri": [
+    "anti-allergic medication"
+   ]
+  },
+  {
+   "tedavi_id": 88,
+   "ad_tr": "Antianginal ilaçlar",
+   "ad_en": "Anti-anginal drugs",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "72379968aedb38d2f2a7bf5f68e37298754df7fdf14653734b3c95b1422c9ba2"
+   ],
+   "yuzey_bicimleri": [
+    "anti-anginal medications"
+   ]
+  },
+  {
+   "tedavi_id": 89,
+   "ad_tr": "K vitamini antagonistleri",
+   "ad_en": "Vitamin K antagonists",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "8a976124fa07c6378137ab7b61b933349007fd313409c58f45f80f33d96bd8c2",
+    "ad9b475777cc3e3be156a135c356d4d911163d739d598d6a964bd77e1fce27d7"
+   ],
+   "yuzey_bicimleri": [
+    "vitamin K antagonist (VKA) administration",
+    "anticoagulation with a vitamin K antagonist"
+   ]
+  },
+  {
+   "tedavi_id": 90,
+   "ad_tr": "Atenolol",
+   "ad_en": "Atenolol",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "5605165175997b3ca2a2d04f65442e5ea7bd950492a6987b0556ee4f8fe9cc71"
+   ],
+   "yuzey_bicimleri": [
+    "atenolol"
+   ]
+  },
+  {
+   "tedavi_id": 91,
+   "ad_tr": "Biventriküler pacing ile atriyoventriküler bileşke ablasyonu",
+   "ad_en": "Atrioventricular junction ablation with biventricular pacing",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "6b1169c65e30673f75c11e5d88fa36f6d2d7f7170b7a5096a347da23e62ea886"
+   ],
+   "yuzey_bicimleri": [
+    "Atrioventricular\njunction ablation\nwith biventricular\npacing"
+   ]
+  },
+  {
+   "tedavi_id": 92,
+   "ad_tr": "Otomatik eksternal defibrilasyon",
+   "ad_en": "Automated external defibrillation",
+   "tur": "cihaz",
+   "kaynak_adaylar": [
+    "0015edd8c4838ee2e3fbb84cc9be2bba23353c903505e93fd326c349c2d04e14",
+    "17ae82e7a6a4113ccb35f5a28f58e26b615395ea9e7e298e08e3870da4eefede",
+    "33f22bb988da23f2b33645271995555a22f77af5bb3b5ac03c5202034a08e823",
+    "76662257061cfacc047cec367041b84eda259a1ce368e1c5e7f9d9b4c31c3787",
+    "95f0763ae220fcba37f15f1ddf5430b9988b128dfb57694f61655024b0a92e0b",
+    "d0c51968728c2e9bb072a401c97fbfed75a7eda064f0fe2196bc8bc7fda8efaf",
+    "eef177ceb23b30fbb14eeb09acd9066a68d21f2d017a20cc2b343e283db260fc"
+   ],
+   "yuzey_bicimleri": [
+    "use of an automated external defibrillator by a bystander",
+    "use of automated external defibrillator by bystander",
+    "automated external defibrillation",
+    "use of automated external defibrillators",
+    "bystander automated external defibrillation",
+    "bystander use of automated external defibrillators"
+   ]
+  },
+  {
+   "tedavi_id": 93,
+   "ad_tr": "AV nodal blokaj yapan ilaçlar",
+   "ad_en": "AV nodal blocking agents",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "205f9b203f66031232559fa92d594beae15913d223bfc921c8f177333c01e449",
+    "5c5d8cd1ffa228fc25fb2929f9ed07f39bb5231bb632e3784e389c9ce826f484",
+    "e36190da307bf167ef26f0ba561e133b550419d19c5a717539fc7ff8d07b498e"
+   ],
+   "yuzey_bicimleri": [
+    "Drugs that slow atrioventricular conduction",
+    "AV nodal agent(s)",
+    "AV nodal agents"
+   ]
+  },
+  {
+   "tedavi_id": 94,
+   "ad_tr": "Çıplak metal stent",
+   "ad_en": "Bare-metal stent",
+   "tur": "cihaz",
+   "kaynak_adaylar": [
+    "32e9a1a52b3a87544bcc38d1f7b12d5841efa16a92607be996a7c8bcfce73570",
+    "8bb914e1c1e58c9ff38081c178c7a427a24faf95fd562065b531de1e58367d1f",
+    "b49e065757ee2ca67a90f8d7082700e92e384e4efb513b8238907f6dfc4b6967"
+   ],
+   "yuzey_bicimleri": [
+    "bare-metal stent (BMS)",
+    "BMS"
+   ]
+  },
+  {
+   "tedavi_id": 95,
+   "ad_tr": "Kardiyopulmoner resüsitasyon",
+   "ad_en": "Cardiopulmonary resuscitation",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "2e4783f1a56ac7c7175a9771867acc63d8db6d5539fbfd29d5c42da978e45b05",
+    "3c5b7dc825182391cf9f267db6b5b240f844fe243c36afdc590945ad0da3ffc3",
+    "3cfb82bb2fa262c4b220cc0d2d3d86da7b6f4ab162ca0d6aecf1af60a807a367",
+    "5da68ba9adbceecee6a576cdb7c8c63e67abd4b0b1ac16ec6413e47f4bf9aba8",
+    "8be0193d783bfe79ef5bebed37a9032dd7d6e7eee2a54c909a92b0905840b2fe",
+    "9095c5f8092ed47652daac8a3ad0d11297e25881b0648ea4f0510cfe74f78e3f",
+    "a857aec3288f2680163e842302509a2c61b9d92c92484a9bc6f9135e4d262c62",
+    "bd34345b67b9a5bf2dca38992caca35a574a647a7dd11c7b9bcb04406a8ab810",
+    "decf6af2251aa6de51a49ef1c677033fc0a982899f703e85fddefc671632fd34",
+    "e2587e4f73b6ca377f06addedeebdfab2a59f9ece304c42845a541398c62771f",
+    "e3c79dd9eb3a5a58c5ad2930d4430cc100d5d9ab267958796952e98753ae84e7",
+    "ea9620ea1ca9aee076e2069b257e1bf43002438995f67bc3586569a4415ca70a"
+   ],
+   "yuzey_bicimleri": [
+    "bystander cardiopulmonary resuscitation",
+    "Bystander cardiopulmonary resuscitation",
+    "early cardiopulmonary resuscitation",
+    "dispatcher-assisted cardiopulmonary resuscitation"
+   ]
+  },
+  {
+   "tedavi_id": 96,
+   "ad_tr": "Glisemik kontrol",
+   "ad_en": "Glycemic control",
+   "tur": "yaşam tarzı / rehabilitasyon",
+   "kaynak_adaylar": [
+    "798c478c26d38414ea3a3588f76e325940efaf258bbcdef0bbf52c5842cb5960",
+    "8618ad4fce57c31006b378d581a937ebed76f18e5961ce97edbf9ce1c48880e0",
+    "e3b9e48c6059c755fa735b68789bb6acb54af5ffeb16174670a7c1a1d417d13d"
+   ],
+   "yuzey_bicimleri": [
+    "close glycemic control",
+    "Lowering HbA1c",
+    "Diabetes management"
+   ]
+  },
+  {
+   "tedavi_id": 97,
+   "ad_tr": "Yalnız suçlu lezyona PCI",
+   "ad_en": "Culprit-only PCI",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "186e503d949a87d4a05b6302087f332c8e852c3490c773868855959b97fd49de",
+    "2549b9717534a99201ed15b04d571fcd98be526509bb074e1f9b155764e91d7d",
+    "74d30ab7c1b9852faf2717d7fb4ceee3d2ffa4abac8adcc8b26d57aee7e9defd"
+   ],
+   "yuzey_bicimleri": [
+    "culprit only",
+    "the treatment of the culprit artery",
+    "the PCI of the culprit lesion only"
+   ]
+  },
+  {
+   "tedavi_id": 98,
+   "ad_tr": "Dapagliflozin",
+   "ad_en": "Dapagliflozin",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "9d6dcb08c662d78e66ce69e26c72d4fb53466ca50be4c293279bff1d3fc5dc98",
+    "a15c9498b29bee429bb45f29ed259239922602a3b98e50b314b06bb1b010d293"
+   ],
+   "yuzey_bicimleri": [
+    "dapagliflozin"
+   ]
+  },
+  {
+   "tedavi_id": 99,
+   "ad_tr": "İlaç salınımlı stent",
+   "ad_en": "Drug-eluting stent",
+   "tur": "cihaz",
+   "kaynak_adaylar": [
+    "06cb621d24bb5670724509eb75d62dd7251b7e3c3f4e1819b8adbcd866e71a61",
+    "57ba554d9eca7ec3c310a723dd9d518393f80db604e110ee3fa124b327321cd1",
+    "81d5b731e50f3c5a6e06d380d4aa1e5c359285a47d68b19a05b57e9ef0f077ff",
+    "8783ad06fa1178b5472d80fcf13ed05aa8ebdbdca86650f20345df6b3d3c25d5",
+    "c3f296efc00675f88d183ec4c4dbfd85ab10d061063b068d1de6db183caacaee",
+    "e75f74f30d7cda4a9fefe8bb75e0a8a7f60e739576d780e7739dded88b823891",
+    "f111410c4c059989e7309adccbe1b4d4d121be5c9ba29f40290728369da11cec"
+   ],
+   "yuzey_bicimleri": [
+    "drug-eluting stents (DES)",
+    "DES",
+    "new-generation DES",
+    "first generation DES",
+    "New generation DES",
+    "older DES"
+   ]
+  },
+  {
+   "tedavi_id": 100,
+   "ad_tr": "Diltiazem",
+   "ad_en": "Diltiazem",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "356a58327eb789d81fe863fad6e7b6831c9335b62ba412f26fdc56f4b2e666cf"
+   ],
+   "yuzey_bicimleri": [
+    "diltiazem"
+   ]
+  },
+  {
+   "tedavi_id": 101,
+   "ad_tr": "Antidiyabetik ilaç",
+   "ad_en": "Antidiabetic medication",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "01e9a8519021bf443076ae79a88c265420f5a45827bac60925774ecb14c21e23"
+   ],
+   "yuzey_bicimleri": [
+    "DM medication"
+   ]
+  },
+  {
+   "tedavi_id": 102,
+   "ad_tr": "Dronedaron",
+   "ad_en": "Dronedarone",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "cc2789563b17d09b0d23f1ac14b20bf0e92ed8c508da1943e0a9592e6a02ee0b"
+   ],
+   "yuzey_bicimleri": [
+    "dronedarone"
+   ]
+  },
+  {
+   "tedavi_id": 103,
+   "ad_tr": "Esmolol",
+   "ad_en": "Esmolol",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "d88503d886f66449d5c1e753ce0003a2d89c8e8e834a418233ba298a7da29d68"
+   ],
+   "yuzey_bicimleri": [
+    "esmolol"
+   ]
+  },
+  {
+   "tedavi_id": 104,
+   "ad_tr": "Pompa destekli CABG",
+   "ad_en": "On-pump CABG",
+   "tur": "cerrahi",
+   "kaynak_adaylar": [
+    "def0d165fca2149d10c6056c5070d6aabb287abc7bfa8c199c74a45da8d38209",
+    "ee31edbd593d68bc93b78159ab309271ea7dd91fb5489391d0e8311d67f96dc3"
+   ],
+   "yuzey_bicimleri": [
+    "extracorporeal circulation",
+    "traditional on-pump strategy"
+   ]
+  },
+  {
+   "tedavi_id": 105,
+   "ad_tr": "Fondaparinuks",
+   "ad_en": "Fondaparinux",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "4bd2560a943b036673f766c7b084f6663e7c7f42619ea2279cb09a66cd0fa7be"
+   ],
+   "yuzey_bicimleri": [
+    "fondaparinux"
+   ]
+  },
+  {
+   "tedavi_id": 106,
+   "ad_tr": "Glukokortikoid tedavisi",
+   "ad_en": "Glucocorticoid therapy",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "97ba9fe9cb31df7c77680e4914c244eb4f4f9eccb0d874abd27603d792335a78"
+   ],
+   "yuzey_bicimleri": [
+    "glucocorticoid therapy"
+   ]
+  },
+  {
+   "tedavi_id": 107,
+   "ad_tr": "Hibrit koroner revaskülarizasyon",
+   "ad_en": "Hybrid coronary revascularization",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "4ce3a9f31d8d34e643385196814e68d57ce633186d5b371b4196ed255c894324"
+   ],
+   "yuzey_bicimleri": [
+    "hybrid coronary revascularization with PCI"
+   ]
+  },
+  {
+   "tedavi_id": 108,
+   "ad_tr": "İntraaortik balon pompası",
+   "ad_en": "Intra-aortic balloon pump",
+   "tur": "cihaz",
+   "kaynak_adaylar": [
+    "0ab6b6b7f71ebdf98ec689ddbced3ec2175e93f3be1cbbe826df2d4cce37df05",
+    "8543bade9e238b87b224290e382ff12ee5040708d254c9e6aca5f33563de8f5b",
+    "b0465c43970a079e8e9b01f53537f41667b5b9ec4cd7c8352f53ca73d115c20e"
+   ],
+   "yuzey_bicimleri": [
+    "intra-aortic balloon counterpulsation (IABP)",
+    "IABP"
+   ]
+  },
+  {
+   "tedavi_id": 109,
+   "ad_tr": "Impella CP",
+   "ad_en": "Impella CP",
+   "tur": "cihaz",
+   "kaynak_adaylar": [
+    "df9ed17550c13a3b09bcca87e423c3a83172a6a520ebda1be76cebd25e454d87",
+    "f53ebfb3050c4612bd735d25fca87b1d65aa577a79bad8e5f4d03b71f03fd3e4"
+   ],
+   "yuzey_bicimleri": [
+    "Impella CP"
+   ]
+  },
+  {
+   "tedavi_id": 110,
+   "ad_tr": "Mekanik dolaşım desteği",
+   "ad_en": "Mechanical circulatory support",
+   "tur": "cihaz",
+   "kaynak_adaylar": [
+    "4c82dab7c544b84e66e13db6c65e09cf54846e4326932253ab211349257525f5",
+    "cf7a491370a15b5419488c6593cbf2a561bbd29a2783bcf2fe243e8dc951ef07"
+   ],
+   "yuzey_bicimleri": [
+    "Mechanical circulatory support (MCS)",
+    "MCS"
+   ]
+  },
+  {
+   "tedavi_id": 111,
+   "ad_tr": "Metoprolol",
+   "ad_en": "Metoprolol",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "bcf86c5e50c9adbd6e8565cdaec60f7587869ad9ad9ec1b56c480ed5e746c283"
+   ],
+   "yuzey_bicimleri": [
+    "metoprolol"
+   ]
+  },
+  {
+   "tedavi_id": 112,
+   "ad_tr": "Perkütan sol atriyal apendiks kapatma",
+   "ad_en": "Percutaneous left atrial appendage occlusion",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "2cd0ead3c4644b0119d7356893ec7953d23d6dd407dd2d989eef035aadedebcf",
+    "9a807f1ecef4dc7cfee739be3f3d2c442c5eabf1a44b9632c9af04ad8896602c",
+    "d81bd3736b0cb072e45175cc6ba456a0f0d2ae6583c7fd4cd9172b2732494eff"
+   ],
+   "yuzey_bicimleri": [
+    "percutaneous left atrial appendage occlusion (pLAAO)",
+    "pLAAO"
+   ]
+  },
+  {
+   "tedavi_id": 113,
+   "ad_tr": "Düz balon anjiyoplasti",
+   "ad_en": "Plain old balloon angioplasty",
+   "tur": "girişimsel işlem",
+   "kaynak_adaylar": [
+    "42af5bff6d4cf5da52cf226055eb5c37d684fe7e7320348c79da6bcc1aeb70d4"
+   ],
+   "yuzey_bicimleri": [
+    "POBA"
+   ]
+  },
+  {
+   "tedavi_id": 114,
+   "ad_tr": "Sirolimus salınımlı stent",
+   "ad_en": "Sirolimus-eluting stent",
+   "tur": "cihaz",
+   "kaynak_adaylar": [
+    "f1132318cfc572b16b2cd62fe6d43a1c0c2abca1554cbe6979fd620f91602807"
+   ],
+   "yuzey_bicimleri": [
+    "sirolimus-eluting stents"
+   ]
+  },
+  {
+   "tedavi_id": 115,
+   "ad_tr": "Verapamil",
+   "ad_en": "Verapamil",
+   "tur": "ilaç",
+   "kaynak_adaylar": [
+    "a022a2f64bc5e3967b36387fe956ad7acd96130d3dbef1bad1a85f442ca909ed"
+   ],
+   "yuzey_bicimleri": [
+    "verapamil"
+   ]
+  }
+ ]
+}
