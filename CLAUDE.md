@@ -60,3 +60,4 @@ There are three layers. Each newer layer reuses the earlier ones.
 - .env içeriğini hiçbir yere yazma.
 - Her görev güncel main'den açılan ayrı bir branch'te yapılır.
 - Plan birden fazla dosyayı ya da mimariyi etkiliyorsa uygulamadan önce reviewer'a incelet.
+- Birden fazla görev verildiğinde her görev bitince dur; kullanıcı izin vermeden bir sonraki göreve geçme.
