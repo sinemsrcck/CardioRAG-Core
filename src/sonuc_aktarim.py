@@ -1,7 +1,8 @@
 """Otomatik klinik sonuç kayıtlarının (src.sonuc_cikarim) ortak şemanın sonuc tablosuna güvenli aktarımı.
 
 Şema DEĞİŞMEZ: yalnız sonuc'un mevcut sütunları yazılır. hastalik_id / tedavi_id / tani_id yalnız sözlük arayüzüyle
-(src.sonuc_baglanti) çözülmüşse dolu, aksi halde NULL. Üretim aktarımı yalnız RAG modunun kayıtlarını okur (parser-only
+(src.sonuc_baglanti) çözülmüşse dolu, aksi halde NULL. Çözülmüş ama hedef sözlük tablosunda bulunmayan kimlik sessizce
+NULL yapılmaz: plan 'eksik_kimlik' listesinde raporlar, aktarım durur. Üretim aktarımı yalnız RAG modunun kayıtlarını okur (parser-only
 çıktısı ayrı klasördedir ve Türkçe olcut zorunlu değildir). Mevcut satırlarla mükerrer kayıt oluşmaz:
   - Eşleşme anahtarı: makale_id + kanıt (biçim farkı yok sayılır) + sayısal imza (etki_turu, deger, p).
   - Aynı kanıt ve aynı değer -> 'mevcut' (yazılmaz). Mevcut satırın NULL alanları yeni kayıtta doluysa 'tamamla':
@@ -14,7 +15,19 @@
     satır başka kayıtla eşleştiyse 'mevcut' (kapsanıyor), hiçbir satırla örtüşmüyorsa 'belirsiz' (aynı cümlenin farklı
     ifadesi mi yeni bulgu mu otomatik ayırt edilemez).
   - Aynı kanıt, aynı değer ama farklı dolu alan (ör. p farkı) -> 'catisma' (yazılmaz, raporlanır).
-  - Yeni kayıt -> makale başına mevcut en büyük satir_no'dan sonra 'ekle'.
+  - Aynı hücre, farklı gösterim (hucre_eslesmesi): yeni kaydın değeri aynı kanıttaki bir satırın değeriyle aynı hücre
+    bilgisinin başka yazımıysa ('13%' ile '4 (13%)', ya da aynı çekirdek sayı) ve o sayı / yüzde kanıt satırında TEK
+    kez geçiyorsa yeni satır açılmaz -> 'mevcut' (ayrıntı 'ayni_hucre'). Sayı satırda birden çok kez geçiyorsa (başka
+    grup / ölçüt / zaman aralığında aynı değer) -> 'belirsiz'; aynı hücre ama farklı dolu istatistik türü -> 'catisma'.
+    Yalnız sayısal benzerlikle (farklı kanıt satırı, farklı yüzde) birleştirme yapılmaz.
+  - Sonuc tablosuna uygun olmayan kayıt (sonuc_cikarim.sonuc_uygunluk_hatalari: ör. yöntemin değerlendirme yeteneği)
+    -> 'reddedilen'.
+  - Yeni kayıt -> makale başına mevcut en büyük satir_no'dan sonra 'ekle'. Yeni satırdan önce: yapısal tablo kaydının
+    bilgi sınıfı literatur_ozeti ise baglam 'literatür' (sonuc_cikarim.literatur_baglami; alıntılanan çalışma kaynakta
+    gösterilemiyorsa 'reddedilen'); tablo bölümü (zaman aralığı / ölçüm koşulu) olcut'a eklenir
+    (sonuc_olcut_tr.bolum_eki). Standart komutta tablo bölümü PDF'ten belirlenemeyen tablo kaydı yeni satır olmaz.
+  - --baglantisiz: hastalik_id / tani_id / tedavi_id plana hiç girmez (yeni satırda NULL, tamamlama yok); bağlantılar
+    bağlantı modülünün sorumluluğundadır.
 Yazım tek transaction; hedef veritabanı normal_sema.hedef_denetle'den geçmeli (üretim / kaynak veritabanı yasak).
 Yalnız üretim doğrulayıcısının kabul ettiği kayıtlar (k['dogrulama']['kabul']) plana girer.
 Varsayılan kuru çalıştırmadır (plan JSON'u): mevcut satırlar --mevcut verilmezse canlı hedeften salt okunur transaction
@@ -33,8 +46,10 @@ from collections import defaultdict
 from pathlib import Path
 
 from src import normal_sema as NS
-from src.sonuc_cikarim import SUTUN_SINIRI, _karsilastir, _sayi_anahtari, dogrula, kanitta
+from src.sonuc_cikarim import (SUTUN_SINIRI, _karsilastir, _sayi_anahtari, dogrula, kanitta, literatur_baglami,
+                               sonuc_uygunluk_hatalari)
 from src.sonuc_istatistik import p_kaynakta
+from src.sonuc_olcut_tr import bolum_eki
 
 SONUC_SUTUNLARI = ('makale_id', 'satir_no', 'hastalik_id', 'tedavi_id', 'tani_id', 'olcut', 'etki_turu', 'deger',
                    'ci95', 'p', 'yon', 'baglam', 'kanit_sayfa', 'kanit_cumle')
@@ -87,15 +102,33 @@ def baglanti_degeri(k, alan, kimlikler=None):
     if v is None or not (k.get('baglanti_nedenleri') or {}).get(neden):
         return None
     if kimlikler is not None and v not in kimlikler.get(tablo, set()):
-        return None
+        return None                                      # plan_olustur bunu 'eksik_kimlik' olarak raporlar; plan yazılamaz
     return v
+
+
+def eksik_kimlikler(kayitlar, kimlikler):
+    """Kanıt gerekçeli, NULL olmayan ama hedef sözlük tablosunda bulunmayan bağlantı kimlikleri. Bunlar sessizce NULL
+    yapılmaz: plan_denetle hata verir, yazım durur. Kanıta göre bilinçli NULL (kimlik yok ya da gerekçe yok) eksik
+    sayılmaz."""
+    if kimlikler is None:
+        return []
+    out = []
+    for k in kayitlar:
+        for alan, (tablo, neden) in BAGLANTI_ALANLARI.items():
+            v = k.get(alan)
+            if v is not None and (k.get('baglanti_nedenleri') or {}).get(neden) \
+                    and v not in kimlikler.get(tablo, set()):
+                out.append({'makale_id': k.get('makale_id'), 'sayfa': k.get('sayfa'), 'alan': alan, 'tablo': tablo,
+                            'kimlik': v, 'kanit_cumle': k.get('kanit_cumle')})
+    return out
 
 
 def sonuc_satiri(k, satir_no, kimlikler=None):
     return {'makale_id': k['makale_id'], 'satir_no': satir_no,
             'hastalik_id': baglanti_degeri(k, 'hastalik_id', kimlikler),
             'tedavi_id': baglanti_degeri(k, 'tedavi_id', kimlikler),
-            'tani_id': baglanti_degeri(k, 'tani_id', kimlikler), 'olcut': k['olcut'], 'etki_turu': k.get('etki_turu'), 'deger': k.get('deger'),
+            'tani_id': baglanti_degeri(k, 'tani_id', kimlikler), 'olcut': bolum_eki(k['olcut'], k),
+            'etki_turu': k.get('etki_turu'), 'deger': k.get('deger'),
             'ci95': k.get('ci95'), 'p': k.get('p'), 'yon': k.get('yon'), 'baglam': k.get('baglam'),
             'kanit_sayfa': str(k['sayfa'])[:SUTUN_SINIRI['kanit_sayfa']], 'kanit_cumle': k['kanit_cumle']}
 
@@ -105,6 +138,49 @@ def _cekirdek(deger):
     s = _sayi_anahtari(deger)
     m = re.match(r'^[<>≤≥]?-?[\d.,]+%?', s)
     return m.group(0) if m else s
+
+
+_YUZDE = re.compile(r'(?<![\d.])(\d+(?:\.\d+)?)\s*%')
+_SAYI = re.compile(r'\d+(?:\.\d+)?')
+
+
+def _hucre_metni(s):
+    s = re.sub(r'\*\*|__|<sup>.*?</sup>|<br\s*/?>', ' ', str(s or ''), flags=re.I)
+    return s.replace('−', '-').replace('–', '-')
+
+
+def hucre_eslesmesi(k, r):
+    """Yeni kaydın değeri ile aynı kanıttaki mevcut satırın değeri aynı hücre bilgisini gösterebilir mi ->
+    (tür, n) ya da None. tür 'cekirdek': aynı çekirdek sayı ('0.755 ± 0.072' ~ '0.755'); 'gosterim': yazım farklı ama
+    ikisinde de tek bir yüzde var, yüzdeler aynı ve sayılardan biri diğerinin alt kümesi ('13%' ~ '4 (13%)',
+    '63%' ~ '22<br>(63%)'; '13%' ile '13 (23%)' eşdeğer DEĞİL). n: belirtecin (çekirdek sayı ya da yüzde) kanıt
+    satırında geçiş sayısı; n > 1 ise hangi hücre olduğu (grup / ölçüt / zaman aralığı) yalnız değerden ayırt edilemez.
+    Karar plan_olustur'dadır: yalnız sayısal benzerlik birleştirme nedeni değildir."""
+    a, b = k.get('deger'), r.get('deger')
+    if not a or not b:
+        return None
+    if _cekirdek(a) == _cekirdek(b):
+        tur, belirtec = 'cekirdek', _cekirdek(a)
+        yuzde = belirtec.endswith('%')
+        belirtec = belirtec.rstrip('%')
+    else:
+        ya, yb = set(_YUZDE.findall(_hucre_metni(a))), set(_YUZDE.findall(_hucre_metni(b)))
+        sa, sb = set(_SAYI.findall(_hucre_metni(a))), set(_SAYI.findall(_hucre_metni(b)))
+        if not (len(ya) == 1 and ya == yb and (sa <= sb or sb <= sa)):
+            return None
+        tur, belirtec, yuzde = 'gosterim', ya.pop(), True
+    if not belirtec:
+        return None
+    satir = _hucre_metni(str(r.get('kanit_cumle') or '').split('\n')[0])
+    desen = rf'(?<![\d.]){re.escape(belirtec)}' + (r'\s*%' if yuzde else r'(?![\d])')
+    n = len(re.findall(desen, satir))
+    return (tur, n) if n else None
+
+
+def hucre_anahtari(k):
+    """Yapısal tablo modelinin kayda verdiği değer hücresi çapası (sayfa, satır, sütun, parça); yoksa None."""
+    h = ((k or {}).get('hucre') or {}).get('deger')
+    return tuple(h) if h else None
 
 
 def _kanit_anahtari(kanit):
@@ -203,20 +279,27 @@ def _birlestir(plan, hedef, k, satir, kimlikler, pk, kilitli=frozenset()):
     return True
 
 
-def plan_olustur(kayitlar, mevcut, *, kilitli=frozenset(), kimlikler=None, haric=frozenset()):
+def plan_olustur(kayitlar, mevcut, *, kilitli=frozenset(), kimlikler=None, haric=frozenset(), baglantisiz=False,
+                 tablo_bolumu_zorunlu=False):
     """kayitlar: doğrulanmış otomatik kayıtlar; mevcut: sonuc satırları. -> plan sözlüğü.
     kilitli: kilitli_bos_alanlar çıktısı. kimlikler: {tablo: {id}} (canlı sözlük tabloları; yabancı anahtar denetimi).
-    haric: aktarim_disi_oku çıktısı; bu alanlar hiçbir tamamlamaya girmez (plan['aktarim_disi'])."""
+    haric: aktarim_disi_oku çıktısı; bu alanlar hiçbir tamamlamaya girmez (plan['aktarim_disi']).
+    baglantisiz: bağlantı kimlikleri plana girmez (yeni satırda NULL; bağlantı tamamlaması yok).
+    tablo_bolumu_zorunlu: tablo bölümü belirlenmemiş ('tablo_bolumu' anahtarı yok) tablo kaydı yeni satır olmaz.
+    Girdi kayıtları değiştirilmez (kopya üzerinde çalışılır)."""
     kanita_gore = defaultdict(list)
     en_buyuk = defaultdict(int)
     for r in mevcut:
         kanita_gore[(r['makale_id'], _kanit_anahtari(r.get('kanit_cumle')))].append(r)
         en_buyuk[r['makale_id']] = max(en_buyuk[r['makale_id']], int(r['satir_no']))
-    plan = {'ekle': [], 'tamamla': [], 'mevcut': [], 'catisma': [], 'belirsiz': [], 'reddedilen': []}
+    plan = {'ekle': [], 'tamamla': [], 'mevcut': [], 'catisma': [], 'belirsiz': [], 'reddedilen': [],
+            'ayni_hucre': []}
+    baglanti_disi = 0
     tamamlanan = set()
     kullanilan = set()                                    # her mevcut satır en çok bir otomatik kayıtla eşleşir
     yeni_anahtar = {}                                    # anahtar -> planlanan yeni satır
     kullanan = {}                                        # pk -> o satırla eşleşen (ilk) kaydın sonuç kimliği
+    kullanan_hucre = {}                                  # pk -> o satırla eşleşen (ilk) kaydın yapısal hücre çapası
     tamamla_idx = {}                                     # pk -> bekleyen tamamlama değerleri
     dagilim = defaultdict(lambda: defaultdict(int))     # eylem -> doğrulama türü -> kayıt
     izlenen = [a for a in plan]
@@ -232,6 +315,7 @@ def plan_olustur(kayitlar, mevcut, *, kilitli=frozenset(), kimlikler=None, haric
                 return
 
     for k in kayitlar:
+        k = dict(k)
         isle(onceki)
         onceki = (k, {a: len(plan[a]) for a in izlenen})
         if not (k.get('dogrulama') or {}).get('kabul'):
@@ -240,6 +324,15 @@ def plan_olustur(kayitlar, mevcut, *, kilitli=frozenset(), kimlikler=None, haric
         if not k.get('makale_id'):
             plan['reddedilen'].append({'neden': 'makale_id_yok', 'kayit': k})
             continue
+        uygunluk = sonuc_uygunluk_hatalari(k)
+        if uygunluk:
+            plan['reddedilen'].append({'neden': ';'.join(uygunluk), 'kayit': k})
+            continue
+        if baglantisiz:
+            for alan in BAGLANTI_ALANLARI:
+                if k.get(alan) is not None:
+                    baglanti_disi += 1
+                    k[alan] = None
         satirlar = [r for r in kanita_gore.get((k['makale_id'], _kanit_anahtari(k['kanit_cumle'])), [])
                     if analiz_uyumlu(k, r)]
         d, p = _sayi_anahtari(k.get('deger')), _sayi_anahtari(k.get('p'))
@@ -281,6 +374,7 @@ def plan_olustur(kayitlar, mevcut, *, kilitli=frozenset(), kimlikler=None, haric
             r = ayni[puan[0][1]]
             kullanilan.add((r['makale_id'], r['satir_no']))
             kullanan[(r['makale_id'], r['satir_no'])] = sonuc_kimligi(k)
+            kullanan_hucre[(r['makale_id'], r['satir_no'])] = hucre_anahtari(k)
             celisen = [a for a in TAMAMLANABILIR if r.get(a) and k.get(a)
                        and (_cekirdek(r[a]) != _cekirdek(k[a]) if a == 'deger'
                             else _sayi_anahtari(r[a]) != _sayi_anahtari(k[a]))]
@@ -312,6 +406,7 @@ def plan_olustur(kayitlar, mevcut, *, kilitli=frozenset(), kimlikler=None, haric
                 tamamlanan.add(pk)
                 kullanilan.add(pk)
                 kullanan[pk] = sonuc_kimligi(k)
+                kullanan_hucre[pk] = hucre_anahtari(k)
                 tamamla_idx[pk] = {**{a: k[a] for a in TAMAMLANABILIR if not r.get(a) and k.get(a)},
                                    **_bos_baglantilar(k, r, kilitli, kimlikler)}
                 plan['tamamla'].append({'pk': list(pk), 'degerler': tamamla_idx[pk]})
@@ -325,7 +420,59 @@ def plan_olustur(kayitlar, mevcut, *, kilitli=frozenset(), kimlikler=None, haric
                 plan['belirsiz'].append({'neden': 'ayni_kanitta_mevcut_satir', 'adaylar': [
                     [r['makale_id'], r['satir_no']] for r in satirlar], 'kayit': k})
             continue
-        anahtar = (k['makale_id'], _karsilastir(k['kanit_cumle']), _karsilastir(k['olcut']), _cekirdek(k.get('deger')))
+        if d and satirlar:
+            # Aynı hücre bilgisi mevcut satırda zaten var mı (kullanılmış satırlar dahil)? Yalnız şu durumlarda:
+            #  - gösterim farkı ('13%' ~ '4 (13%)') ve yüzde kanıt satırında tek -> aynı hücre (birden çoksa belirsiz);
+            #  - aynı çekirdek değer, değer satırda tek ve farklı dolu istatistik türü -> çatışma;
+            #  - aynı çekirdek değer ve aynı hücre: satırı kullanan kayıtla yapısal hücre çapaları eşit, ya da (çapa
+            #    karşılaştırılamıyorsa) tablo kanıtında değer satırda tek (tablo satırında tek hücre = tek sütun grubu).
+            # Farklı hücre / grup / ölçüt olabilecek her durumda (değer satırda birden çok, çapalar farklı, metin
+            # kanıtı) eski akış sürer: yalnız sayısal benzerlik birleştirme nedeni değildir.
+            ayni_h, belirsiz_h, catisma_h = [], [], []
+            ka = hucre_anahtari(k)
+            tablo_kaniti = k.get('kanit_turu') == 'tablo' or str(k.get('kanit_cumle') or '').lstrip().startswith('|')
+            for r in satirlar:
+                e = hucre_eslesmesi(k, r)
+                if not e:
+                    continue
+                tur, n = e
+                rpk = (r['makale_id'], r['satir_no'])
+                farkli_tur = bool(r.get('etki_turu') and k.get('etki_turu') and r['etki_turu'] != k['etki_turu'])
+                if tur == 'gosterim':
+                    (belirsiz_h if n > 1 else catisma_h if farkli_tur else ayni_h).append(r)
+                    continue
+                if n != 1:
+                    continue
+                if farkli_tur:
+                    catisma_h.append(r)
+                elif ka and kullanan_hucre.get(rpk):
+                    if kullanan_hucre[rpk] == ka:
+                        ayni_h.append(r)
+                elif tablo_kaniti:
+                    ayni_h.append(r)
+            if ayni_h or belirsiz_h or catisma_h:
+                adaylar = [[r['makale_id'], r['satir_no']] for r in ayni_h + belirsiz_h + catisma_h]
+                if belirsiz_h or len(adaylar) > 1:
+                    plan['belirsiz'].append({'neden': 'ayni_deger_kanitta_tekil_degil', 'adaylar': adaylar, 'kayit': k})
+                elif catisma_h:
+                    plan['catisma'].append({'pk': adaylar[0], 'alanlar': ['etki_turu'], 'kayit': k,
+                                            'neden': 'ayni_hucre_farkli_istatistik_turu'})
+                else:
+                    plan['mevcut'].append(adaylar[0])
+                    plan['ayni_hucre'].append({'pk': adaylar[0], 'mevcut_deger': ayni_h[0].get('deger'),
+                                               'kayit_deger': k.get('deger'), 'kanit_sayfa': k.get('sayfa')})
+                continue
+        # Yeni satır öncesi: literatür bağlamı, tablo bölümü, olcut uzunluğu.
+        hata = list(literatur_baglami(k))
+        if tablo_bolumu_zorunlu and k.get('kanit_turu') == 'tablo' and 'tablo_bolumu' not in k:
+            hata.append('tablo_bolumu_belirlenemedi')
+        if len(bolum_eki(k['olcut'], k) or '') > SUTUN_SINIRI['olcut']:
+            hata.append('olcut_bolum_ekiyle_sutun_sinirini_asiyor')
+        if hata:
+            plan['reddedilen'].append({'neden': ';'.join(hata), 'kayit': k})
+            continue
+        anahtar = (k['makale_id'], _karsilastir(k['kanit_cumle']), _karsilastir(bolum_eki(k['olcut'], k)),
+                   _cekirdek(k.get('deger')))
         if anahtar in yeni_anahtar:
             # Aynı sonucun ikinci kaydı (aynı kanıt, Türkçe ölçüt ve değer): ikinci satır açılmaz; planlanan satırın
             # boş alanları tamamlanır, çelişki varsa 'catisma'.
@@ -339,6 +486,9 @@ def plan_olustur(kayitlar, mevcut, *, kilitli=frozenset(), kimlikler=None, haric
         plan['ekle'].append(satir)
     isle(onceki)
     _haric_uygula(plan, haric)
+    plan['eksik_kimlik'] = [] if baglantisiz else eksik_kimlikler(
+        [k for k in kayitlar if (k.get('dogrulama') or {}).get('kabul') and k.get('makale_id')], kimlikler)
+    plan['baglanti_disi_alan'] = baglanti_disi
     plan['ozet'] = {a: len(v) for a, v in plan.items() if isinstance(v, list)}
     plan['ozet_dogrulama'] = {a: dict(v) for a, v in dagilim.items()}
     return plan
@@ -346,7 +496,8 @@ def plan_olustur(kayitlar, mevcut, *, kilitli=frozenset(), kimlikler=None, haric
 
 def plan_denetle(plan):
     """Yazımdan önce son denetim: değer kümeleri, uzunluklar, sütun adları. Hata listesi."""
-    hatalar = []
+    hatalar = [f"hedef sözlükte olmayan kimlik: {x['makale_id']} {x['alan']}={x['kimlik']}"
+               for x in plan.get('eksik_kimlik') or []]
     for r in plan['ekle']:
         if set(r) != set(SONUC_SUTUNLARI):
             hatalar.append(f'sütun kümesi: {sorted(set(r) ^ set(SONUC_SUTUNLARI))}')
@@ -473,6 +624,39 @@ def canli_kimlikler(hedef):
         conn.close()
 
 
+def tablo_bolumlerini_ekle(kayitlar, pdf_klasoru):
+    """'tablo_bolumu' anahtarı olmayan tablo kayıtlarına (önceki sürüm çıktıları) bölümü PDF'in yapısal tablo
+    modelinden ekler (src.tablo_yapisi.satir_bolumu; API yok). Belirlenemeyen kayıtta anahtar eklenmez: standart
+    komutta o kayıt yeni satır olmaz. Kayıt sayıları sözlüğü döner."""
+    eksik = [k for k in kayitlar if k.get('kanit_turu') == 'tablo' and 'tablo_bolumu' not in k]
+    sayim = {'eksik': len(eksik), 'eklenen': 0, 'bolumlu': 0, 'belirlenemeyen': 0, 'pdf_yok': 0}
+    if not eksik:
+        return sayim
+    from src import tablo_yapisi as Y
+    from src.pilot_clinical import pdf_pages
+    from src.sonuc_cikarim import belge_kimligi
+    belgeler = {k.get('document_id') for k in eksik}
+    envanter = {}
+    klasor = Path(pdf_klasoru) if pdf_klasoru else None
+    for pdf in (sorted(klasor.glob('*.pdf')) if klasor and klasor.is_dir() else []):
+        doc = belge_kimligi(pdf)
+        if doc in belgeler and doc not in envanter:
+            envanter[doc] = Y.tablo_envanteri(pdf_pages(str(pdf))[1])
+    for k in eksik:
+        env = envanter.get(k.get('document_id'))
+        if env is None:
+            sayim['pdf_yok'] += 1
+            continue
+        bulundu, bolum = Y.satir_bolumu(env, k.get('kanit_cumle'))
+        if not bulundu:
+            sayim['belirlenemeyen'] += 1
+            continue
+        k['tablo_bolumu'] = bolum
+        sayim['eklenen'] += 1
+        sayim['bolumlu'] += bolum is not None
+    return sayim
+
+
 def mevcut_oku(yol):
     data = json.loads(Path(yol).read_text(encoding='utf-8'))
     return data['satirlar']['sonuc'] if isinstance(data, dict) and 'satirlar' in data else data
@@ -490,6 +674,10 @@ def main(argv=None):
     ap.add_argument('--aktarim-disi', default=AKTARIM_DISI,
                     help='aktarım dışı kararlar (sonuc-aktarim-disi-v1); plan ve yazım ikisi de uygular')
     ap.add_argument('--hedef', default=NS.VARSAYILAN_HEDEF)
+    ap.add_argument('--pdf', default='data/pdfs',
+                    help='tablo bölümü için PDF klasörü (bölümü belirlenemeyen tablo kaydı yeni satır olmaz)')
+    ap.add_argument('--baglantisiz', action='store_true',
+                    help='hastalik_id / tani_id / tedavi_id plana girmez (bağlantılar bağlantı modülünün sorumluluğunda)')
     args = ap.parse_args(argv)
     if not args.aktarim_disi:
         raise SystemExit('--aktarim-disi kapatılamaz (boş yol verilemez)')
@@ -497,10 +685,13 @@ def main(argv=None):
     kayitlar = [k for k in kayitlari_oku(args.kayitlar)]
     # Kayıtlar çıkarım sırasında doğrulandı; aktarım öncesi sayfa metni olmadan yapılabilen denetimler tekrarlanır.
     gecerli = [k for k in kayitlar if not [h for h in dogrula(k, k['kanit_cumle']) if 'pdf_sayfasinda' not in h]]
+    bolum_sayim = tablo_bolumlerini_ekle(gecerli, args.pdf)
     mevcut = mevcut_oku(args.mevcut) if args.mevcut else canli_mevcut_oku(args.hedef)
     iliski = json.loads(Path(args.iliski).read_text(encoding='utf-8')) if args.iliski and Path(args.iliski).exists()         else None
     kilitli = kilitli_bos_alanlar(iliski)
-    plan = plan_olustur(gecerli, mevcut, kilitli=kilitli, kimlikler=canli_kimlikler(args.hedef), haric=haric)
+    plan = plan_olustur(gecerli, mevcut, kilitli=kilitli, kimlikler=canli_kimlikler(args.hedef), haric=haric,
+                        baglantisiz=args.baglantisiz, tablo_bolumu_zorunlu=True)
+    plan['tablo_bolumu'] = bolum_sayim
     yazim_haric = frozenset(haric) | kilitli               # yazım: aktarım dışı + ilişki modülünün NULL kararları
     Path(args.plan).parent.mkdir(parents=True, exist_ok=True)
     Path(args.plan).write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding='utf-8')
@@ -508,6 +699,10 @@ def main(argv=None):
                       'denetim': plan_denetle(plan)[:10]}, ensure_ascii=False))
     if args.yaz and args.rollback_testi:
         raise SystemExit('--yaz ile --rollback-testi birlikte kullanılamaz')
+    if plan['eksik_kimlik']:
+        raise NS.NormalSemaHatasi(f"hedef sözlükte olmayan {len(plan['eksik_kimlik'])} bağlantı kimliği (plan "
+                                  f"{args.plan} 'eksik_kimlik'); aktarım durduruldu: "
+                                  f"{[(x['makale_id'], x['alan'], x['kimlik']) for x in plan['eksik_kimlik'][:10]]}")
     if args.rollback_testi:
         from src.rag_sunum_tablolari import baglanti
         print(yaz(baglanti(NS.hedef_denetle(args.hedef)), plan, args.hedef, kalici=False, haric=yazim_haric))

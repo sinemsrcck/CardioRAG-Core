@@ -82,6 +82,54 @@ difference, correlation, regression coefficient, cut-off, qualitative, other or 
 or null. baglam: study_finding, literature, recommendation. yon_ifadesi: exact words of the evidence stating benefit,
 harm or non-significance, or null. Never invent values."""
 
+# Sınıfa duyarlı doğrulama (tablo modu): yapısal tablo modelinden gelen tanımlayıcı / grup karşılaştırması / literatür
+# özeti / yan yana tablo kayıtları ayrı istemle doğrulanır. Hasta özelliği ve grup karşılaştırması kapsamdadır ama klinik
+# sonlanım ya da tedavi etkinliği DEĞİLDİR (sonuc_cikarim / tablo_yapisi sınıf koruması: etki ölçüsü, yön, etken yok).
+# Diğer kayıtlar (LLM kayıtları dahil) DOGRULAMA_SYSTEM ile doğrulanır; önbellek anahtarları değişmez.
+SINIF_SURUM = 'sinif-dogrulayici-v1'
+TANIMLAYICI_SINIFLAR = ('grup_karsilastirmasi', 'hasta_ozelligi')
+SINIF_DUYARLI = TANIMLAYICI_SINIFLAR + ('literatur_ozeti', 'diger')
+SINIF_NITELIKLER = ('hasta_ozelligi', 'grup_karsilastirmasi', 'klinik_sonuc', 'tablo_basligi', 'yontem', 'tanim',
+                    'oneri_sonucsuz', 'diger')
+SINIF_KABUL = ('hasta_ozelligi', 'grup_karsilastirmasi', 'klinik_sonuc')
+# Yapısal kayıtta değer alanları hücreden birebir gelir: doğrulayıcı bunları yanlış bulursa revizyon hücre çapasını
+# düzeltemez; kayıt revizyonsuz 'belirsiz' kalır (gereksiz revizyon + yeniden doğrulama çağrısı yok).
+HUCRE_DEGER_ALANLARI = frozenset({'deger', 'ci95', 'p'})
+TABLO_ALANLARI = ('bilgi_sinifi', 'degisken_turu', 'yapi', '_sutun', 'kaynak_calisma', 'istatistik_ifadesi')
+
+SINIF_SYSTEM = """You verify automatically extracted TABLE records against their source table.
+Records come from tables of patient characteristics (baseline, demographic, laboratory, clinical characteristics,
+comorbidities, medication use), comparisons of a variable between patient groups, summaries of other studies, or
+side-by-side result tables. Each record has the evidence row (kanit_cumle), page text (baglam_metni), caption and column
+labels (tablo_basligi), the structural table class (tablo_sinifi) and the extracted fields. Judge ONLY from this source.
+Return JSON: {"findings": [{"id": <id>, "sonuc_niteligi": "<one of: hasta_ozelligi, grup_karsilastirmasi,
+klinik_sonuc, tablo_basligi, yontem, tanim, oneri_sonucsuz, diger>", "karar": "dogru" | "kismen" | "yanlis",
+"hatali_alanlar": [<field names>], "neden": "<max 20 words>"}]} with exactly one item per record.
+
+sonuc_niteligi:
+- hasta_ozelligi: a descriptive value of a variable (demographic, laboratory, clinical characteristic, comorbidity,
+  medication use) for a patient group or the whole sample, without a between-group comparison.
+- grup_karsilastirmasi: the value of a variable in one patient group reported together with another group and/or the
+  p value of that comparison.
+- klinik_sonuc: a clinical outcome, risk, prognosis, diagnostic performance, incidence/prevalence or treatment effect
+  result (for example an outcome rate reported for a study in a summary table).
+- tablo_basligi: a caption, header or label row, not a data row; yontem / tanim / oneri_sonucsuz / diger: no result.
+A difference in a baseline or descriptive variable between groups is a group comparison, NOT a clinical outcome or a
+treatment effect.
+
+Field checks (null fields are not errors when the table does not state them):
+- olcut_en is the variable (row label) or outcome of THIS value; olcu is the statistic name if stated.
+- hasta_grubu is the group / column of THIS value; karsilastirma is the other group compared; both from table labels.
+- deger, ci95, p come from this variable's row and this group's column; p belongs to this comparison.
+- etki_turu, if filled, is the statistic type stated by the table labels or footnotes (percentage for n (%), other for
+  mean / median); it must be null when the table does not state the statistic.
+- for hasta_ozelligi and grup_karsilastirmasi: etken and yon must be null.
+- baglam: çalışma bulgusu = this study's own patients; literatür = other studies.
+karar: dogru = every filled field correctly represents this cell; kismen = a real data value but a name field
+(olcut_en, olcu, hasta_grubu, karsilastirma, analiz, etki_turu, baglam) is wrong or missing and the source contains the
+correct one (list them in hatali_alanlar); yanlis = the value, p or statistic does not belong to this variable and group,
+or the row is not data."""
+
 _ISTATISTIK_ADI = re.compile(
     r'^(?:sen|spe|sens|spec|sensitivity|specificity|ppv|npv|acc|accuracy(?: rate)?|auc|auroc|area under (?:the )?curve|'
     r'or|hr|rr|irr|odds ratio|hazard ratio|relative risk|risk ratio|p|p ?value|p-value|95% ?ci|ci|mean|median|sd|se|'
@@ -149,12 +197,19 @@ def tablo_etiketleri(k, sayfa_metni):
     return None
 
 
-def aday_girdisi(k, sayfa_metni):
+def sinif_duyarli_mi(k):
+    """Yapısal tablo modelinin tanımlayıcı / grup / literatür / yan yana kaydı: SINIF_SYSTEM ile doğrulanır."""
+    return str(k.get('kaynak') or '').startswith('yapisal') and k.get('bilgi_sinifi') in SINIF_DUYARLI
+
+
+def aday_girdisi(k, sayfa_metni, sinif=False):
     g = {'kanit_turu': k.get('kanit_turu'), 'kanit_cumle': k['kanit_cumle'],
          'baglam_metni': baglam_penceresi(k['kanit_cumle'], sayfa_metni)}
     t = tablo_etiketleri(k, sayfa_metni)
     if t:
         g['tablo_basligi'] = t
+    if sinif:
+        g['tablo_sinifi'] = k.get('bilgi_sinifi')
     for a in ALANLAR:
         if k.get(a) not in (None, '', []):
             g[a] = k[a]
@@ -246,14 +301,21 @@ class Dogrulayici:
                 sonuc[g['id']] = v
         return sonuc
 
-    def dogrula(self, girdiler):
+    def dogrula(self, girdiler, sinif=False):
+        """sinif=False: DOGRULAMA_SYSTEM (yalnız klinik_sonuc kabul). sinif=True: SINIF_SYSTEM (hasta özelliği / grup
+        karşılaştırması / klinik sonuç kabul; başlık, yöntem, tanım … ret)."""
+        nitelikler, kabul = (SINIF_NITELIKLER, SINIF_KABUL) if sinif else (NITELIKLER, ('klinik_sonuc',))
+
         def gecerli(it):
-            return it.get('karar') in ('dogru', 'kismen', 'yanlis') and it.get('sonuc_niteligi') in NITELIKLER
+            return it.get('karar') in ('dogru', 'kismen', 'yanlis') and it.get('sonuc_niteligi') in nitelikler
         out = {}
-        for i, v in self._toplu('dogrulama', DOGRULAMA_SYSTEM, girdiler, gecerli).items():
+        if not girdiler:
+            return out
+        tur, system = ('sinif_dogrulama', SINIF_SYSTEM) if sinif else ('dogrulama', DOGRULAMA_SYSTEM)
+        for i, v in self._toplu(tur, system, girdiler, gecerli).items():
             v = dict(v)
-            if v['sonuc_niteligi'] != 'klinik_sonuc':
-                v['karar'] = 'yanlis'                    # klinik sonuç niteliği yoksa kabul edilmez
+            if v['sonuc_niteligi'] not in kabul:
+                v['karar'] = 'yanlis'                    # kabul edilebilir nitelik yoksa kabul edilmez
             out[i] = v
         return out
 
@@ -306,6 +368,7 @@ def revizyonu_uygula(k, rev, sayfa_metni, ek_metinler=(), hatali=None):
     if yon is None and not yon_ifadesi and hatali is not None and 'yon' not in hatali and \
             olcut_en == k.get('olcut_en') and (etki == k.get('etki_kodu') or etki is None):
         yon = k.get('yon')                               # işaretlenmemiş, aynı sonuç için önceki (doğrulanmış) yön
+    tablo_ek = {a: k[a] for a in TABLO_ALANLARI if a in k}   # tablo modu: yapısal sınıf / çapa ipuçları korunur
     yeni = C._kayit(k['makale_id'], k['document_id'], k['sayfa'], k['kanit_turu'], kanit,
                     etken=ad('etken', sayfa_metni if tablo else kanit), olcut_en=olcut_en, olcu=k.get('olcu'),
                     grup=ad('hasta_grubu', sayfa_metni), karsilastirma=ad('karsilastirma', sayfa_metni),
@@ -313,7 +376,44 @@ def revizyonu_uygula(k, rev, sayfa_metni, ek_metinler=(), hatali=None):
                     ek=[e for e in k.get('ek_istatistik') or [] if C._ek_kanitta(e, kanit)], yon=yon,
                     baglam=C.BAGLAM_KODU.get(rev.get('baglam'), k.get('baglam')),
                     kaynak=f"{k.get('kaynak')}+revizyon", tablo=k.get('tablo'))
+    yeni.update(tablo_ek)
+    if yeni.get('bilgi_sinifi') in TANIMLAYICI_SINIFLAR:
+        yeni['yon'] = None                               # hasta özelliği / grup karşılaştırması: sonlanım yönü yok
     return olcut_normalize(yeni)
+
+
+def _dogrula_yonlendir(kayitlar, sayfalar, dogrulayici):
+    """({id(kayıt): girdi}, {girdi id: karar}): sınıfa duyarlı kayıtlar SINIF_SYSTEM, diğerleri DOGRULAMA_SYSTEM."""
+    girdi, sinifli, genel = {}, [], []
+    for k in kayitlar:
+        s = sinif_duyarli_mi(k)
+        g = aday_girdisi(k, sayfalar.get(k['sayfa'], ''), sinif=s)
+        girdi[id(k)] = g
+        (sinifli if s else genel).append(g)
+    kararlar = dict(dogrulayici.dogrula(genel))
+    if sinifli:
+        kararlar.update(dogrulayici.dogrula(sinifli, sinif=True))
+    return girdi, kararlar
+
+
+def _kabul_et(k, v, tur):
+    """Kabul: doğrulama izi; sınıfa duyarlı kayıtta doğrulayıcının niteliği. Yapısal sınıfı tanımlayıcı olmayan
+    (literatür / yan yana) kayıt doğrulayıcıya göre hasta özelliği / grup karşılaştırmasıysa sınıfı o olur ve sonlanım
+    yönü taşımaz (tablo denetimi sınıf korumasından yeniden geçer)."""
+    s = sinif_duyarli_mi(k)
+    k['dogrulama'] = {'kabul': True, 'tur': tur, 'surum': SINIF_SURUM if s else SURUM}
+    if s:
+        k['dogrulama']['sonuc_niteligi'] = v.get('sonuc_niteligi')
+        if v.get('sonuc_niteligi') in TANIMLAYICI_SINIFLAR and k.get('bilgi_sinifi') not in TANIMLAYICI_SINIFLAR:
+            k['bilgi_sinifi'] = v['sonuc_niteligi']
+    if k.get('bilgi_sinifi') in TANIMLAYICI_SINIFLAR:
+        k['yon'] = None
+    return k
+
+
+def _hucre_degeri_tartismali(k, v):
+    return str(k.get('kaynak') or '').startswith('yapisal') and bool(
+        set(v.get('hatali_alanlar') or []) & HUCRE_DEGER_ALANLARI)
 
 
 def dogrulama_hatti(adaylar, onarim, sayfalar, dogrulayici, *, ek_baglam_fn=None, sonlandir=None):
@@ -330,18 +430,19 @@ def dogrulama_hatti(adaylar, onarim, sayfalar, dogrulayici, *, ek_baglam_fn=None
             sonuc['ret'].append({'kayit': k, 'neden': f'on_eleme:{neden}'})
         else:
             kalan.append(k)
-    girdi = {id(k): aday_girdisi(k, sayfalar.get(k['sayfa'], '')) for k in kalan}
-    kararlar = dogrulayici.dogrula(list(girdi.values()))
+    girdi, kararlar = _dogrula_yonlendir(kalan, sayfalar, dogrulayici)
     revize = []
     for k in kalan:
         v = kararlar.get(girdi[id(k)]['id'])
         if v is None:
             sonuc['bekleyen'].append({'kayit': k, 'neden': 'dogrulama_yaniti_yok'})
         elif v['karar'] == 'dogru':
-            k['dogrulama'] = {'kabul': True, 'tur': 'otomatik_kabul', 'surum': SURUM}
-            sonuc['kabul'].append(k)
+            sonuc['kabul'].append(_kabul_et(k, v, 'otomatik_kabul'))
         elif v['karar'] == 'yanlis':
             sonuc['ret'].append({'kayit': k, 'neden': f"dogrulayici_yanlis:{v['sonuc_niteligi']}:{v.get('neden')}"})
+        elif _hucre_degeri_tartismali(k, v):
+            sonuc['belirsiz'].append({'kayit': k, 'neden': 'yapisal_hucre_degeri_tartismali:'
+                                      + ','.join(sorted(set(v.get('hatali_alanlar') or []) & HUCRE_DEGER_ALANLARI))})
         else:
             revize.append((k, v.get('hatali_alanlar') or [], v.get('neden')))
     for k in onarim:
@@ -349,7 +450,7 @@ def dogrulama_hatti(adaylar, onarim, sayfalar, dogrulayici, *, ek_baglam_fn=None
             revize.append((k, ['etken', 'olcut_en'], 'etken / sonuç ölçütü adı kaynakta birebir değil ya da eksik'))
     rgirdi = []
     for k, hatali, neden in revize:
-        g = dict(aday_girdisi(k, sayfalar.get(k['sayfa'], '')))
+        g = dict(aday_girdisi(k, sayfalar.get(k['sayfa'], ''), sinif=sinif_duyarli_mi(k)))
         g.pop('id')
         g.update(hatali_alanlar=hatali, neden=neden, ek_baglam=list(ek_baglam_fn(k) if ek_baglam_fn else []))
         g['id'] = hashlib.sha256(json.dumps(g, ensure_ascii=False, sort_keys=True).encode('utf-8')).hexdigest()[:16]
@@ -373,15 +474,13 @@ def dogrulama_hatti(adaylar, onarim, sayfalar, dogrulayici, *, ek_baglam_fn=None
             sonuc['ret'].append({'kayit': y, 'neden': 'revizyon_deterministik:' + ';'.join(h or [on_eleme(y)])})
         else:
             ikinci.append(y)
-    g2 = {id(y): aday_girdisi(y, sayfalar.get(y['sayfa'], '')) for y in ikinci}
-    k2 = dogrulayici.dogrula(list(g2.values()))
+    g2, k2 = _dogrula_yonlendir(ikinci, sayfalar, dogrulayici)
     for y in ikinci:
         v = k2.get(g2[id(y)]['id'])
         if v is None:
             sonuc['bekleyen'].append({'kayit': y, 'neden': 'yeniden_dogrulama_yaniti_yok'})
         elif v['karar'] == 'dogru':
-            y['dogrulama'] = {'kabul': True, 'tur': 'revizyonla_kurtarildi', 'surum': SURUM}
-            sonuc['kabul'].append(y)
+            sonuc['kabul'].append(_kabul_et(y, v, 'revizyonla_kurtarildi'))
         elif v['karar'] == 'yanlis':
             sonuc['ret'].append({'kayit': y, 'neden': f"revizyon_sonrasi_yanlis:{v.get('neden')}"})
         else:

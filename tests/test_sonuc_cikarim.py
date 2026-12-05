@@ -360,6 +360,48 @@ class Calistirma(unittest.TestCase):
                 m4 = C.belge_isle(self.belge(), None, 'm', **kw)
             self.assertEqual((m4['api_cagrisi'], m4['dogrulayici_cagrisi']), (2, 0))   # doğrulayıcı önbellekten
 
+    def test_manifest_sozluk_kaynaklari_ve_degisince_yeniden_isleme(self):
+        with tempfile.TemporaryDirectory() as d:
+            s1, s2 = Path(d) / 'ceviri.json', Path(d) / 'baglanti.json'
+            s1.write_text('{"a": 1}', encoding='utf-8')
+            s2.write_text('{"b": 2}', encoding='utf-8')
+            self.assertIsNone(C.sozluk_kaynagi(Path(d) / 'yok.json'))
+            sozlukler = {'ceviri': C.sozluk_kaynagi(s1), 'baglanti': C.sozluk_kaynagi(s2)}
+            self.assertEqual(sozlukler['baglanti'], {'yol': s2.as_posix(),
+                                                     'sha256': C.hashlib.sha256(b'{"b": 2}').hexdigest()})
+            kw = self.kw(d, cagir=lambda *a: [])
+            m1 = C.belge_isle(self.belge(), None, 'm', sozlukler=sozlukler, **kw)
+            self.assertEqual(m1['durum'], 'tamam')
+            yazili = json.loads((Path(d) / 'rag' / ('d' * 64) / 'manifest.json').read_text(encoding='utf-8'))
+            self.assertEqual(yazili['sozlukler'], sozlukler)
+            self.assertTrue(C.belge_isle(self.belge(), None, 'm', sozlukler=sozlukler, **kw).get('atlandi'))
+            s2.write_text('{"b": 3}', encoding='utf-8')                       # bağlantı sözlüğü içeriği değişti
+            yeni = {**sozlukler, 'baglanti': C.sozluk_kaynagi(s2)}
+            m3 = C.belge_isle(self.belge(), None, 'm', sozlukler=yeni, **kw)
+            self.assertFalse(m3.get('atlandi'))
+            self.assertEqual(m3['sozlukler']['baglanti']['sha256'], C.hashlib.sha256(b'{"b": 3}').hexdigest())
+
+    def test_main_manifeste_sozluk_yollarini_yazar(self):
+        with tempfile.TemporaryDirectory() as d:
+            s = Path(d) / 'sozluk.json'
+            s.write_text('{"tablolar": {}}', encoding='utf-8')
+            yakalanan = {}
+
+            def sahte_isle(belge, client, model, **kw):
+                yakalanan.update(kw)
+                return {'durum': 'tamam'}
+
+            with mock.patch.object(C, 'belge_isle', side_effect=sahte_isle), \
+                    mock.patch.object(C, 'belge_yukle', return_value={}), \
+                    mock.patch.object(C, 'belge_kimligi', return_value='e' * 64), \
+                    mock.patch('src.normal_sozluk.kayit_oku', return_value=None), \
+                    mock.patch('builtins.print'):
+                C.main(['--pdf', str(Path(d) / 'x.pdf'), '--cikti', d, '--model', 'm', '--sozluk', str(s),
+                        '--baglanti-sozlugu', str(s), '--sozluk-kayit', str(Path(d) / 'yok.json'),
+                        '--makale-eslesme', str(Path(d) / 'yok.json')])
+            beklenen = {'yol': s.as_posix(), 'sha256': C.hashlib.sha256(s.read_bytes()).hexdigest()}
+            self.assertEqual(yakalanan['sozlukler'], {'ceviri': beklenen, 'baglanti': beklenen})
+
     def test_yalniz_onbellek_ve_butce(self):
         cagrilar = []
 

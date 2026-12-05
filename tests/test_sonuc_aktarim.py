@@ -103,11 +103,34 @@ class Plan(unittest.TestCase):
         self.assertEqual((p['ekle'][0]['hastalik_id'], p['ekle'][0]['tedavi_id'], p['ekle'][0]['tani_id']),
                          (1, 2, None))
 
-    def test_kanit_gerekcesiz_ya_da_sozlukte_olmayan_baglanti_yazilmaz(self):
+    def test_kanit_gerekcesiz_baglanti_bilincli_null(self):
         k = yeni(deger='0.852', ci95='0.542-0.915', p='0.679', analiz='multivariate')
-        k.update(hastalik_id=1, tedavi_id=2, baglanti_nedenleri={'hastalik': 'kanit_yan_cumlesi'})
+        k.update(hastalik_id=7, tedavi_id=2, baglanti_nedenleri={'hastalik': 'kanit_yan_cumlesi'})
         p = A.plan_olustur([k], [], kimlikler={'hastalik': {7}, 'tani': set(), 'tedavi': {2}})
-        self.assertEqual((p['ekle'][0]['hastalik_id'], p['ekle'][0]['tedavi_id']), (None, None))
+        self.assertEqual((p['ekle'][0]['hastalik_id'], p['ekle'][0]['tedavi_id']), (7, None))
+        self.assertEqual(p['eksik_kimlik'], [])                              # gerekçesiz bağlantı eksik sayılmaz
+        self.assertEqual(A.plan_denetle(p), [])
+
+    def test_sozlukte_olmayan_kimlik_raporlanir_ve_plan_denetimi_durur(self):
+        k = yeni(deger='0.852', ci95='0.542-0.915', p='0.679', analiz='multivariate')
+        k.update(hastalik_id=1, tedavi_id=2, baglanti_nedenleri={'hastalik': 'kanit_yan_cumlesi',
+                                                                  'tedavi': 'ayni_yan_cumle'})
+        p = A.plan_olustur([k], [], kimlikler={'hastalik': {7}, 'tani': set(), 'tedavi': {2}})
+        self.assertEqual([(x['alan'], x['tablo'], x['kimlik']) for x in p['eksik_kimlik']],
+                         [('hastalik_id', 'hastalik', 1)])
+        self.assertEqual(p['ozet']['eksik_kimlik'], 1)
+        self.assertTrue([h for h in A.plan_denetle(p) if 'hedef sözlükte olmayan kimlik' in h])
+        con = SahteBaglanti(SahteImlec())
+        with self.assertRaises(NS.NormalSemaHatasi):
+            A.yaz(con, p, 'test_hedef')
+        self.assertEqual(con.imlec.sorgular, [])                             # transaction hiç açılmadı
+        self.assertFalse(con.commit_edildi)
+
+    def test_reddedilmis_kaydin_kimligi_eksik_sayilmaz(self):
+        k = yeni()
+        k.update(hastalik_id=1, baglanti_nedenleri={'hastalik': 'kanit_yan_cumlesi'}, dogrulama={'kabul': False})
+        p = A.plan_olustur([k], [], kimlikler={'hastalik': {7}, 'tani': set(), 'tedavi': set()})
+        self.assertEqual(p['eksik_kimlik'], [])
 
 
 class AyniSonucunIkinciKaydi(unittest.TestCase):
@@ -402,6 +425,16 @@ class AktarimDisiKararlar(unittest.TestCase):
                     A.main(['--plan', str(Path(d) / 'plan.json')])
                 canli.assert_not_called()                                    # veritabanına hiç gidilmedi
 
+    def test_standart_komut_eksik_kimlikte_durur_ve_raporlar(self):
+        with tempfile.TemporaryDirectory() as d:
+            for ek in ((), ('--yaz',), ('--rollback-testi',)):
+                with mock.patch.object(self, 'KIMLIK', {'hastalik': set(), 'tani': set(), 'tedavi': {8}}):
+                    with self.assertRaises(NS.NormalSemaHatasi) as h:
+                        self.standart_komut(d, self.karar_dosyasi(d, []), *ek)
+                self.assertIn('hastalik_id', str(h.exception))
+                plan = json.loads((Path(d) / 'plan.json').read_text(encoding='utf-8'))   # rapor yazıldı
+                self.assertEqual([(x['alan'], x['kimlik']) for x in plan['eksik_kimlik']], [('hastalik_id', 5)])
+
     def test_standart_komutta_karar_dosyasi_kapatilamaz(self):
         with self.assertRaises(SystemExit):
             A.main(['--aktarim-disi', ''])
@@ -418,6 +451,197 @@ class DogrulayiciKapisi(unittest.TestCase):
         self.assertEqual((plan['ozet']['ekle'], plan['ozet']['reddedilen']), (2, 1))
         self.assertEqual(plan['reddedilen'][0]['neden'], 'dogrulayici_kabulu_yok')
         self.assertEqual(plan['ozet_dogrulama']['ekle'], {'otomatik_kabul': 1, 'revizyonla_kurtarildi': 1})
+
+
+# Literatür özeti tablosu satırı (sentetik): çalışma kimliği hücresi + iki koldaki yüzdeler tek hücrede.
+LIT = '|TRIAL-1,<sup>12</sup>2005|Ablation: 33 Control: 37|Recurrence Ablation: 4 (13%) AAD: 22<br>(63%) (P < .001)|'
+
+
+def lit_kayit(hucre=None, **kw):
+    kanit = kw.pop('kanit', LIT)
+    base = dict(etken='Ablation', olcut_en='Recurrence', grup='Paroxysmal AF', karsilastirma='AAD', etki='YUZDE',
+                deger='13%', p='< .001')
+    base.update(kw)
+    k = _kayit('M-1', 'D', 27, 'tablo', kanit, **base)
+    k['bilgi_sinifi'] = 'literatur_ozeti'
+    k['tablo_bolumu'] = None
+    if hucre:
+        k['hucre'] = {'deger': list(hucre)}
+    return k
+
+
+def lit_satir(satir_no, **kw):
+    r = dict(olcut='Recurrence', etki_turu='oran / yüzde', p='< .001', kanit_sayfa='27', kanit_cumle=LIT,
+             baglam='literatür')
+    r.update(kw)
+    return mevcut(satir_no, **r)
+
+
+class TekrarGosterimi(unittest.TestCase):
+    """Aynı hücre bilgisinin farklı istatistik gösterimi tekrar sayılır; yalnız sayısal benzerlik birleştirmez."""
+
+    def test_yuzde_ve_n_yuzde_ayni_hucre_mevcut(self):
+        p = A.plan_olustur([lit_kayit()], [lit_satir(114, deger='4 (13%)')])
+        self.assertEqual((p['ozet']['ekle'], p['ozet']['mevcut'], p['ozet']['ayni_hucre']), (0, 1, 1))
+        self.assertEqual(p['ayni_hucre'][0]['pk'], ['M-1', 114])
+
+    def test_br_ile_bolunmus_gosterim_de_ayni_hucre(self):
+        k = lit_kayit(etken='AAD', karsilastirma='Ablation', deger='63%')
+        p = A.plan_olustur([k], [lit_satir(115, deger='22<br>(63%)')])
+        self.assertEqual((p['ozet']['ekle'], p['ozet']['mevcut']), (0, 1))
+
+    def test_ayni_yuzde_satirda_iki_kez_belirsiz(self):
+        kanit = '|TRIAL-2,<sup>3</sup>2010|Recurrence Ablation: 4 (13%) AAD: 5 (13%)|'
+        p = A.plan_olustur([lit_kayit(kanit=kanit)], [lit_satir(9, deger='4 (13%)', kanit_cumle=kanit)])
+        self.assertEqual((p['ozet']['ekle'], p['ozet']['mevcut'], p['ozet']['belirsiz']), (0, 0, 1))
+        self.assertEqual(p['belirsiz'][0]['neden'], 'ayni_deger_kanitta_tekil_degil')
+
+    def test_farkli_yuzde_ortak_sayi_birlestirilmez(self):
+        kanit = '|TRIAL-3,<sup>4</sup>2011|Recurrence Ablation: 13 (23%) AAD: 4 (13%)|'
+        p = A.plan_olustur([lit_kayit(kanit=kanit, etken='AAD', karsilastirma='Ablation')],
+                           [lit_satir(9, deger='13 (23%)', kanit_cumle=kanit)])
+        self.assertEqual((p['ozet']['ekle'], p['ozet']['mevcut']), (1, 0))   # '13%' ile '13 (23%)' farklı bilgi
+
+    def test_farkli_kanit_satiri_birlestirilmez(self):
+        diger = '|TRIAL-4,<sup>5</sup>2012|Recurrence Ablation: 4 (13%)|'
+        p = A.plan_olustur([lit_kayit()], [lit_satir(9, deger='4 (13%)', kanit_cumle=diger)])
+        self.assertEqual(p['ozet']['ekle'], 1)
+
+    def test_ayni_hucre_farkli_istatistik_turu_catisma(self):
+        kanit = '|Cut-off|AMI Absent|87|7|92.6%|'
+        k = _kayit('M-1', 'D', 3, 'tablo', kanit, olcut_en='Percent correct', etki='DIGER', deger='92.6%')
+        k['tablo_bolumu'] = None
+        p = A.plan_olustur([k], [mevcut(106, olcut='Percent Correct', etki_turu='oran / yüzde', deger='92.6%',
+                                        kanit_cumle=kanit)])
+        self.assertEqual((p['ozet']['ekle'], p['ozet']['catisma']), (0, 1))
+        self.assertEqual(p['catisma'][0]['neden'], 'ayni_hucre_farkli_istatistik_turu')
+
+    def test_kullanilmis_satirda_ayni_hucre_capasi_ikinci_kayit_yeni_satir_olmaz(self):
+        kanit = '|TRIAL-5,<sup>6</sup>2019|Death Ablation vs control HR 0.86 (0.65-1.15)|'
+        r = lit_satir(162, olcut='Death', etki_turu='HR', deger='0.86', p=None, kanit_cumle=kanit)
+        k1 = lit_kayit(hucre=(27, 'x', 2, 0), kanit=kanit, olcut_en='Death', etki='HR', deger='0.86', p=None)
+        k2 = lit_kayit(hucre=(27, 'x', 2, 0), kanit=kanit, etken='Catheter ablation', olcut_en='Death or stroke',
+                       etki='HR', deger='0.86', p=None)
+        p = A.plan_olustur([k1, k2], [r])
+        self.assertEqual((p['ozet']['ekle'], p['ozet']['mevcut'], p['ozet']['ayni_hucre']), (0, 2, 1))
+        # Çapasız tablo kaydı: değer tablo satırında tek -> aynı hücre.
+        k2c = lit_kayit(kanit=kanit, etken='Catheter ablation', olcut_en='Death or stroke', etki='HR', deger='0.86',
+                        p=None)
+        self.assertEqual(A.plan_olustur([lit_kayit(kanit=kanit, olcut_en='Death', etki='HR', deger='0.86', p=None),
+                                         k2c], [r])['ozet']['ekle'], 0)
+        # Çapalar farklı hücreyi gösteriyorsa yalnız aynı sayı birleştirme nedeni değildir.
+        k2b = lit_kayit(hucre=(27, 'x', 3, 0), kanit=kanit, etken='Catheter ablation', olcut_en='Death or stroke',
+                        etki='HR', deger='0.86', p=None)
+        self.assertEqual(A.plan_olustur([k1, k2b], [r])['ozet']['ekle'], 1)
+
+    def test_tablo_satirinda_iki_kez_gecen_ayni_deger_birlestirilmez(self):
+        kanit = '|TRIAL-2, 2010|Death|HR 0.86 (0.65-1.15)|HR 0.86 (0.70-1.05)|'
+        r = lit_satir(5, olcut='Death', etki_turu='HR', deger='0.86', p=None, kanit_cumle=kanit)
+        k1 = lit_kayit(kanit=kanit, olcut_en='Death', etki='HR', deger='0.86', p=None, ci95='0.65-1.15')
+        k2 = lit_kayit(kanit=kanit, etken='Other arm', olcut_en='Death', etki='HR', deger='0.86', p=None,
+                       ci95='0.70-1.05')
+        self.assertEqual(A.plan_olustur([k1, k2], [r])['ozet']['ekle'], 1)
+
+    def test_hucre_eslesmesi_dogrudan(self):
+        r = {'deger': '4 (13%)', 'kanit_cumle': LIT}
+        self.assertEqual(A.hucre_eslesmesi({'deger': '13%'}, r), ('gosterim', 1))
+        self.assertIsNone(A.hucre_eslesmesi({'deger': '23%'}, r))
+        self.assertEqual(A.hucre_eslesmesi({'deger': '4'}, r), ('cekirdek', 1))   # plan: çapasız birleştirmez
+
+
+class LiteraturBaglami(unittest.TestCase):
+    def test_literatur_ozeti_yeni_satirda_literatur(self):
+        p = A.plan_olustur([lit_kayit()], [])
+        self.assertEqual(p['ekle'][0]['baglam'], 'literatür')
+
+    def test_alintilanan_calisma_gosterilemezse_yeni_satir_olmaz(self):
+        kanit = '|Recurrence|Ablation: 4 (13%)|AAD: 22 (63%)|'
+        p = A.plan_olustur([lit_kayit(kanit=kanit)], [])
+        self.assertEqual((p['ozet']['ekle'], p['reddedilen'][0]['neden']), (0, 'literatur_kaynagi_dogrulanamadi'))
+
+    def test_oneri_baglamina_ve_diger_siniflara_dokunulmaz(self):
+        k = lit_kayit()
+        k['baglam'] = 'öneri / kılavuz'
+        self.assertEqual(A.plan_olustur([k], [])['ekle'][0]['baglam'], 'öneri / kılavuz')
+        k = lit_kayit()
+        k['bilgi_sinifi'] = 'iliski_etki'
+        self.assertEqual(A.plan_olustur([k], [])['ekle'][0]['baglam'], 'çalışma bulgusu')
+
+    def test_girdi_kaydi_degismez(self):
+        k = lit_kayit()
+        A.plan_olustur([k], [])
+        self.assertEqual(k['baglam'], 'çalışma bulgusu')
+
+
+class TabloBolumu(unittest.TestCase):
+    SATIR_A = '|Non risk||62 (54.4)|59 (62.8)|3 (15.0)|<0.001|'
+    SATIR_B = '|Non risk||69 (60.5)|66 (70.2)|3 (15.0)|<0.001|'
+
+    def bolumlu(self, kanit, bolum):
+        k = _kayit('M-1', 'D', 3, 'tablo', kanit, olcut_en='Non risk', olcu='n (%)', grup='Present',
+                   karsilastirma='Absent', etki='YUZDE', deger='3 (15.0)', p='<0.001')
+        k['tablo_bolumu'] = bolum
+        return k
+
+    def test_farkli_zaman_araligi_olcutte_ayirt_edilir(self):
+        p = A.plan_olustur([self.bolumlu(self.SATIR_A, 'Marker change (0-3)h'),
+                            self.bolumlu(self.SATIR_B, 'Marker change (1-3)h')], [])
+        olcutler = [r['olcut'] for r in p['ekle']]
+        self.assertEqual(len(set(olcutler)), 2)
+        self.assertTrue(olcutler[0].endswith('– bölüm: Marker change (0-3)h'))
+        self.assertTrue(olcutler[1].endswith('– bölüm: Marker change (1-3)h'))
+
+    def test_bolum_zaten_olcutteyse_eklenmez(self):
+        k = self.bolumlu(self.SATIR_A, 'Present')                       # bölüm adı hasta grubunda geçiyor
+        self.assertNotIn('bölüm:', A.plan_olustur([k], [])['ekle'][0]['olcut'])
+        self.assertEqual(TR_bolum_eki('X – bölüm: Y', {'tablo_bolumu': 'Y'}), 'X – bölüm: Y')
+
+    def test_bolumu_belirlenemeyen_tablo_kaydi_standartta_yeni_satir_olmaz(self):
+        k = self.bolumlu(self.SATIR_A, None)
+        del k['tablo_bolumu']
+        p = A.plan_olustur([k], [], tablo_bolumu_zorunlu=True)
+        self.assertEqual((p['ozet']['ekle'], p['reddedilen'][0]['neden']), (0, 'tablo_bolumu_belirlenemedi'))
+        k['kanit_turu'] = 'metin'                                         # metin kaydında bölüm aranmaz
+        k['kanit_cumle'] = 'Non risk was 3 (15.0) vs 59 (62.8), p<0.001.'
+        self.assertEqual(A.plan_olustur([k], [], tablo_bolumu_zorunlu=True)['ozet']['ekle'], 1)
+
+
+def TR_bolum_eki(olcut, k):
+    from src.sonuc_olcut_tr import bolum_eki
+    return bolum_eki(olcut, k)
+
+
+class SonucUygunlugu(unittest.TestCase):
+    CUMLE = ('However, a significant benefit of the test lies in its capability to assess life-threatening '
+             'differential diagnoses.')
+
+    def test_yontem_yetenegi_sonuc_tablosuna_girmez(self):
+        k = _kayit('M-1', 'D', 7, 'metin', self.CUMLE, etken='Test',
+                   olcut_en='capability to assess life-threatening differential diagnoses', etki='NITEL', yon='olumlu')
+        p = A.plan_olustur([k], [])
+        self.assertEqual((p['ozet']['ekle'], p['reddedilen'][0]['neden']), (0, 'yontem_yetenegi_sonuc_degil'))
+
+    def test_sayisal_ya_da_klinik_sonuc_kaydi_etkilenmez(self):
+        k = _kayit('M-1', 'D', 7, 'metin', 'Ablation reduced mortality.', etken='Ablation', olcut_en='mortality',
+                   etki='NITEL', yon='olumlu')
+        self.assertEqual(A.plan_olustur([k], [])['ozet']['ekle'], 1)
+        k = _kayit('M-1', 'D', 7, 'metin', 'Its ability to detect ischemia: AUC 0.81.', etken='Test',
+                   olcut_en='ability to detect ischemia', etki='AUC', deger='0.81')
+        self.assertEqual(A.plan_olustur([k], [])['ozet']['ekle'], 1)    # değerli tanısal performans kaydı
+
+
+class BaglantisizPlan(unittest.TestCase):
+    def test_baglanti_kimlikleri_plana_girmez(self):
+        k = yeni()
+        k.update(hastalik_id=5, tedavi_id=8, baglanti_nedenleri={'hastalik': 'kanit', 'tedavi': 'kanit'})
+        kimlik = {'hastalik': {5}, 'tani': set(), 'tedavi': {8}}
+        p = A.plan_olustur([k], [mevcut(7, deger='1.254', hastalik_id=None)], kimlikler=kimlik, baglantisiz=True)
+        self.assertEqual(p['tamamla'], [{'pk': ['M-1', 7], 'degerler': {'ci95': '0.892-1.372', 'p': '0.002'}}])
+        self.assertEqual(p['baglanti_disi_alan'], 2)
+        k2 = dict(k, kanit_cumle='|Sex|1.5 (1.1-2.0)|0.01|', etken='Sex', deger='1.5', ci95='1.1-2.0', p='0.01')
+        p = A.plan_olustur([k2], [], kimlikler=kimlik, baglantisiz=True)
+        self.assertEqual({p['ekle'][0][a] for a in A.BAGLANTI_ALANLARI}, {None})
+        self.assertEqual(p['eksik_kimlik'], [])
 
 
 if __name__ == '__main__':
