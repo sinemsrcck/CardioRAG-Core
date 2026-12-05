@@ -245,6 +245,21 @@ class IliskiNormalizeTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             N.sozluk_ciktisi(self._sozluk(), [dict(kayitlar[0], kanit_cumle='yok')], [self.YENI])
 
+    def test_kayit_guncelle_sonrasi_sozluk_yeniden_uretiliyor(self):
+        """Kayıt defteri güncellendikten sonra yeni varlığın kayıtları karar_yeni değil birebir eşleşir;
+        sözlük çıktısı yine aynı biçimlerle üretilmeli."""
+        with tempfile.TemporaryDirectory() as d:
+            kayit_yolu = self._ortam(d, [_k('tani', 'Holter monitoring', kanit='24-hour Holter monitoring was performed.')])
+            kararlar = self._kararlar(d, [self.YENI_KARAR], [self.YENI])
+            cikti = Path(d) / 'sozluk_yeni.json'
+            ortak = dict(sozluk=self._sozluk(), kararlar_yolu=kararlar, sozluk_cikti=cikti,
+                         sozluk_denetle=lambda data, icd10: [], icd10_kodlari=set())
+            N.calistir(Path(d) / 'girdi', kayit_yolu, kayit_guncelle=True, **ortak)
+            ilk = cikti.read_bytes()
+            o = N.calistir(Path(d) / 'girdi', kayit_yolu, **ortak)
+            self.assertEqual(o['eslesme_yolu'], {'birebir': 1})
+            self.assertEqual(cikti.read_bytes(), ilk)
+
     def test_sozluk_dogrulama_basarisiz_kayit_degismiyor(self):
         with tempfile.TemporaryDirectory() as d:
             kayit_yolu = self._ortam(d, [_k('tani', 'Holter monitoring', kanit='Holter monitoring was used.')])

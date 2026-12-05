@@ -285,11 +285,16 @@ def kayit_guncellenmis(ham_kayit, yeni_varliklar):
 
 def sozluk_ciktisi(sozluk, normalize, yeni_varliklar):
     """--sozluk kopyası + yeni varlıklar + karar_yuzey bicimleri (yalnız kanıtta birebir geçenler, tekrarsız).
+    Yeni varlığın biçimleri eşleşme yolundan bağımsız, o (tur, id)'ye bağlı bütün kayıtlardan alınır: kayıt defteri
+    --kayit-guncelle ile güncellendikten sonra aynı kayıtlar karar_yeni yerine birebir / uzun_ad ile eşleşir.
     Dönüş: (sözlük, istatistik)."""
     out = copy.deepcopy(sozluk)
     ist = Counter()
-    bicimler = defaultdict(list)        # (tur, id) -> [(varlik_en, kayit_kimligi)]
+    bicimler = defaultdict(list)        # (tur, id) -> [kayıt]; karar_yuzey / karar_yeni
+    tum = defaultdict(list)             # (tur, id) -> [kayıt]; bütün eşleşme yolları
     for k in normalize:
+        if k.get('varlik_id') is not None:
+            tum[(k['kategori'], k['varlik_id'])].append(k)
         if k['eslesme_yolu'] in ('karar_yuzey', 'karar_yeni'):
             bicimler[(k['kategori'], k['varlik_id'])].append(k)
 
@@ -318,7 +323,7 @@ def sozluk_ciktisi(sozluk, normalize, yeni_varliklar):
         liste = out.setdefault(tur, [])
         if any(x.get(idcol) == v.get('id') for x in liste):
             continue
-        kayitlar = bicimler.get((tur, v.get('id')), [])
+        kayitlar = tum.get((tur, v.get('id')), [])
         varlik = {idcol: v.get('id'), 'ad_tr': v.get('ad_tr'), 'ad_en': v.get('ad_en'), 'tur': v.get('tur_degeri'),
                   'kaynak_adaylar': sorted({k['kayit_kimligi'] for k in kayitlar}), 'yuzey_bicimleri': []}
         ekle_yeni(varlik, kayitlar)
