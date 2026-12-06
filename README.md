@@ -713,3 +713,18 @@ FROM v_rag_dogrulama_durumu;
 
 - `.env` (şifreler, API anahtarı) ve `backups/` (veritabanı yedekleri) `.gitignore`'dadır, git'e girmez. Paylaşılan şablon yalnızca boş değerli `.env.example`'dır.
 - `data/pdfs/` ve `data/review/` de git'e girmez.
+
+
+## Innova ortak şeması ve ICD-10 uyumluluğu
+
+Normalize hedef için resmî Innova `ba91e0e` ve Innova_Proje `cb90e10` aynı DDL'i yayımlar. `tkd_kurallari` tablosunda iki nullable kılavuz sayacı ve beş yeni kural bulunur. Mevcut sayaçlar korunur. Boş kılavuz sayaçları, ilgili kural için Innova'da kaynak değer varsa doldurulur.
+
+| Innova'nın 96 koduna eklenen grup | Kodlar | Korunma gerekçesi |
+|---|---|---|
+| Güncel CardioRAG verisi, 4 kod | `I46`, `I61`, `J45.9`, `N18` | 2778 kayıtlık dump'ta hastalık satırları bu kodlara başvurur. |
+| Kaynak SQL seed'i, 16 kod | `E75.6`, `F01`, `G30`, `I09.9`, `I24.0`, `I25`, `I25.8`, `I47.9`, `I62`, `I82.9`, `I99`, `J12.9`, `J44.9`, `J45.0`, `Q24.5`, `T82.0` | Ortak SQL dosyasındaki 17 seed hastalık satırının FK bütünlüğünü korur. |
+| Mevcut referans kataloğu, 3 kod | `I05`, `I31.9`, `I48.9` | Önceki CardioRAG kataloğundaki referansları korur. Seed ve 2778 dump'ında bu kodlara hastalık başvurusu yoktur. |
+
+100 kodluk küme güncel CardioRAG veri bağımlılıklarını, 119 kodluk küme ayrıca kaynak seed ve katalog uyumluluğunu kapsar. Kaynak seed `d079d13` ile CardioRAG'e eklendi ve PR #59 ile `main`e alındı. Dış kaynak commit'i kesin doğrulanamadı. CardioRAG kurulumu, ortak dosyanın DDL'ini, referans satırlarını ve PDF hash'iyle doğrulanmış makale kimliklerini kullanır. Kaynak seed'in klinik ve sözlük kayıtları CardioRAG klinik verisine aktarılmaz.
+
+Mevcut hedefte `python -m src.normal_sema uyarlama-plani --hedef kardiyo_tam_metin_6_normal_cardiorag` salt okunur DDL ve referans planı üretir. Doğrulanmış yedek ve bakım penceresiyle önce eklemeli DDL uygulanır, ardından şema yeniden denetlenir ve referans transaction'ı ayrı yürütülür. MySQL DDL'i örtük commit yapar. Referans transaction'ının geri alınması DDL'i geri almaz.

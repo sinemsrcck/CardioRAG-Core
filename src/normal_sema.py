@@ -30,7 +30,13 @@ SÖZLÜK ARAYÜZÜ (sözlük modülü -> ilişki modülü), tek JSON dosyası:
   şemaya yazılmaz (yeni sütun yok).
 
     python -m src.normal_sema plan [--pdf-klasoru data/pdfs]     # kurulum planı özeti (veritabanı yok)
+    python -m src.normal_sema uyarlama-plani --hedef <veritabanı>  # salt okunur DDL ve referans planı
+
+Mevcut hedefe uyarlama: bakım penceresinde yedek alın, salt okunur önizlemeyi inceleyin, yalnız üretilen
+ALTER ifadesini uygulayın ve önizlemeyi yeniden çalıştırın. MySQL DDL örtük commit yapar.
+Referans DML'ini DDL'den sonra ayrı ve yeni bir bağlantıda referanslari_uyarla ile uygulayın.
 """
+from copy import deepcopy
 import hashlib
 import json
 import re
@@ -443,6 +449,137 @@ def sema_farklari(beklenen, okunan):
     return farklar
 
 
+TKD_KILAVUZ_SUTUNLARI = (
+    'tkd_kilavuzunda_tercih_sayisi',
+    'tkd_kilavuzunda_kacinilan_sayisi',
+)
+ICD_AD_DUZELTMELERI = frozenset(('U07.1', 'N18.5'))
+
+
+def uyarlama_ddl(okunan, path=KAYNAK_SQL):
+    """Bilinen eski veya kısmen uyarlanmış yapıda yalnız eksik TKD sütunlarını ekler."""
+    beklenen = beklenen_sema(path)
+    tablo = 'tkd_kurallari'
+    taslak = deepcopy(okunan)
+    sutunlar = taslak['tablolar'].get(tablo, {}).get('sutunlar', [])
+    beklenen_sutunlar = beklenen['tablolar'][tablo]['sutunlar']
+    adlar = {s['ad'] for s in sutunlar}
+    eklemeler = []
+    for i, sutun in enumerate(beklenen_sutunlar):
+        ad = sutun['ad']
+        if ad not in TKD_KILAVUZ_SUTUNLARI or ad in adlar:
+            continue
+        onceki = beklenen_sutunlar[i - 1]['ad']
+        if onceki not in adlar:
+            raise NormalSemaHatasi(f'TKD sütununun konumu doğrulanamadı: {onceki}')
+        konum = next(j for j, s in enumerate(sutunlar) if s['ad'] == onceki)
+        sutunlar.insert(konum + 1, dict(sutun))
+        adlar.add(ad)
+        eklemeler.append(f'ADD COLUMN `{ad}` INT NULL AFTER `{onceki}`')
+    farklar = sema_farklari(beklenen, taslak)
+    if farklar:
+        raise NormalSemaHatasi('Uyarlama kapsamı dışındaki şema farkları: ' + '; '.join(farklar))
+    return ['ALTER TABLE `tkd_kurallari` ' + ', '.join(eklemeler)] if eklemeler else []
+
+
+def _referans_satirlari(path):
+    kaynak = kaynak_oku(path)
+    return {
+        tablo: [dict(zip(_cols(m[2]), row))
+                for st in kaynak['insertler'].get(tablo, [])
+                for m in [INSERT_RE.match(st)]
+                for row in _degerler(m[3])]
+        for tablo in REFERANS_TABLOLARI
+    }
+
+
+def _referans_anahtarlari(satirlar, anahtar):
+    sonuc = {}
+    for satir in satirlar:
+        deger = satir[anahtar]
+        if not deger or deger in sonuc:
+            raise NormalSemaHatasi(f'Boş veya yinelenen referans anahtarı: {anahtar}={deger!r}')
+        sonuc[deger] = satir
+    return sonuc
+
+
+def referans_uyarlama_plani(mevcut, path=KAYNAK_SQL):
+    """(SQL, parametreler) çiftleri. Fazla referanslar, eski sayaçlar ve dolu yeni sayaçlar korunur."""
+    plan = []
+    for tablo, satirlar in _referans_satirlari(path).items():
+        anahtar = 'kod' if tablo == 'icd10_who' else 'kural'
+        eski = _referans_anahtarlari(mevcut[tablo], anahtar)
+        for deger, hedef in _referans_anahtarlari(satirlar, anahtar).items():
+            if deger not in eski:
+                sutunlar = ', '.join(f'`{s}`' for s in hedef)
+                yerler = ', '.join(['%s'] * len(hedef))
+                plan.append((f'INSERT INTO `{tablo}` ({sutunlar}) VALUES ({yerler})', tuple(hedef.values())))
+                continue
+            simdiki = eski[deger]
+            if tablo == 'icd10_who':
+                alanlar = ('who_adi_en', 'saglik_bakanligi_adi_tr') if deger in ICD_AD_DUZELTMELERI else ()
+                alanlar = [s for s in alanlar if simdiki[s] != hedef[s]]
+            else:
+                alanlar = [s for s in TKD_KILAVUZ_SUTUNLARI if simdiki.get(s) is None and hedef[s] is not None]
+            if alanlar:
+                atamalar = ', '.join(f'`{s}` = %s' for s in alanlar)
+                plan.append((f'UPDATE `{tablo}` SET {atamalar} WHERE BINARY `{anahtar}` = BINARY %s',
+                             tuple(hedef[s] for s in alanlar) + (deger,)))
+    return plan
+
+
+def _uyarlama_oku(cur, hedef, path, *, kilitle=False):
+    hedef_denetle(hedef)
+    cur.execute('SELECT DATABASE()')
+    if cur.fetchone()[0] != hedef:
+        raise NormalSemaHatasi(f'Bağlantı uyarlama hedefini seçmemiş: {hedef!r}')
+    sema = okunan_sema(cur, hedef)
+    ddl = uyarlama_ddl(sema, path)
+    if kilitle and ddl:
+        raise NormalSemaHatasi('Önce DDL uyarlamasını ayrı olarak uygulayın')
+    mevcut = {}
+    for tablo in REFERANS_TABLOLARI:
+        cur.execute(f'SELECT * FROM `{tablo}`' + (' FOR UPDATE' if kilitle else ''))
+        mevcut[tablo] = [dict(zip(cur.column_names, r)) for r in cur.fetchall()]
+    cur.execute('SELECT DISTINCT icd10 FROM hastalik WHERE icd10 IS NOT NULL')
+    kullanilan = {r[0] for r in cur.fetchall()}
+    var_olan = {r['kod'] for r in mevcut['icd10_who']}
+    if eksik := kullanilan - var_olan:
+        raise NormalSemaHatasi(f'Uyarlama öncesi eksik ICD-10 referansları: {sorted(eksik)}')
+    return {'ddl': ddl, 'referans_dml': referans_uyarlama_plani(mevcut, path)}
+
+
+def uyarlama_onizleme(conn, hedef, path=KAYNAK_SQL):
+    """Sadece SELECT kullanarak şema ve referans işlemlerini ayrı listeler."""
+    cur = conn.cursor()
+    try:
+        return _uyarlama_oku(cur, hedef, path)
+    finally:
+        cur.close()
+
+
+def referanslari_uyarla(conn, hedef, path=KAYNAK_SQL):
+    """DDL tamamlandıktan sonra, yazıcılar durdurulmuşken yalnız referans DML'ini uygular."""
+    if conn.in_transaction:
+        raise NormalSemaHatasi('Referans uyarlaması için yeni bir bağlantı kullanın')
+    conn.start_transaction()
+    try:
+        cur = conn.cursor()
+        try:
+            plan = _uyarlama_oku(cur, hedef, path, kilitle=True)['referans_dml']
+            for sql, parametreler in plan:
+                cur.execute(sql, parametreler)
+                if cur.rowcount != 1:
+                    raise NormalSemaHatasi(f'Beklenmeyen referans satırı sayısı: {cur.rowcount}')
+        finally:
+            cur.close()
+        conn.commit()
+    except BaseException:
+        conn.rollback()
+        raise
+    return len(plan)
+
+
 # ---------------------------------------------------------------------------
 # Sözlük arayüzü denetimi
 # ---------------------------------------------------------------------------
@@ -586,13 +723,7 @@ def aday_kumesi_oku(paths):
 
 
 def referans_icd10(path=KAYNAK_SQL):
-    kaynak = kaynak_oku(path)
-    kodlar = set()
-    for st in kaynak['insertler'].get('icd10_who', []):
-        m = INSERT_RE.match(st)
-        cols = [c.strip(' `') for c in m.group(2).split(',')]
-        kodlar |= {dict(zip(cols, r))['kod'] for r in _degerler(m.group(3))}
-    return kodlar
+    return {r['kod'] for r in _referans_satirlari(path)['icd10_who']}
 
 
 def main(argv=None):
@@ -607,7 +738,18 @@ def main(argv=None):
     sub = p.add_subparsers(dest='komut', required=True)
     pl = sub.add_parser('plan', help='kurulum planı özeti (veritabanı bağlantısı yok)')
     pl.add_argument('--pdf-klasoru', default=str(ROOT / 'data' / 'pdfs'))
+    uy = sub.add_parser('uyarlama-plani', help='mevcut hedef için salt okunur uyarlama önizlemesi')
+    uy.add_argument('--hedef', required=True)
     args = p.parse_args(argv)
+    if args.komut == 'uyarlama-plani':
+        from src.rag_sunum_tablolari import baglanti
+
+        conn = baglanti(hedef_denetle(args.hedef))
+        try:
+            print(json.dumps(uyarlama_onizleme(conn, args.hedef), ensure_ascii=False, indent=1))
+        finally:
+            conn.close()
+        return
     plan = kurulum_plani(set(pdf_kimlikleri(args.pdf_klasoru)))
     print(json.dumps({'ifade_sayisi': len(plan['ifadeler']), 'tablolar': plan['tablolar'], 'viewler': plan['viewler'],
                       'makaleler': plan['makaleler'], 'dogrulanamayan_makaleler': plan['dogrulanamayan_makaleler']},
