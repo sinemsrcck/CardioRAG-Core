@@ -199,6 +199,15 @@ class KumeRaporu(unittest.TestCase):
         self.assertIn('uretim_tekrar_durumu', r['otomatik_906']['kirilim'])
         metin = E.markdown(r) + json.dumps(r, ensure_ascii=False) + (E.__doc__ or '')
         self.assertIsNone(re.search(r'recall|precision|\bf1\b|duyarlılık|kesinlik', metin, re.I))
+        md = E.markdown(r)
+        self.assertIn('İçerik/kanıt örtüşmesi', md)
+        self.assertIn('tekil atama: 1 (%100,00)', md)
+        self.assertIn('Aynı kanıt cümlesindeki farklı ölçüt / grup / karşılaştırma / yön', md)
+        self.assertNotIn('arşılanma', md)
+        self.assertNotIn('arşılandığı', md)
+
+    def test_yuzde_bicimi(self):
+        self.assertEqual((E._yuzde(0.8996), E._yuzde(0.6457), E._yuzde(None)), ('%89,96', '%64,57', '—'))
 
 
 class SizintiYok(unittest.TestCase):
