@@ -113,6 +113,32 @@ class OkuyucuTest(unittest.TestCase):
             self.assertEqual((ozet(s, tur)['yalniz_bizde'], ozet(s, tur)['yalniz_digerde']), (0, 0))
             self.assertEqual(ozet(s, tur)['ortaklarda_tam_uyum'], ozet(s, tur)['ortak'])
 
+    def test_mysqldump_bicimi(self):
+        """mysqldump: sütun özellikli DDL (CHARACTER SET … COLLATE), kısıt satırları, sütun listesiz INSERT."""
+        dump = ("-- MySQL dump\n/*!40101 SET NAMES utf8mb4 */;\nDROP TABLE IF EXISTS `hastalik`;\n"
+                "CREATE TABLE `hastalik` (\n  `hastalik_id` int NOT NULL AUTO_INCREMENT,\n"
+                "  `ad_tr` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,\n"
+                "  `ad_en` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,\n"
+                "  `icd10` varchar(10) DEFAULT NULL,\n  PRIMARY KEY (`hastalik_id`),\n"
+                "  UNIQUE KEY `ad_tr` (`ad_tr`),\n  KEY `icd10` (`icd10`),\n"
+                "  CONSTRAINT `fk1` FOREIGN KEY (`icd10`) REFERENCES `icd10_who` (`kod`)\n"
+                ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n"
+                "LOCK TABLES `hastalik` WRITE;\n"
+                "INSERT INTO `hastalik` VALUES (1,'Sepsis','Sepsis','A41.9'),(2,'Şok;x','Shock',NULL);\n"
+                "UNLOCK TABLES;\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / 'd.sql'
+            p.write_text(dump, encoding='utf-8')
+            d = K.sql_dosyasindan(p)
+            sema, _ = K.dump_oku(p)
+            self.assertEqual(d['hastalik'], [h(1, 'Sepsis', 'Sepsis', 'A41.9'), h(2, 'Shock', 'Şok;x')])
+            self.assertEqual(sema['hastalik']['sutunlar'], ['hastalik_id', 'ad_tr', 'ad_en', 'icd10'])
+            self.assertEqual(sema['hastalik']['not_null'], {'hastalik_id', 'ad_tr'})
+            self.assertEqual(sema['hastalik']['fk'], [(('icd10',), 'icd10_who', ('kod',))])
+            p.write_text(dump.replace("'A41.9')", "'A41.9',9)"), encoding='utf-8')
+            with self.assertRaises(NS.NormalSemaHatasi):                # değer sayısı tutmuyor: sessiz kesme yok
+                K.sql_dosyasindan(p)
+
     def test_json_okuyucu(self):
         with tempfile.TemporaryDirectory() as tmp:
             p, q = Path(tmp) / 's.json', Path(tmp) / 'i.json'
