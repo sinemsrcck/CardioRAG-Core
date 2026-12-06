@@ -195,11 +195,46 @@ def rol_denetimi(k, tur, bicimler, hastaliklar, sayfa_metni=''):
     return None
 
 
+# Tanımlayıcı tablo satırı kuralı (6 Aralık 2026 kararı: başlangıç tablosundaki eşlik eden hastalık satırı hastalik_id'ye
+# bağlanmaz). Sınıf ve değişken türü main'deki Phase 1 tablo modelinin (src.tablo_yapisi; sonuc_cikarim kayda yazar)
+# değerleridir: SONLANIM_DISI ('grup_karsilastirmasi', 'hasta_ozelligi') klinik sonlanım değil, tanımlayıcı satırdır.
+# Not: tablo_yapisi grup + p sütunlu her tabloyu 'grup_karsilastirmasi' sayar; kural tablo başlığına bakmaz (tahmin yok).
+ESLIK_DEGISKEN_TURU = 'klinik_ozellik'
+ESLIK_NEDENI = 'tanimlayici_tablo_satiri_hastalik'
+
+
+def satir_etiketi(kanit):
+    """Kanıt tablo satırının (ilk satır) ilk hücresi, tablo_yapisi ile aynı temizlikle (sonuc_istatistik.temiz). Devam
+    satırında (ilk hücre boş) '' döner: üst satırın etiketi kayıtta yok, kural uygulanmaz."""
+    from src import sonuc_istatistik as I
+    hucreler = I.hucreler(str(kanit or '').strip().split('\n')[0])
+    return I.temiz(hucreler[0]) if hucreler else ''
+
+
+def tanimlayici_satir_hastaligi(k, hid, hastalik_bicimleri, sinif=None, degisken_turu=None, etiket=None):
+    """Tablo kanıtlı kaydın hastalığı tanımlayıcı satırın değişkeni mi (eşlik eden hastalık satırı): bilgi sınıfı
+    tablo_yapisi.SONLANIM_DISI'nda, değişken türü 'klinik_ozellik' ve hid'in olumsuzlanmamış bahsi satır etiketinde.
+    sinif / degisken_turu / etiket verilmezse kaydın kendi alanları (bilgi_sinifi, degisken_turu) ve satir_etiketi.
+    Sınıfı ya da değişken türü bilinmeyen kayıtta False (tahmin yok)."""
+    from src import normal_iliski as R
+    from src import tablo_yapisi as Y
+    if hid is None or k.get('kanit_turu') != 'tablo':
+        return False
+    sinif = k.get('bilgi_sinifi') if sinif is None else sinif
+    degisken_turu = k.get('degisken_turu') if degisken_turu is None else degisken_turu
+    if sinif not in Y.SONLANIM_DISI or degisken_turu != ESLIK_DEGISKEN_TURU:
+        return False
+    etiket = satir_etiketi(k.get('kanit_cumle')) if etiket is None else etiket
+    return any(not neg for *_, neg in R.bahisler(etiket or '', {hid: hastalik_bicimleri}))
+
+
 def baglantilari_coz(kayitlar, sozluk, sayfalar=None, kayit=None):
     """Kayıtlara hastalik_id / tani_id / tedavi_id ve gerekçeleri ekler (yerinde). Sözlük yoksa hiçbir şey yapmaz.
     sayfalar: {document_id: {sayfa: metin}}. kayit: sözlük kayıt defteri (belge kapsamlı yüzey biçimleri, kısaltma
     kapsamı). Sözlük dosyaları değişmez (bağlama kopya üzerinde yapılır); yeni varlık oluşmaz.
-      - hastalik_id: normal_iliski.hastalik_bagla (kanıtta tek, olumsuzlanmamış, karşılaştırmasız hastalık).
+      - hastalik_id: normal_iliski.hastalik_bagla (kanıtta tek, olumsuzlanmamış, karşılaştırmasız hastalık); tanımlayıcı
+        tablo satırının değişkeni olan hastalık (eşlik eden hastalık: tanimlayici_satir_hastaligi) bağlanmaz. Kural
+        kaydın tablo_yapisi alanlarını (bilgi_sinifi, degisken_turu) kullanır; bu alanları olmayan kayıtta uygulanmaz.
       - tani_id / tedavi_id: önce sözlüğün bu adaya eşlediği varlık (kaynak_adaylar; sözlük modülü aday dosyasını
         işlediyse), yoksa normal_sozluk.sonuclari_bagla (mevcut varlıklara, türde en çok bir varlık; birden çok varlık
         ya da belge dışı kısaltma -> bağlanmaz); her durumda normal_iliski.varlik_iliskisi kanıt desteği zorunlu;
@@ -234,6 +269,8 @@ def baglantilari_coz(kayitlar, sozluk, sayfalar=None, kayit=None):
             nedenler = {}
             hid, nedenler['hastalik'] = R.hastalik_bagla(c, hastaliklar, None, kontroller,
                                                          (sayfalar or {}).get(doc))
+            if tanimlayici_satir_hastaligi(k, hid, hastaliklar.get(hid, [])):
+                hid, nedenler['hastalik'] = None, ESLIK_NEDENI
             k['hastalik_id'] = hid
             for tur in ('tani', 'tedavi'):
                 vid = by_hash[tur].get(h)
