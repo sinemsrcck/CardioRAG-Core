@@ -5,6 +5,7 @@ import hashlib
 import re
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 from src import normal_sema as N
 
@@ -103,7 +104,9 @@ class SourceTests(unittest.TestCase):
         self.assertEqual([v for v, _ in KAYNAK['viewler']], ['hastalik_genel_bakis'])
         for _, st in KAYNAK['tablolar'] + KAYNAK['viewler']:
             self.assertIn(st, TEXT)                                                # metin olarak aynen
-        self.assertEqual(len(N.referans_icd10()), 104)
+        kodlar = N.referans_icd10()
+        self.assertEqual(len(kodlar), 119)
+        self.assertTrue({'I46', 'I61', 'J45.9', 'N18', 'J82'} <= kodlar)
 
     def test_expected_schema_matches_ddl(self):
         h = SEMA['tablolar']['hastalik']
@@ -130,9 +133,9 @@ class PlanTests(unittest.TestCase):
         self.assertEqual([s for s in sts if s.startswith('CREATE TABLE')], [st for _, st in KAYNAK['tablolar']])
         self.assertEqual([s for s in sts if s.startswith('CREATE VIEW')], [st for _, st in KAYNAK['viewler']])
         inserts = [N.INSERT_RE.match(s).group(1) for s in sts if s.startswith('INSERT')]
-        self.assertEqual(inserts, ['icd10_who', 'tkd_kurallari', 'makaleler'])      # diğer sistemin klinik verisi yok
+        self.assertEqual(inserts, ['icd10_who', 'icd10_who', 'tkd_kurallari', 'makaleler'])
         for t in ('icd10_who', 'tkd_kurallari'):
-            self.assertIn(KAYNAK['insertler'][t][0], sts)
+            self.assertTrue(all(st in sts for st in KAYNAK['insertler'][t]))
         mk = sts[-2]
         self.assertTrue(mk.startswith('INSERT INTO `makaleler` (`makale_id`, `pdf_sha256`) VALUES'))
         for banned in ('ozet', 'ana_bulgu', 'tam_metin', 'konular', 'hasta_grubu', 'baslik'):
@@ -159,6 +162,64 @@ class PlanTests(unittest.TestCase):
             with self.assertRaises(N.NormalSemaHatasi):
                 N.hedef_denetle(bad)
         self.assertEqual(N.hedef_denetle(N.VARSAYILAN_HEDEF), N.VARSAYILAN_HEDEF)
+
+
+class UyarlamaTests(unittest.TestCase):
+    def test_reference_transaction_rolls_back_on_unexpected_row_count(self):
+        conn = Mock(in_transaction=False)
+        cur = conn.cursor.return_value
+        cur.rowcount = 2
+        plan = {'ddl': [], 'referans_dml': [('UPDATE `tkd_kurallari` SET x = %s', (1,))]}
+        with patch.object(N, '_uyarlama_oku', return_value=plan):
+            with self.assertRaisesRegex(N.NormalSemaHatasi, 'Beklenmeyen referans satırı'):
+                N.referanslari_uyarla(conn, 'hedef')
+        conn.start_transaction.assert_called_once_with()
+        conn.rollback.assert_called_once_with()
+        conn.commit.assert_not_called()
+        cur.close.assert_called_once_with()
+
+    def test_ddl_only_adds_missing_tkd_columns_and_can_resume(self):
+        onceki = N.okunan_sema(FakeConn().cursor(), 'hedef_db')
+        self.assertEqual(N.uyarlama_ddl(onceki), [])
+        sutunlar = onceki['tablolar']['tkd_kurallari']['sutunlar']
+        tercih, kacinilan = N.TKD_KILAVUZ_SUTUNLARI
+        sutunlar[:] = [s for s in sutunlar if s['ad'] != kacinilan]
+        self.assertEqual(N.uyarlama_ddl(onceki),
+                         [f'ALTER TABLE `tkd_kurallari` ADD COLUMN `{kacinilan}` INT NULL AFTER `{tercih}`'])
+        sutunlar[:] = [s for s in sutunlar if s['ad'] != tercih]
+        ddl, = N.uyarlama_ddl(onceki)
+        self.assertEqual(ddl.count('ADD COLUMN'), 2)
+        onceki['tablolar']['sonuc']['fk'] = []
+        with self.assertRaisesRegex(N.NormalSemaHatasi, 'sonuc: fk'):
+            N.uyarlama_ddl(onceki)
+
+    def test_reference_changes_preserve_existing_values_and_are_repeatable(self):
+        kaynak = N._referans_satirlari(SRC)
+        self.assertEqual(len(kaynak['tkd_kurallari']), 20)
+        icd = {r['kod']: r for r in kaynak['icd10_who']}
+        self.assertEqual(icd['U07.1']['saglik_bakanligi_adi_tr'], 'COVID-19, virüs tanımlanmış')
+        self.assertEqual(icd['N18.5']['saglik_bakanligi_adi_tr'], 'Kronik böbrek hastalığı, evre 5')
+        self.assertEqual(N.referans_uyarlama_plani(kaynak, SRC), [])
+        mevcut = copy.deepcopy(kaynak)
+        u07 = next(r for r in mevcut['icd10_who'] if r['kod'] == 'U07.1')
+        u07['saglik_bakanligi_adi_tr'] = 'MERS COV Hastalığı'
+        mevcut['icd10_who'].append(dict(u07, kod='EK', kaynak='yerel'))
+        mevcut['icd10_who'] = [r for r in mevcut['icd10_who'] if r['kod'] != 'J82']
+        kural = mevcut['tkd_kurallari'][0]
+        tercih, kacinilan = N.TKD_KILAVUZ_SUTUNLARI
+        kural.update(tkd_arsivinde_tercih_sayisi=101, **{tercih: 99, kacinilan: None})
+        plan = N.referans_uyarlama_plani(mevcut, SRC)
+        self.assertEqual(len(plan), 3)
+        self.assertTrue(any(sql.startswith('INSERT INTO `icd10_who`') and args[0] == 'J82' for sql, args in plan))
+        self.assertTrue(any(args == ('COVID-19, virüs tanımlanmış', 'U07.1') for _, args in plan))
+        tkd_sql, tkd_args = next((sql, args) for sql, args in plan if sql.startswith('UPDATE `tkd_kurallari`'))
+        self.assertIn(kacinilan, tkd_sql)
+        self.assertNotIn(tercih, tkd_sql)
+        self.assertNotIn('tkd_arsivinde_', tkd_sql)
+        self.assertEqual(tkd_args[-1], kural['kural'])
+        mevcut['tkd_kurallari'].append(dict(kural))
+        with self.assertRaisesRegex(N.NormalSemaHatasi, 'yinelenen referans'):
+            N.referans_uyarlama_plani(mevcut, SRC)
 
 
 class SchemaCheckTests(unittest.TestCase):
