@@ -6,7 +6,10 @@ Veritabanı, API, yazma yok; girdiler salt okunur. Eski kayıtlar YALNIZ bu ara�
       --rag <rag kökü (manifest.json: document_id -> makale_id)> [--cikti ...]
 
 İki küme AYRI karşılaştırılır (478 insan doğrulamalı; 906 eski otomatik). 478'lik küme eksiksiz bir referans
-değildir: oranlar 'karşılanma' (eski kaydın güncel tabloda karşılığı var mı) ve 'örtüşme' olarak verilir.
+değildir: oranlar 'içerik/kanıt örtüşmesi'dir (eski kaydın kanıtı / içeriği güncel tabloda bir satırla örtüşüyor mu);
+klinik eşdeğerlik ya da doğruluk diye sunulmaz. Ana oran tekil (birebir) atamadır; çoktan bire oran ek bilgidir.
+Aynı kanıt cümlesindeki farklı ölçüt / grup / karşılaştırma / yön (ör. aynı cümlede iki sonlanım ya da iki kol)
+yanlış eşleşme oluşturabilir: örtüşme kanıt ve istatistik üzerinden kurulur, ölçütün anlamı denetlenmez.
 
 Aday (yalnız aynı makale):
   metin referansı  eski kanıt ([s.N] işaretleri silinip normalize) güncel kanıtın ilk satırıyla eşit ya da biri
@@ -372,6 +375,16 @@ def guncel_doluluk(guncel):
     return sayi
 
 
+NOTLAR = ['Ana oran tekil (birebir) atamadır: her güncel satır en çok bir eski kayda sayılır. Çoktan bire oran aynı '
+          'güncel satırı birden çok eski kayda sayar; ek bilgidir.',
+          'Aynı kanıt cümlesindeki farklı ölçüt / grup / karşılaştırma / yön yanlış eşleşme oluşturabilir (ör. bir cümlede '
+          'iki sonlanım ya da iki kol): örtüşme kanıt ve istatistik üzerinden kurulur, ölçütün anlamı denetlenmez.']
+
+
+def _yuzde(o):
+    return '—' if o is None else '%' + f'{o * 100:.2f}'.replace('.', ',')
+
+
 def _oran(a, b):
     return round(a / b, 4) if b else None
 
@@ -460,8 +473,9 @@ def rapor_olustur(args):
         'girdiler': {'sql': Path(args.sql).as_posix(), 'insan': Path(args.insan).as_posix(),
                      'otomatik': Path(args.otomatik).as_posix(), 'insan_kaynak': insan_ust.get('kaynak'),
                      'otomatik_kaynak': oto_ust.get('kaynak'), 'makale_eslenmeyen': eslenmeyen},
-        'not': ('478 insan doğrulamalı küme eksiksiz bir referans değildir; oranlar karşılanma / örtüşme olarak '
-                'okunmalıdır. İki küme ayrı karşılaştırıldı.'),
+        'not': ('478 insan doğrulamalı küme eksiksiz bir referans değildir; oranlar içerik/kanıt örtüşmesidir, klinik '
+                'eşdeğerlik ya da doğruluk değildir. İki küme ayrı karşılaştırıldı.'),
+        'notlar': NOTLAR,
         'guncel_doluluk': guncel_doluluk(guncel),
         'insan_478': kume_raporu('insan_478', [r for r in insan if r.get('makale_id')], guncel),
         'otomatik_906': kume_raporu('otomatik_906', [r for r in oto if r.get('makale_id')], guncel,
@@ -483,22 +497,24 @@ def markdown(r):
           f"- Güncel doluluk: '– grup:' eki {g['hasta_grubu_eki']}, '– karşılaştırma:' eki {g['karsilastirma_eki']} "
           f"(yalnız Türkçe şablonlu olcut'larda; İngilizce taban satırlarında bu ekler yok); hastalik_id "
           f"{g['hastalik_id']}, tani_id {g['tani_id']}, tedavi_id {g['tedavi_id']}",
-          f"- Makalesi eşlenemeyen eski kayıt: {r['girdiler']['makale_eslenmeyen']}", '']
+          f"- Makalesi eşlenemeyen eski kayıt: {r['girdiler']['makale_eslenmeyen']}"]
+    st += [f'- {n}' for n in r.get('notlar', NOTLAR)] + ['']
     for ad, baslik in (('insan_478', '478 insan doğrulamalı küme'), ('otomatik_906', '906 eski otomatik küme')):
         k = r[ad]
         st += [f'## {baslik}', '',
                '| birebir | içerik | olası | eşleşmeme | belirsiz (içerik içinde) |', '|---|---|---|---|---|',
                f"| {k['durumlar']['birebir']} | {k['durumlar']['icerik']} | {k['durumlar']['olasi']} | "
                f"{k['durumlar']['eslesmeme']} | {k['belirsiz']} |", '',
-               f"- Karşılanma (birebir + içerik / {k['eski_kayit']} eski kayıt): çoktan bire "
-               f"{k['karsilanma']['coktan_bire']['karsilanan']} ({k['karsilanma']['coktan_bire']['oran']}); birebir "
-               f"atama {k['karsilanma']['birebir_atama']['karsilanan']} ({k['karsilanma']['birebir_atama']['oran']})",
-               f"- İstatistiğe göre: {k['karsilanma_istatistige_gore']} (istatistiksiz eski kayıtta karşılanma, aynı "
+               f"- İçerik/kanıt örtüşmesi (birebir + içerik / {k['eski_kayit']} eski kayıt), tekil atama: "
+               f"{k['karsilanma']['birebir_atama']['karsilanan']} "
+               f"({_yuzde(k['karsilanma']['birebir_atama']['oran'])}); çoktan bire (ek bilgi): "
+               f"{k['karsilanma']['coktan_bire']['karsilanan']} ({_yuzde(k['karsilanma']['coktan_bire']['oran'])})",
+               f"- İstatistiğe göre: {k['karsilanma_istatistige_gore']} (istatistiksiz eski kayıtta örtüşme, aynı "
                f"kanıt cümlesinin güncel tabloda bulunması demektir; ölçüt Türkçe olcut'la eşitlenemez)",
-               f"- Birden çok eski kaydın karşılandığı güncel satır: {len(k['paylasilan_guncel_satir'])}",
+               f"- Birden çok eski kaydın örtüştüğü güncel satır: {len(k['paylasilan_guncel_satir'])}",
                f"- Yeni kayıt (birebir / içerik eşleşmesi almayan güncel satır): {k['yeni_kayit']['sayi']}; bunlardan "
                f"olası eşleşmesi olan {k['yeni_kayit']['olasi_eslesmesi_olan']}; güncel satırların örtüşme oranı "
-               f"{k['yeni_kayit']['ortusme_orani']}",
+               f"{_yuzde(k['yeni_kayit']['ortusme_orani'])}",
                f"- Eski istatistik: dolu {k['istatistik']['dolu']}, tablo referansı {k['istatistik']['tablo_referansi']}, "
                f"niteliksel {k['istatistik']['niteliksel']}, ayrıştırılamayan {k['istatistik']['ayristirilamadi']}",
                '', '### Alanlar (seçilen eşleşmelerde)', '', '| alan | dağılım |', '|---|---|']
