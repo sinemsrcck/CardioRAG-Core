@@ -153,19 +153,69 @@ class CeviriTest(Gecici):
                          [('hastalik', 1, 'Atrial fibrillation'), ('hastalik', 3, 'Heart failure'), ('semptom', 1, 'Dyspnea')])
         self.assertEqual(set(g['ogeler'][0]), {'tur', 'id', 'ad_en', 'yuzey_bicimleri'})
 
-    def test_tkd_yasak_kelime_incelemede(self):
+    TKD_YASAK = ['ST-segment', 'aortik', 'atrial', 'infarktüs', 'inflamasyon', 'miyokard', 'pediatrik', 'rehber',
+                 'transmural', 'yetmezliği']
+
+    def test_tkd_ortak_semadaki_10_kural(self):
+        self.assertEqual(nl.tkd_yasaklari(), self.TKD_YASAK)
+        kurallar = nl.tkd_kurallari_oku()
+        self.assertEqual(len(kurallar), 20)
+        self.assertEqual(sum(1 for k in kurallar if nl.tkd_kural_ayristir(k)), 10)
+        self.assertEqual(nl.tkd_kural_ayristir('kalp yetersizliği (yetmezliği değil)'), ('kalp yetersizliği', 'yetmezliği'))
+        self.assertIsNone(nl.tkd_kural_ayristir('kalp pili (ekli pacemaker)'))
+
+    def test_tkd_denetle_10_kuralin_hepsi(self):
+        adlar = {'ST-segment': 'ST segment yükselmeli MI', 'aortik': 'Aortik darlık', 'atrial': 'Atrial fibrilasyon',
+                 'infarktüs': 'Miyokard infarktüsü', 'inflamasyon': 'Sistemik İNFLAMASYON', 'miyokard': 'Miyokard hasarı',
+                 'pediatrik': 'Pediatrik hasta', 'rehber': 'Tedavi rehberi', 'transmural': 'Transmural iskemi',
+                 'yetmezliği': 'Kalp yetmezliği'}
+        for y, ad in adlar.items():
+            with self.subTest(yasak=y):
+                self.assertIn(y, [b['yasak'] for b in nl.tkd_denetle(ad, self.TKD_YASAK)])
+
+    def test_tkd_denetle_siniflar(self):
+        d = nl.tkd_denetle
+        self.assertEqual(d('ST segment yükselmesiz MI', ['ST-segment']),
+                         [{'yasak': 'ST-segment', 'eslesme': 'kelime', 'tire_bosluk': True}])
+        self.assertEqual(d('Miyokardit', ['miyokard']), [{'yasak': 'miyokard', 'eslesme': 'alt_dizge', 'tire_bosluk': False}])
+        self.assertEqual(d('Kalp YETMEZLİĞİ', ['yetmezliği']),
+                         [{'yasak': 'yetmezliği', 'eslesme': 'kelime', 'tire_bosluk': False}])
+        self.assertEqual(d('Atriyal fibrilasyon', ['atrial']), [])
+        self.assertEqual(d('a.b (c)', ['.', '(c)']), [{'yasak': '.', 'eslesme': 'alt_dizge', 'tire_bosluk': False},
+                                                      {'yasak': '(c)', 'eslesme': 'kelime', 'tire_bosluk': False}])
+        self.assertEqual((d(None, ['x']), d('  ', ['x'])), ([], []))
+
+    def test_tkd_yalniz_rapor_engellemez(self):
         yasaklar = nl.tkd_yasaklari()
-        self.assertIn('atrial', yasaklar)
-        self.assertIn('yetmezliği', yasaklar)
         ogeler = nl.ceviri_girdisi(self.SOZLUK)['ogeler']
         s = nl.ceviri_denetle(ogeler, [[{'ad_tr': 'Atrial fibrilasyon'}], [{'ad_tr': 'Kalp YETMEZLİĞİ'}],
                                        [{'ad_tr': 'Nefes darlığı'}]], yasaklar)
-        self.assertEqual([(x['durum'], x['neden']) for x in s],
-                         [('inceleme', 'tkd_yasak: atrial'), ('inceleme', 'tkd_yasak: yetmezliği'), ('kabul', None)])
-        s = nl.ceviri_denetle(ogeler[:1], [[{'ad_tr': 'Atriyal fibrilasyon'}]], yasaklar)
-        self.assertEqual(s[0]['durum'], 'kabul')
+        self.assertEqual([(x['durum'], x['neden'], x['ad_tr']) for x in s],
+                         [('kabul', None, 'Atrial fibrilasyon'), ('kabul', None, 'Kalp YETMEZLİĞİ'),
+                          ('kabul', None, 'Nefes darlığı')])
+        self.assertEqual([[b['yasak'] for b in x['tkd']] for x in s], [['atrial'], ['yetmezliği'], []])
         s = nl.ceviri_denetle(ogeler[:2], [[{'ad_tr': ' '}], [{'ad_tr': 'x' * 501}]], yasaklar)
-        self.assertEqual([x['neden'] for x in s], ['ad_tr_bos', 'ad_tr_uzun'])
+        self.assertEqual([(x['neden'], x['tkd']) for x in s], [('ad_tr_bos', []), ('ad_tr_uzun', [])])
+        s = nl.ceviri_denetle(ogeler[:1], [None], yasaklar)
+        self.assertEqual((s[0]['neden'], s[0]['tkd']), ('gecersiz_yanit', []))
+
+    def test_tkd_uyarisi_yukleme_raporunda(self):
+        g = nl.ceviri_girdisi(self.SOZLUK)
+        ceviri = {'Atrial fibrillation': 'Atrial fibrilasyon', 'Heart failure': 'Kalp yetersizliği', 'Dyspnea': 'Nefes darlığı'}
+        sonuc, _ = nl.ceviri_calistir(g, 'm', Cache(None), api_onay=True,
+                                      istemci_fabrikasi=Fabrika(lambda p: {'ad_tr': ceviri[p['ad_en']]}))
+        self.assertEqual((sonuc['sayilar']['kabul'], sonuc['sayilar']['tkd_uyari']), (3, 1))
+        kayit = ns.bos_kayit()
+        kayit['hastalik']['varliklar'] = [
+            {'id': 1, 'anahtar': 'atrial fibrillation', 'ad_en': 'Atrial fibrillation', 'ad_tr': None, 'icd10': None, 'tur': None}]
+        k, rapor = nl.ceviri_yukle(sonuc, kayit)
+        self.assertEqual(k['hastalik']['varliklar'][0]['ad_tr'], 'Atrial fibrilasyon')     # engellenmez, değiştirilmez
+        self.assertEqual([(x['id'], x['ad_tr'], [b['yasak'] for b in x['tkd']]) for x in rapor['tkd_uyari']],
+                         [(1, 'Atrial fibrilasyon', ['atrial'])])
+        for x in sonuc['sonuclar']:                                  # eski normal-ceviri-v1 dosyası: 'tkd' alanı yok
+            x.pop('tkd')
+        _, rapor = nl.ceviri_yukle(sonuc, ns.bos_kayit())
+        self.assertNotIn('tkd_uyari', rapor)
 
     def test_ad_tr_cakismasi(self):
         ogeler = nl.ceviri_girdisi(self.SOZLUK)['ogeler']
