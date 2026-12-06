@@ -1,0 +1,617 @@
+{
+ "bicim": "sonuc-baglanti-kararlari-v1",
+ "aciklama": "Sinem'in 6 Aralık 2026 sonuc bağlantı kararları. 'kabul': uygulanacak değişiklikler (beklenen_mevcut karar anındaki değer, referans_satir_kimligi = SHA2(CONCAT_WS(0x1f, kanit_cumle, olcut, deger))). 'dokunulmayacak': korunacak alanlar. Aktarım dışı kararlar (data/clinical/sonuc_aktarim_disi.json) buraya kopyalanmaz; araç onları ayrıca okur. kimlik_dogrulamasi: referans kimliğin hesaplandığı 2771 satırının, kararın kaynak dosyasındaki satır içeriğiyle (olcut / deger / kanit_cumle) karşılaştırıldığı kaynak; 'kaynak_icerigi_yok' = karar Sinem'in mesajından elle girildi, kaynakta satır içeriği yok. onerilen_ad.kaynak: adın alındığı dosya (öneri dosyası ya da sozluk_guncel.json). Bu dosya SQL'e uygulanmaz; yazım Sinem'indir.",
+ "karar_tarihi": "2026-12-06",
+ "karar_veren": "Sinem",
+ "referans": {
+  "sql": {
+   "ad": "cardiorag_guncel.sql (2771 kayıt / 1444 sonuc)",
+   "sha256": "71db4846ae07711f25dc5deb1be312a5682219243ca275202acc0faba1b173e0"
+  },
+  "sozluk_duzeltme_raporu": {
+   "ad": "evaluation/reports/sonuc_baglanti_duzeltme/rapor.json (görev 3)",
+   "sha256": "771a9a489e21c2b0042de93acf2e0b02ec4e5c57b1ac06c274f51832de84f3af"
+  },
+  "phase1_oneriler": {
+   "ad": "zehra_baglanti_tamamlamalari.json",
+   "sha256": "14b45f6b8d4aecd14d6b5172a693238a8f52bb77218d4fbcd1d9249ec9f2ed1e"
+  },
+  "sozluk": {
+   "ad": "data/normal/sozluk_guncel.json",
+   "sha256": "398872ffeabb37c09d71f956bac23c473b7856ee4e946ede2c2aed0819ff9d87"
+  }
+ },
+ "kabul": [
+  {
+   "makale_id": "JCM-2024-13-4600",
+   "satir_no": 366,
+   "alan": "tedavi_id",
+   "beklenen_mevcut": 98,
+   "onerilen": null,
+   "onerilen_ad": null,
+   "referans_satir_kimligi": "85be858326fcf7f22404a2ea1af65d5af0161dece92f94c2b517d581d14c826a",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "kaynak": "sozluk_duzeltme"
+  },
+  {
+   "makale_id": "JAMA-2025-333-329",
+   "satir_no": 32,
+   "alan": "tedavi_id",
+   "beklenen_mevcut": 53,
+   "onerilen": null,
+   "onerilen_ad": null,
+   "referans_satir_kimligi": "cfa98a82e31221da39d8f1f460d200913a010d5ea1b43fffab5155711c6eb7f2",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "kaynak": "sozlukten_bagimsiz"
+  },
+  {
+   "makale_id": "JAMA-2025-333-329",
+   "satir_no": 196,
+   "alan": "tedavi_id",
+   "beklenen_mevcut": 53,
+   "onerilen": null,
+   "onerilen_ad": null,
+   "referans_satir_kimligi": "25a6e2c86b191d35422e5293f5cbf2d0cbb5c0f35a36e3b516125dee264f47cd",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "kaynak": "sozlukten_bagimsiz"
+  },
+  {
+   "makale_id": "JAMA-2025-333-329",
+   "satir_no": 256,
+   "alan": "tedavi_id",
+   "beklenen_mevcut": 53,
+   "onerilen": null,
+   "onerilen_ad": null,
+   "referans_satir_kimligi": "6696821c29c7c6bb6ee1e58c66b72f9b926912f6ab120b4ee1ed59cfec7ce76d",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "kaynak": "sozlukten_bagimsiz"
+  },
+  {
+   "makale_id": "JAMA-2025-333-329",
+   "satir_no": 257,
+   "alan": "tedavi_id",
+   "beklenen_mevcut": 53,
+   "onerilen": null,
+   "onerilen_ad": null,
+   "referans_satir_kimligi": "4e12758f9b2ec6ae718fcefae664b6f793ff3c10c230a5dedfb0eb23313ef424",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "kaynak": "sozlukten_bagimsiz"
+  },
+  {
+   "makale_id": "JAMA-2025-333-329",
+   "satir_no": 247,
+   "alan": "tedavi_id",
+   "beklenen_mevcut": null,
+   "onerilen": 21,
+   "onerilen_ad": {
+    "ad_tr": "Kapsamlı bakım",
+    "ad_en": "Comprehensive care",
+    "kaynak": "sozluk_guncel"
+   },
+   "referans_satir_kimligi": "b0836ffc8012007526a813211155f2ef32a4a95cfaa311facf4b869f3a6b6b3d",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "kaynak": "sozlukten_bagimsiz"
+  },
+  {
+   "makale_id": "JCM-2024-13-4600",
+   "satir_no": 304,
+   "alan": "tani_id",
+   "beklenen_mevcut": 26,
+   "onerilen": null,
+   "onerilen_ad": null,
+   "referans_satir_kimligi": "6338b63eaf0acaaf67a66106e51711f9574ee64f0a1e4e5e55fffcf639c52413",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "kaynak": "sozlukten_bagimsiz"
+  },
+  {
+   "makale_id": "JCM-2024-13-4600",
+   "satir_no": 372,
+   "alan": "tedavi_id",
+   "beklenen_mevcut": 46,
+   "onerilen": null,
+   "onerilen_ad": null,
+   "referans_satir_kimligi": "4916d670c89f58db600210a60c49a5bc961128760fcad46e291628b05513e84d",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "kaynak": "sozlukten_bagimsiz"
+  },
+  {
+   "makale_id": "JCM-2024-13-4600",
+   "satir_no": 373,
+   "alan": "tedavi_id",
+   "beklenen_mevcut": 46,
+   "onerilen": null,
+   "onerilen_ad": null,
+   "referans_satir_kimligi": "c5ec286e1229c713a5159a50b90aa224c7ddb17e31d48ee4d210aa08b9cdd32c",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "kaynak": "sozlukten_bagimsiz"
+  },
+  {
+   "makale_id": "JCM-2024-13-4600",
+   "satir_no": 379,
+   "alan": "tedavi_id",
+   "beklenen_mevcut": 51,
+   "onerilen": null,
+   "onerilen_ad": null,
+   "referans_satir_kimligi": "19dd9e73827e3808106d39b0bc905cb89ffa040f496232edd8cd3624fd016cee",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "kaynak": "sozlukten_bagimsiz"
+  },
+  {
+   "makale_id": "EMHJ-2021-27-7",
+   "satir_no": 206,
+   "alan": "tedavi_id",
+   "beklenen_mevcut": null,
+   "onerilen": 95,
+   "onerilen_ad": {
+    "ad_tr": "Kardiyopulmoner resüsitasyon",
+    "ad_en": "Cardiopulmonary resuscitation",
+    "kaynak": "sozluk_guncel"
+   },
+   "referans_satir_kimligi": "74db2c3af8a01e0e12438615035954ebdfd01b4d107e9d992bf595b7d5a17a04",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "kaynak": "sozlukten_bagimsiz"
+  },
+  {
+   "makale_id": "TK-2025-113377",
+   "satir_no": 144,
+   "alan": "tani_id",
+   "beklenen_mevcut": null,
+   "onerilen": 67,
+   "onerilen_ad": {
+    "ad_tr": "Trombosit-lenfosit oranı",
+    "ad_en": "Platelet-to-lymphocyte ratio",
+    "kaynak": "sozluk_guncel"
+   },
+   "referans_satir_kimligi": "b688dc6978a09865bf803f58a8f3d3209631c4ddfd515ed8d97b9549df70ec2f",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "kaynak": "sozlukten_bagimsiz"
+  },
+  {
+   "makale_id": "TK-2025-113377",
+   "satir_no": 45,
+   "alan": "tani_id",
+   "beklenen_mevcut": null,
+   "onerilen": 67,
+   "onerilen_ad": {
+    "ad_tr": "Trombosit-lenfosit oranı",
+    "ad_en": "Platelet-to-lymphocyte ratio",
+    "kaynak": "phase1_oneri_dosyasi"
+   },
+   "referans_satir_kimligi": "a6a2632ca6d2c52abf6eef1ff20f5e4efadb4e5e50e1cbc2a367fab385b82fe7",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "kaynak": "phase1_oneri"
+  },
+  {
+   "makale_id": "TK-2025-113377",
+   "satir_no": 46,
+   "alan": "tani_id",
+   "beklenen_mevcut": null,
+   "onerilen": 67,
+   "onerilen_ad": {
+    "ad_tr": "Trombosit-lenfosit oranı",
+    "ad_en": "Platelet-to-lymphocyte ratio",
+    "kaynak": "phase1_oneri_dosyasi"
+   },
+   "referans_satir_kimligi": "7cc528c1c32350f289887218c05d9323622813da1a724d98d711f6e61eb7a01f",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "kaynak": "phase1_oneri"
+  },
+  {
+   "makale_id": "TK-2025-113377",
+   "satir_no": 47,
+   "alan": "tani_id",
+   "beklenen_mevcut": null,
+   "onerilen": 67,
+   "onerilen_ad": {
+    "ad_tr": "Trombosit-lenfosit oranı",
+    "ad_en": "Platelet-to-lymphocyte ratio",
+    "kaynak": "phase1_oneri_dosyasi"
+   },
+   "referans_satir_kimligi": "0bb51a3d33fa2de2805f56166bbf9c036c1b27ba92e012cdd7422ad2bfcef891",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "kaynak": "phase1_oneri"
+  },
+  {
+   "makale_id": "TK-2025-113377",
+   "satir_no": 48,
+   "alan": "tani_id",
+   "beklenen_mevcut": null,
+   "onerilen": 88,
+   "onerilen_ad": {
+    "ad_tr": "Nötrofil yüzdesi",
+    "ad_en": "Neutrophil percentage",
+    "kaynak": "phase1_oneri_dosyasi"
+   },
+   "referans_satir_kimligi": "bd55c1c161be8fc7efa2cdbcf711bad592c3a03f870da9ae2cec346e03da054e",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "kaynak": "phase1_oneri"
+  },
+  {
+   "makale_id": "TK-2025-113377",
+   "satir_no": 49,
+   "alan": "tani_id",
+   "beklenen_mevcut": null,
+   "onerilen": 88,
+   "onerilen_ad": {
+    "ad_tr": "Nötrofil yüzdesi",
+    "ad_en": "Neutrophil percentage",
+    "kaynak": "phase1_oneri_dosyasi"
+   },
+   "referans_satir_kimligi": "5a4ca393d4e424398dd9e2a0cb5c406e8d42597a0780668e6c65bccc5eb4444e",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "kaynak": "phase1_oneri"
+  },
+  {
+   "makale_id": "TK-2025-113377",
+   "satir_no": 50,
+   "alan": "tani_id",
+   "beklenen_mevcut": null,
+   "onerilen": 88,
+   "onerilen_ad": {
+    "ad_tr": "Nötrofil yüzdesi",
+    "ad_en": "Neutrophil percentage",
+    "kaynak": "phase1_oneri_dosyasi"
+   },
+   "referans_satir_kimligi": "0c9fef61ba0cc2d9075a701863e23d1302421eb24b6cc196bc35a35e4aff74f2",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "kaynak": "phase1_oneri"
+  },
+  {
+   "makale_id": "TK-2025-113377",
+   "satir_no": 57,
+   "alan": "tani_id",
+   "beklenen_mevcut": null,
+   "onerilen": 64,
+   "onerilen_ad": {
+    "ad_tr": "Eozinofil-lenfosit oranı",
+    "ad_en": "Eosinophil-to-lymphocyte ratio",
+    "kaynak": "phase1_oneri_dosyasi"
+   },
+   "referans_satir_kimligi": "29c520cdee43eda129345f1547433d7442ecef4353c807c91451e564edf5d3e0",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "kaynak": "phase1_oneri"
+  },
+  {
+   "makale_id": "TK-2025-113377",
+   "satir_no": 58,
+   "alan": "tani_id",
+   "beklenen_mevcut": null,
+   "onerilen": 64,
+   "onerilen_ad": {
+    "ad_tr": "Eozinofil-lenfosit oranı",
+    "ad_en": "Eosinophil-to-lymphocyte ratio",
+    "kaynak": "phase1_oneri_dosyasi"
+   },
+   "referans_satir_kimligi": "eb1ccbb809956c402cea7c1a346a944fb08dc18c467da1363c62ffebe54c770c",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "kaynak": "phase1_oneri"
+  },
+  {
+   "makale_id": "TK-2025-113377",
+   "satir_no": 59,
+   "alan": "tani_id",
+   "beklenen_mevcut": null,
+   "onerilen": 64,
+   "onerilen_ad": {
+    "ad_tr": "Eozinofil-lenfosit oranı",
+    "ad_en": "Eosinophil-to-lymphocyte ratio",
+    "kaynak": "phase1_oneri_dosyasi"
+   },
+   "referans_satir_kimligi": "9d5f9ecada86372be834dbfc017de91cf8cf79cdee46721e81ff8a79d628b9db",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "kaynak": "phase1_oneri"
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 39,
+   "alan": "tani_id",
+   "beklenen_mevcut": null,
+   "onerilen": 76,
+   "onerilen_ad": {
+    "ad_tr": "CHA2DS2-VASc skoru",
+    "ad_en": "CHA2DS2-VASc score",
+    "kaynak": "phase1_oneri_dosyasi"
+   },
+   "referans_satir_kimligi": "13bcc3a4f3cb8a7f382831749cd52eb8448001e1acac7ef9a079e330bf3f9b4e",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "kaynak": "phase1_oneri"
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 40,
+   "alan": "tani_id",
+   "beklenen_mevcut": null,
+   "onerilen": 76,
+   "onerilen_ad": {
+    "ad_tr": "CHA2DS2-VASc skoru",
+    "ad_en": "CHA2DS2-VASc score",
+    "kaynak": "phase1_oneri_dosyasi"
+   },
+   "referans_satir_kimligi": "ed8d197cd29058d3977a1ed660ea43462f8d2e03c1f95d83eea9f327d5c595c5",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "kaynak": "phase1_oneri"
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 77,
+   "alan": "tani_id",
+   "beklenen_mevcut": null,
+   "onerilen": 81,
+   "onerilen_ad": {
+    "ad_tr": "HbA1c/C-peptid oranı",
+    "ad_en": "HbA1c/C-peptide ratio",
+    "kaynak": "phase1_oneri_dosyasi"
+   },
+   "referans_satir_kimligi": "1fbbb7bdbe371dba4a5164476da80e81aa5bdaf5f9b8020128ba1abfc75f08c7",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "kaynak": "phase1_oneri"
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 78,
+   "alan": "tani_id",
+   "beklenen_mevcut": null,
+   "onerilen": 81,
+   "onerilen_ad": {
+    "ad_tr": "HbA1c/C-peptid oranı",
+    "ad_en": "HbA1c/C-peptide ratio",
+    "kaynak": "phase1_oneri_dosyasi"
+   },
+   "referans_satir_kimligi": "82222e2cd4ed58b2b87e082ce76cfee0db2bfbec55375decf07f5b9df4833dfc",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "kaynak": "phase1_oneri"
+  },
+  {
+   "makale_id": "JCPSP-2020-30-9",
+   "satir_no": 141,
+   "alan": "hastalik_id",
+   "beklenen_mevcut": null,
+   "onerilen": 1,
+   "onerilen_ad": {
+    "ad_tr": "Akut koroner sendromlar",
+    "ad_en": "Acute coronary syndromes",
+    "kaynak": "phase1_oneri_dosyasi"
+   },
+   "referans_satir_kimligi": "0a3b658face7401503381786e46b3cdd7b71af589c9ddcac5138acc805277ffe",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "kaynak": "phase1_oneri"
+  },
+  {
+   "makale_id": "JCPSP-2020-30-9",
+   "satir_no": 144,
+   "alan": "hastalik_id",
+   "beklenen_mevcut": null,
+   "onerilen": 1,
+   "onerilen_ad": {
+    "ad_tr": "Akut koroner sendromlar",
+    "ad_en": "Acute coronary syndromes",
+    "kaynak": "phase1_oneri_dosyasi"
+   },
+   "referans_satir_kimligi": "0f93ff72535afd717b8065e466f0bd208318816bcbed26db11101296ac231a58",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "kaynak": "phase1_oneri"
+  }
+ ],
+ "dokunulmayacak": [
+  {
+   "makale_id": "JCPSP-2020-30-9",
+   "satir_no": 146,
+   "alan": "tani_id",
+   "korunan_deger": 2,
+   "reddedilen_oneri": null,
+   "referans_satir_kimligi": "22af324616d294e5e9d23c4d15a280507d7516493404cad9f7f310fb2f8fda02",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "neden_kodu": "sozlukten_bagimsiz_ret",
+   "neden": "Sözlükten bağımsız fark; Sinem reddetti, SQL'deki değer korunur."
+  },
+  {
+   "makale_id": "JCPSP-2020-30-9",
+   "satir_no": 169,
+   "alan": "tani_id",
+   "korunan_deger": 20,
+   "reddedilen_oneri": null,
+   "referans_satir_kimligi": "a58ccbaab06a346640922037c07bf788493f3f55b868ef4643e0e845dab20882",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "neden_kodu": "sozlukten_bagimsiz_ret",
+   "neden": "Sözlükten bağımsız fark; Sinem reddetti, SQL'deki değer korunur."
+  },
+  {
+   "makale_id": "JCPSP-2020-30-9",
+   "satir_no": 170,
+   "alan": "tani_id",
+   "korunan_deger": 20,
+   "reddedilen_oneri": null,
+   "referans_satir_kimligi": "ac7a951194e5e35cb2e5265599439eabaa3988d783118fdf46dafb9a9ff72e5f",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "neden_kodu": "sozlukten_bagimsiz_ret",
+   "neden": "Sözlükten bağımsız fark; Sinem reddetti, SQL'deki değer korunur."
+  },
+  {
+   "makale_id": "JCPSP-2020-30-9",
+   "satir_no": 180,
+   "alan": "tani_id",
+   "korunan_deger": 20,
+   "reddedilen_oneri": null,
+   "referans_satir_kimligi": "e205300466e293525ee0ed12a03a96ee5798c728b55b29a8e8854635c25da3be",
+   "kimlik_dogrulamasi": "gorev3_raporu",
+   "neden_kodu": "sozlukten_bagimsiz_ret",
+   "neden": "Sözlükten bağımsız fark; Sinem reddetti, SQL'deki değer korunur."
+  },
+  {
+   "makale_id": "JCPSP-2020-30-9",
+   "satir_no": 102,
+   "alan": "hastalik_id",
+   "korunan_deger": null,
+   "reddedilen_oneri": 5,
+   "referans_satir_kimligi": "9458b053203e56aed5437c1f918a1e3060e78be1eaedb3d234ba45208d7865f5",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "neden_kodu": "phase1_oneri_ret",
+   "neden": "Phase 1 bağlantı önerisi; Sinem reddetti, NULL kalır."
+  },
+  {
+   "makale_id": "JCPSP-2020-30-9",
+   "satir_no": 114,
+   "alan": "hastalik_id",
+   "korunan_deger": null,
+   "reddedilen_oneri": 5,
+   "referans_satir_kimligi": "31058ce8bcd091dbb8a2adab2dd521f778a3e66162840521539db49065a9adc2",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "neden_kodu": "phase1_oneri_ret",
+   "neden": "Phase 1 bağlantı önerisi; Sinem reddetti, NULL kalır."
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 146,
+   "alan": "hastalik_id",
+   "korunan_deger": null,
+   "reddedilen_oneri": 31,
+   "referans_satir_kimligi": "79a22560ed0452d916a6ae9159de1232a12dbe8c8517d5344cca8550d1fcc7f7",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "neden_kodu": "phase1_oneri_ret",
+   "neden": "Phase 1 bağlantı önerisi; Sinem reddetti, NULL kalır."
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 147,
+   "alan": "hastalik_id",
+   "korunan_deger": null,
+   "reddedilen_oneri": 31,
+   "referans_satir_kimligi": "4234c7a2a0a0b14110aea2e6e1b136746434e147c8b8d8477a292fd2c771e979",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "neden_kodu": "phase1_oneri_ret",
+   "neden": "Phase 1 bağlantı önerisi; Sinem reddetti, NULL kalır."
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 148,
+   "alan": "hastalik_id",
+   "korunan_deger": null,
+   "reddedilen_oneri": 37,
+   "referans_satir_kimligi": "afd892fba79002606f5e8db40d91e63dbe81d51425b6eaf2efa6bdad1d0184c0",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "neden_kodu": "phase1_oneri_ret",
+   "neden": "Phase 1 bağlantı önerisi; Sinem reddetti, NULL kalır."
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 149,
+   "alan": "hastalik_id",
+   "korunan_deger": null,
+   "reddedilen_oneri": 37,
+   "referans_satir_kimligi": "126f5fc86dc720883b83b4b76946b291c4e34b349dc54f72b64e366cecbc0a2e",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "neden_kodu": "phase1_oneri_ret",
+   "neden": "Phase 1 bağlantı önerisi; Sinem reddetti, NULL kalır."
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 150,
+   "alan": "hastalik_id",
+   "korunan_deger": null,
+   "reddedilen_oneri": 48,
+   "referans_satir_kimligi": "5b54f60b16362a368a6d57e80786bf03a8c1a736b4a0546d3870f13da12c6253",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "neden_kodu": "phase1_oneri_ret",
+   "neden": "Phase 1 bağlantı önerisi; Sinem reddetti, NULL kalır."
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 151,
+   "alan": "hastalik_id",
+   "korunan_deger": null,
+   "reddedilen_oneri": 48,
+   "referans_satir_kimligi": "f237582fc3a1c1c6fe6c356d45ffbb866a721dc52324eab8c1d99881ee0aa962",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "neden_kodu": "phase1_oneri_ret",
+   "neden": "Phase 1 bağlantı önerisi; Sinem reddetti, NULL kalır."
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 152,
+   "alan": "hastalik_id",
+   "korunan_deger": null,
+   "reddedilen_oneri": 47,
+   "referans_satir_kimligi": "b0cc8c93fcdbac76023fde71e8cab1b8f400083bd4caa4cd8fd7e23060a533e8",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "neden_kodu": "phase1_oneri_ret",
+   "neden": "Phase 1 bağlantı önerisi; Sinem reddetti, NULL kalır."
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 153,
+   "alan": "hastalik_id",
+   "korunan_deger": null,
+   "reddedilen_oneri": 47,
+   "referans_satir_kimligi": "481702a5f2b7a0fadf8421035fcf128806bbd585f2ff293a39223bbc53bf0554",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "neden_kodu": "phase1_oneri_ret",
+   "neden": "Phase 1 bağlantı önerisi; Sinem reddetti, NULL kalır."
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 156,
+   "alan": "hastalik_id",
+   "korunan_deger": null,
+   "reddedilen_oneri": 42,
+   "referans_satir_kimligi": "bb269b557ee0edc228904ef2c012cf643cedd1577b31470da17a9327019ae00c",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "neden_kodu": "phase1_oneri_ret",
+   "neden": "Phase 1 bağlantı önerisi; Sinem reddetti, NULL kalır."
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 157,
+   "alan": "hastalik_id",
+   "korunan_deger": null,
+   "reddedilen_oneri": 42,
+   "referans_satir_kimligi": "2bfd426cbc99a4cbd76c1e798c7d4ea3cbb7f152c9a1c17b3622fa10435b8e17",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "neden_kodu": "phase1_oneri_ret",
+   "neden": "Phase 1 bağlantı önerisi; Sinem reddetti, NULL kalır."
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 158,
+   "alan": "hastalik_id",
+   "korunan_deger": null,
+   "reddedilen_oneri": 64,
+   "referans_satir_kimligi": "d935a544072d61a673d35246ef56e1fa3d440491cb3af01d466b8c522ed3d2bd",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "neden_kodu": "phase1_oneri_ret",
+   "neden": "Phase 1 bağlantı önerisi; Sinem reddetti, NULL kalır."
+  },
+  {
+   "makale_id": "TK-2024-104964",
+   "satir_no": 159,
+   "alan": "hastalik_id",
+   "korunan_deger": null,
+   "reddedilen_oneri": 64,
+   "referans_satir_kimligi": "2963705dd4cb74994b2a7183f74c5f5e647c2078586ec5129f788d2c2a8bc7ba",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "neden_kodu": "phase1_oneri_ret",
+   "neden": "Phase 1 bağlantı önerisi; Sinem reddetti, NULL kalır."
+  },
+  {
+   "makale_id": "JAMA-2025-333-329",
+   "satir_no": 136,
+   "alan": "tedavi_id",
+   "korunan_deger": null,
+   "reddedilen_oneri": 16,
+   "referans_satir_kimligi": "9b74d6b4981621d0396b7605b62bc6b76cfafe10ce2b53153b57372e3de25525",
+   "kimlik_dogrulamasi": "phase1_oneri_dosyasi",
+   "neden_kodu": "null_kalir",
+   "neden": "Phase 1 önerisi (16 Catheter ablation); Sinem kararı: NULL kalır."
+  },
+  {
+   "makale_id": "JCM-2024-13-4600",
+   "satir_no": 42,
+   "alan": "tani_id",
+   "korunan_deger": 54,
+   "reddedilen_oneri": null,
+   "referans_satir_kimligi": "e942548df76d617dac3431741e7979220ed08d473ea1c92efcc4db3e3ce726cb",
+   "kimlik_dogrulamasi": "kaynak_icerigi_yok",
+   "neden_kodu": "mevcut_deger_korunur",
+   "neden": "Aktarım dışı kararın satırı; mevcut tani_id korunur (Sinem)."
+  }
+ ]
+}
