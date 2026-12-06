@@ -59,6 +59,7 @@ There are three layers. Each newer layer reuses the earlier ones.
 - Alan tahminle doldurulmaz; doğrulama kuralları gevşetilmez.
 - .env içeriğini hiçbir yere yazma.
 - Her görev güncel main'den açılan ayrı bir branch'te yapılır.
+- Test çalıştırma: ara adımlarda yalnız yeni / ilgili test dosyasını çalıştır; tam tests/ paketini görev sonunda bir kez çalıştır. Tam paketteki bilinen 20 hata (rag_dogrulama, rag_sunum vb.) temiz main'de de var; temiz main'le yeniden karşılaştırma, yalnız bu sayı değişirse incele.
 - Plan birden fazla dosyayı ya da mimariyi etkiliyorsa uygulamadan önce reviewer'a incelet. Reviewer'dan geçen ve düzeltmeleri işlenen planı kullanıcı onayı beklemeden uygula. Teknik seçimleri (hangi dosya, hangi yardımcı, kapsamı dar tutma) kendin ver.
 - Yalnız şu durumlarda dur ve kullanıcıya sor: ortak dosya / ortak şema ya da Sinem'in modülleri değişmesi gerekiyorsa; Sinem'e bağlı bir veri ya da karar gerekiyorsa; bir kaydın verisini değiştiren ya da kabul / ret içeren klinik bir karar gerekiyorsa; commit, push ve merge öncesinde.
 - Bu projede plan onayıyla ilgili bu kural, genel CLAUDE.md'deki 'son planı onayıma sun' kuralının yerine geçer.
