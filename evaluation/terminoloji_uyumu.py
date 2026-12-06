@@ -12,10 +12,9 @@ Bölümler:
              normal_sozluk.kayit_denetle, sonra normal_aktarim FK denetimi durur).
   hastalik   ad eşleşen hastalıklarda ICD uyumu (normal_karsilastir.eslestir / icd_ozeti).
   tkd        kural farkı, şema farkı (uc_veri_kumesi.sema_farki), ortak kurallarda alan farkı; yasak biçim etkisi:
-             normal_llm.tkd_yasaklari'nın 'X (Y değil)' kalıbı ve ceviri_denetle'nin tr_katla alt dizge kuralı bizim
-             4 sözlüğün ad_tr'sine uygulanır. Kalıba uymayan kurallar denetlenmez (ayrı liste); alt dizge eşleşmesi
-             'olası' (ör. 'miyokard' ⊂ 'miyokardit'), tire/boşluk duyarsız eşleşme ayrıca 'olası'. Hiçbiri kesin
-             TKD ihlali sayılmaz.
+             iki tarafın bütün 'X (Y değil)' yasakları (normal_llm.tkd_kural_ayristir) normal_llm.tkd_denetle ile
+             bizim 4 sözlüğün ad_tr'sine uygulanır (yalnız rapor). Kalıba uymayan kurallar denetlenmez (ayrı liste).
+             Eşleşmeler 'olası'dır, kesin TKD ihlali sayılmaz.
   icd_duzeltme  denetim.py ICD_DUZELTME (import edilmez; ast.literal_eval): her ad bizim sözlükte normal_sozluk.anahtar
              ile ad_en ya da yuzey_bicimleri üzerinden birebir aranır (denetim.py anahtarı .strip().lower()).
   kararlar   uygulanmayan maddeler: dokunulacak dosyalar, engelleyen denetim, karar: kullanıcı / Sinem.
@@ -23,20 +22,18 @@ Bölümler:
 import argparse
 import ast
 import json
-import re
 import sys
 from pathlib import Path
 
 from evaluation.uc_veri_kumesi import _sha, sema_farki
 from src import normal_karsilastir as K
 from src import normal_sema as NS
-from src.normal_llm import tkd_yasaklari, tr_katla
+from src.normal_llm import tkd_denetle, tkd_kural_ayristir, tkd_kurallari_oku
 from src.normal_sozluk import anahtar
 
 CIKTI = Path('evaluation/reports/terminoloji_uyumu')
 SOZLUK_JSON = Path('data/normal/sozluk_guncel.json')
 SOZLUK = ('hastalik', 'semptom', 'tani', 'tedavi')
-KURAL_RE = re.compile(r'\s*(.+?)\s*\(\s*(.+?)\s+değil\s*\)\s*')      # normal_llm.tkd_yasaklari ile aynı kalıp
 NOTLAR = ['Diğer ekip referans değildir; iki tarafın değerleri yan yana verilir, kod önerisi yoktur.',
           'Hiçbir dosya değiştirilmedi (şema, normal_sema, sözlük, kayıt defteri). Kararlar kullanıcı / Sinem ile.',
           "TKD alt dizge eşleşmeleri 'olası'dır; kesin ihlal sayılmaz."]
@@ -70,9 +67,9 @@ def kural_yasaklari(kurallar):
     """Kural metinleri -> (yasak biçimler, kalıba uymayan kurallar)."""
     yasak, denetlenmeyen = set(), []
     for k in kurallar:
-        m = KURAL_RE.fullmatch(k or '')
-        if m:
-            yasak.add(m.group(2))
+        a = tkd_kural_ayristir(k)
+        if a:
+            yasak.add(a[1])
         else:
             denetlenmeyen.append(k)
     return sorted(yasak), sorted(denetlenmeyen)
@@ -120,41 +117,30 @@ def hastalik_bolumu(bizim, diger):
             'farkli_ya_da_tek_tarafta': farkli}
 
 
-def _tirebos(s):
-    return re.sub(r'[\s\-‐-―]+', ' ', tr_katla(s)).strip()
-
-
 def tkd_bolumu(bizim_sema, diger_sema, diger, ortak_sql, sozluk):
-    biz_kurallar = [dict(zip([c.strip(' `') for c in NS.INSERT_RE.match(st).group(2).split(',')], row))['kural']
-                    for st in NS.kaynak_oku(ortak_sql)['insertler'].get('tkd_kurallari', [])
-                    for row in NS._degerler(NS.INSERT_RE.match(st).group(3))]
-    biz_yasak = tkd_yasaklari(NS.kaynak_oku(ortak_sql))
+    biz_kurallar = tkd_kurallari_oku(NS.kaynak_oku(ortak_sql))
+    biz_yasak, biz_denetlenmeyen = kural_yasaklari(biz_kurallar)
     if not biz_yasak:
         raise ValueError(f'{ortak_sql}: bizim TKD kurallarından yasak biçim çıkmadı (okuma hatası)')
     dk = {r['kural']: r for r in diger.get('tkd_kurallari', [])}
     diger_yasak, diger_denetlenmeyen = kural_yasaklari(dk)
-    _, biz_denetlenmeyen = kural_yasaklari(biz_kurallar)
     yeni = sorted(set(diger_yasak) - set(biz_yasak))
-    alt_dizge, tire_bos = [], []
-    for tur in SOZLUK:
-        for e in sozluk.get(tur, []):
-            ad = e.get('ad_tr') or ''
-            for y in yeni:
-                kayit = {'tur': tur, 'id': e[f'{tur}_id'], 'ad_tr': ad, 'yasak': y}
-                if tr_katla(y) in tr_katla(ad):
-                    alt_dizge.append(kayit)
-                elif _tirebos(y) in _tirebos(ad):
-                    tire_bos.append(kayit)
+    tum = sorted(set(biz_yasak) | set(diger_yasak))
+    eslesmeler = [{'tur': tur, 'id': e[f'{tur}_id'], 'ad_tr': e.get('ad_tr'), **b,
+                   'yasak_kaynagi': 'bizde' if b['yasak'] in biz_yasak else 'yalniz_digerde'}
+                  for tur in SOZLUK for e in sozluk.get(tur, []) for b in tkd_denetle(e.get('ad_tr'), tum)]
     return {'bizde': len(biz_kurallar), 'digerde': len(dk),
             'yalniz_digerde': sorted(set(dk) - set(biz_kurallar)), 'yalniz_bizde': sorted(set(biz_kurallar) - set(dk)),
             'sema_farki': sema_farki({'tkd_kurallari': diger_sema['tkd_kurallari']},
                                      {'tkd_kurallari': bizim_sema['tkd_kurallari']}).get('tkd_kurallari', {}),
             'yasak_bizde': biz_yasak, 'yasak_digerde': diger_yasak, 'yeni_yasak': yeni,
             'denetlenmeyen_kurallar': {'bizde': biz_denetlenmeyen, 'digerde': diger_denetlenmeyen},
-            'alt_dizge_eslesme_olasi': alt_dizge, 'tire_bosluk_duyarsiz_olasi': tire_bos,
-            'not': "Alt dizge eşleşmesi olası yanlış pozitif içerir (ör. 'miyokard' ⊂ 'miyokardit'); çekimler "
-                   "kapsanmaz (ör. 'inflamasyon' kuralı 'inflamatuvar'ı yakalamaz). Kesin ihlal sayılmaz. Kurallar "
-                   "değişirse normal_llm çeviri denetiminin sonucu değişebilir."}
+            'eslesmeler': eslesmeler,
+            'not': "Eşleşmeler olasıdır, kesin ihlal sayılmaz. alt_dizge: ekli gerçek ihlal ('infarktüsü') ya da "
+                   "yanlış pozitif ('miyokard' ⊂ 'miyokardit') olabilir; kelime: bağlam yok ('yetmezliği' böbrek "
+                   "yetmezliğinde de çıkar); tire_bosluk: yalnız tire/boşluk eşitlenince eşleşti. Çekimler kapsanmaz "
+                   "('inflamasyon' 'inflamatuvar'ı yakalamaz). normal_llm çeviri denetimi TKD'yi yalnız raporlar, "
+                   "engellemez."}
 
 
 def icd_duzeltme_bolumu(duzeltme, sozluk, bizim_icd, who):
@@ -212,11 +198,11 @@ def kararlar(icd, idz, tkd):
                     'karar': 'kullanıcı / Sinem (klinik / terminoloji)'})
     if tkd['yeni_yasak']:
         out.append({'konu': 'Yeni TKD kuralları ortak şemaya alınacak mı; etkilenebilecek ad_tr',
-                    'ilgili': {'yeni_yasak': tkd['yeni_yasak'], 'alt_dizge': tkd['alt_dizge_eslesme_olasi'],
-                               'tire_bosluk': tkd['tire_bosluk_duyarsiz_olasi']},
+                    'ilgili': {'yeni_yasak': tkd['yeni_yasak'],
+                               'eslesmeler': [x for x in tkd['eslesmeler'] if x['yasak'] in tkd['yeni_yasak']]},
                     'dokunulacak': ['sql/kardiyo_tam_metin_6_normal.sql (tkd_kurallari; ortak şema)',
                                     'sözlük ad_tr (kayıt defteri ad alanları; ID değişmez)'],
-                    'engelleyen_denetim': ['normal_llm.ceviri_denetle (yeniden çeviride)'],
+                    'engelleyen_denetim': [],
                     'karar': 'kullanıcı / Sinem (terminoloji)'})
     return out
 
@@ -274,11 +260,13 @@ def markdown(r):
     st += ['', '## TKD kuralları', '', f"Bizde {t['bizde']}, diğerde {t['digerde']}. Şema farkı: {t['sema_farki'] or 'yok'}",
            f"- Yalnız diğerde: {'; '.join(t['yalniz_digerde'])}", f"- Yalnız bizde: {'; '.join(t['yalniz_bizde']) or 'yok'}",
            f"- Yeni yasak biçimler: {', '.join(t['yeni_yasak'])}",
+           f"- Denetlenen yasak biçimler (bizde ∪ diğerde): {', '.join(sorted(set(t['yasak_bizde']) | set(t['yasak_digerde'])))}",
+           f"- Kalıba uymadığı için denetlenmeyen (bizde): {'; '.join(t['denetlenmeyen_kurallar']['bizde']) or 'yok'}",
            f"- Kalıba uymadığı için denetlenmeyen (diğerde): {'; '.join(t['denetlenmeyen_kurallar']['digerde'])}",
-           '', t['not'], '', '| tür | id | ad_tr | yasak | eşleşme |', '|---|---|---|---|---|']
-    st += [f"| {x['tur']} | {x['id']} | {x['ad_tr']} | {x['yasak']} | alt dizge (olası) |" for x in t['alt_dizge_eslesme_olasi']]
-    st += [f"| {x['tur']} | {x['id']} | {x['ad_tr']} | {x['yasak']} | tire/boşluk duyarsız (olası) |"
-           for x in t['tire_bosluk_duyarsiz_olasi']]
+           '', t['not'], '', '| tür | id | ad_tr | yasak | yasak kaynağı | eşleşme | tire/boşluk |',
+           '|---|---|---|---|---|---|---|']
+    st += [f"| {x['tur']} | {x['id']} | {x['ad_tr']} | {x['yasak']} | {x['yasak_kaynagi']} | {x['eslesme']} (olası) | "
+           f"{'evet' if x['tire_bosluk'] else 'hayır'} |" for x in t['eslesmeler']]
     st += ['', '## Karar gerekli (uygulanmadı)', '']
     for k in r['kararlar']:
         st.append(f"- **{k['konu']}** — dokunulacak: {'; '.join(k['dokunulacak'])}; engelleyen denetim: "

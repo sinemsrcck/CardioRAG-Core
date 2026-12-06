@@ -42,7 +42,8 @@ SOZLUK = {'hastalik': [
     {'hastalik_id': 9, 'ad_tr': 'Anjina', 'ad_en': 'Angina with non-obstructive CAD', 'icd10': None,
      'yuzey_bicimleri': ['ANOCA']},
     {'hastalik_id': 72, 'ad_tr': 'ST segment yükselmesiz miyokart enfarktüsü', 'ad_en': 'NSTEMI', 'icd10': None},
-    {'hastalik_id': 80, 'ad_tr': 'Miyokardit', 'ad_en': 'Myocarditis', 'icd10': None}],
+    {'hastalik_id': 80, 'ad_tr': 'Miyokardit', 'ad_en': 'Myocarditis', 'icd10': None},
+    {'hastalik_id': 81, 'ad_tr': 'Atrial flutter', 'ad_en': 'Atrial flutter', 'icd10': None}],
     'semptom': [], 'tani': [], 'tedavi': []}
 
 
@@ -97,8 +98,17 @@ class TerminolojiTest(unittest.TestCase):
         self.assertEqual(set(t['yeni_yasak']), {'miyokard', 'ST-segment'})
         self.assertEqual(t['sema_farki'], {'ek_sutun': ['tkd_kilavuzunda_tercih_sayisi']})
         self.assertEqual(t['denetlenmeyen_kurallar']['digerde'], ['anjiyografi'])
-        self.assertEqual([(x['id'], x['yasak']) for x in t['alt_dizge_eslesme_olasi']], [(80, 'miyokard')])
-        self.assertEqual([(x['id'], x['yasak']) for x in t['tire_bosluk_duyarsiz_olasi']], [(72, 'ST-segment')])
+        self.assertEqual(t['denetlenmeyen_kurallar']['bizde'], ['anjiyografi'])
+        # yalnız yeni yasaklar değil, bizdeki yasaklar da (atrial) denetlenir
+        self.assertEqual(sorted((x['id'], x['yasak'], x['yasak_kaynagi'], x['eslesme'], x['tire_bosluk'])
+                                for x in t['eslesmeler']),
+                         [(72, 'ST-segment', 'yalniz_digerde', 'kelime', True),
+                          (80, 'miyokard', 'yalniz_digerde', 'alt_dizge', False),
+                          (81, 'atrial', 'bizde', 'kelime', False)])
+        k = next(k for k in self.r['kararlar'] if k['konu'].startswith('Yeni TKD'))
+        self.assertEqual(k['engelleyen_denetim'], [])
+        self.assertEqual({x['id'] for x in k['ilgili']['eslesmeler']}, {72, 80})
+        self.assertIn('| 81 | Atrial flutter | atrial | bizde | kelime (olası) | hayır |', T.markdown(self.r))
 
     def test_bos_yasak_listesi_hata(self):
         p = Path(self.tmp.name) / 'bos.sql'

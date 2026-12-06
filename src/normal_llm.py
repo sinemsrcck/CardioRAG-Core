@@ -9,6 +9,9 @@ Kullanım (python -m src.normal_llm ...):
     ceviri-girdi   --sozluk <sozluk_taslak.json> --cikti <json>
     ceviri-calistir --girdi <json> --cikti <json> [--api-onay] [--max-calls N] [--model M] [--onbellek <jsonl>]
     ceviri-yukle   --sonuclar <json> --kayit <yol> [--kayit-guncelle]
+
+TKD 'X (Y değil)' denetimi (tkd_denetle) yalnız raporlar: çeviri sonucunda 'tkd', sayılarda 'tkd_uyari', yükleme
+raporunda 'tkd_uyari'. Adı değiştirmez, kabulü engellemez. Sözlük geneli rapor: python -m evaluation.tkd_denetimi.
 """
 import hashlib
 import json
@@ -196,36 +199,72 @@ def tr_katla(s):
     return s.replace('İ', 'i').casefold().replace(COMBINING_DOT, '')
 
 
-def tkd_yasaklari(kaynak=None):
-    """tkd_kurallari'ndaki 'X (Y değil)' kurallarından yasak Y biçimleri."""
+TKD_KURAL_RE = re.compile(r'\s*(.+?)\s*\(\s*(.+?)\s+değil\s*\)\s*')
+TIRE_BOSLUK_RE = re.compile(r'[\s\-‐-―]+')
+
+
+def tkd_kurallari_oku(kaynak=None):
+    """tkd_kurallari tablosundaki bütün kural metinleri (SQL'deki sırayla)."""
     kaynak = kaynak or NS.kaynak_oku()
-    yasak = set()
+    kurallar = []
     for st in kaynak['insertler'].get('tkd_kurallari', []):
         m = NS.INSERT_RE.match(st)
         cols = [c.strip(' `') for c in m.group(2).split(',')]
-        for row in NS._degerler(m.group(3)):
-            kural = dict(zip(cols, row)).get('kural') or ''
-            k = re.fullmatch(r'\s*(.+?)\s*\(\s*(.+?)\s+değil\s*\)\s*', kural)
-            if k:
-                yasak.add(k.group(2))
-    return sorted(yasak)
+        kurallar += [dict(zip(cols, row)).get('kural') or '' for row in NS._degerler(m.group(3))]
+    return kurallar
+
+
+def tkd_kural_ayristir(kural):
+    """'X (Y değil)' -> (X, Y); kalıba uymayan kural -> None."""
+    k = TKD_KURAL_RE.fullmatch(kural or '')
+    return (k.group(1), k.group(2)) if k else None
+
+
+def tkd_yasaklari(kaynak=None):
+    """tkd_kurallari'ndaki 'X (Y değil)' kurallarından yasak Y biçimleri."""
+    return sorted({a[1] for k in tkd_kurallari_oku(kaynak) if (a := tkd_kural_ayristir(k))})
+
+
+def _tkd_normal(s):
+    return TIRE_BOSLUK_RE.sub(' ', tr_katla(s)).strip()
+
+
+def tkd_denetle(ad, yasaklar):
+    """Yalnız rapor: ad içinde geçen yasak Y biçimleri. Harf ve tire/boşluk duyarsız. Dönüş:
+    [{'yasak', 'eslesme': 'kelime' | 'alt_dizge', 'tire_bosluk'}]. 'kelime': Y sözcük sınırlarıyla geçiyor (bağlam
+    yok: 'yetmezliği' böbrek yetmezliğinde de çıkar); 'alt_dizge': ekli gerçek ihlal ('infarktüsü') ya da yanlış
+    pozitif ('miyokard' ⊂ 'miyokardit') olabilir; tire_bosluk: yalnız tire/boşluk eşitlenince eşleşti
+    ('ST-segment' ~ 'ST segment'). Çekimli biçimler kapsanmaz ('yetmezliği' 'yetmezlik'i yakalamaz). Hiçbiri kesin
+    ihlal değildir; adı değiştirmez, engellemez."""
+    if not isinstance(ad, str) or not ad.strip():
+        return []
+    n_ad, bulgular = _tkd_normal(ad), []
+    for y in yasaklar:
+        n_y = _tkd_normal(y)
+        if not n_y or n_y not in n_ad:
+            continue
+        kelime = re.search(rf'(?<!\w){re.escape(n_y)}(?!\w)', n_ad)
+        bulgular.append({'yasak': y, 'eslesme': 'kelime' if kelime else 'alt_dizge',
+                         'tire_bosluk': tr_katla(y) not in tr_katla(ad)})
+    return bulgular
 
 
 def ceviri_denetle(ogeler, findings_listesi, yasaklar):
+    """Çeviri yanıtlarının denetimi. TKD 'X (Y değil)' denetimi yalnız raporlanır (s['tkd']); durumu değiştirmez,
+    ad_tr'yi düzeltmez (Sinem kararı: TKD'de yanlış pozitif üretebilecek otomatik yaptırım yok)."""
     sonuclar = []
     for o, f in zip(ogeler, findings_listesi):
         b = tek_bulgu(f)
         ad_tr = b.get('ad_tr') if b else None
         ad_tr = ad_tr.strip() if isinstance(ad_tr, str) else None
-        s = {'tur': o['tur'], 'id': o['id'], 'ad_en': o['ad_en'], 'ad_tr': ad_tr or None, 'durum': 'inceleme', 'neden': None}
+        s = {'tur': o['tur'], 'id': o['id'], 'ad_en': o['ad_en'], 'ad_tr': ad_tr or None, 'durum': 'inceleme', 'neden': None,
+             'tkd': tkd_denetle(ad_tr, yasaklar)}
         if b is None:
             s['neden'] = 'gecersiz_yanit'
         elif not ad_tr:
             s['neden'] = 'ad_tr_bos'
         elif len(ad_tr) > AD_TR_EN_UZUN:
             s['neden'] = 'ad_tr_uzun'
-        elif bulunan := [y for y in yasaklar if tr_katla(y) in tr_katla(ad_tr)]:
-            s['neden'] = 'tkd_yasak: ' + ', '.join(bulunan)
         else:
             s['durum'] = 'kabul'
         sonuclar.append(s)
@@ -251,17 +290,22 @@ def ceviri_calistir(girdi, model, cache, api_onay=False, max_calls=None, istemci
         return None, rapor
     sonuclar = ceviri_denetle(ogeler, findings, tkd_yasaklari() if yasaklar is None else yasaklar)
     return {'bicim': 'normal-ceviri-v1', 'istem_surumu': istem_surumu(CEVIRI_ISTEMI), 'model': model,
-            'sayilar': _durum_sayilari(sonuclar), 'sonuclar': sonuclar}, rapor
+            'sayilar': {**_durum_sayilari(sonuclar), 'tkd_uyari': sum(1 for s in sonuclar if s['tkd'])},
+            'sonuclar': sonuclar}, rapor
 
 
 def ceviri_yukle(sonuclar, kayit):
-    """Yalnız durum=kabul. ad_tr boşsa yazar; doluysa ve farklıysa üzerine yazmaz, raporlar. Dönüş: (kayıt, rapor)."""
+    """Yalnız durum=kabul. ad_tr boşsa yazar; doluysa ve farklıysa üzerine yazmaz, raporlar. Dönüş: (kayıt, rapor).
+    TKD bulgusu olan kabul satırları (yazılan, aynı kalan, korunan…) ayrıca rapor['tkd_uyari']'da listelenir; TKD
+    yüklemeyi engellemez."""
     rapor = defaultdict(list)
     for s in sonuclar['sonuclar']:
         if s.get('durum') != 'kabul':
             continue
         e = next((e for e in kayit[s['tur']]['varliklar'] if e['id'] == s['id']), None)
         ref = {'tur': s['tur'], 'id': s['id'], 'ad_en': s['ad_en'], 'ad_tr': s['ad_tr']}
+        if s.get('tkd'):
+            rapor['tkd_uyari'].append({**ref, 'tkd': s['tkd']})
         if e is None:
             rapor['kayitta_yok'].append(ref)
         elif e.get('ad_en') != s['ad_en']:
