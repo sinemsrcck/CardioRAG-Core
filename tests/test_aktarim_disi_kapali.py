@@ -203,9 +203,17 @@ class GercekVeri(unittest.TestCase):
             self.assertEqual(set(yeni_satir_tedavileri(p)), {None}, coz)
 
     def test_971_yenilemesi_guncel_sozlukle(self):
+        """Yenileme güncel sözlük ve kayıt defteriyle yapıldı; o tarihten sonraki tek değişiklik hastalık 40 icd10 = J82
+        (6 Aralık; bağlantı çözümü icd10 kullanmaz). J82 geri alınınca içerik hash'leri yenilemeninkine eşit olmalı;
+        başka bir değişiklik bu testi bozar ve yenilemenin tekrarı gerekir."""
         y = json.loads(YENILEME.read_text(encoding='utf-8'))
-        self.assertEqual(y['sozluk']['icerik_sha256'], B.icerik_hash(R._json(B.GUNCEL_SOZLUK)))
-        self.assertEqual(y['sozluk_kayit']['icerik_sha256'], B.icerik_hash(R._json(B.GUNCEL_SOZLUK_KAYDI)))
+        sozluk, kayit = R._json(B.GUNCEL_SOZLUK), R._json(B.GUNCEL_SOZLUK_KAYDI)
+        for e in (*sozluk['hastalik'], *kayit['hastalik']['varliklar']):
+            if e.get('hastalik_id', e.get('id')) == 40:
+                self.assertEqual(e['icd10'], 'J82')
+                e['icd10'] = None
+        self.assertEqual(y['sozluk']['icerik_sha256'], B.icerik_hash(sozluk))
+        self.assertEqual(y['sozluk_kayit']['icerik_sha256'], B.icerik_hash(kayit))
 
 
 if __name__ == '__main__':

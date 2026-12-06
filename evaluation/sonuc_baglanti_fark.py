@@ -28,9 +28,11 @@ from src import sonuc_baglanti as B
 ALANLAR = ('hastalik_id', 'tani_id', 'tedavi_id')
 SOZLUK_TURLERI = ('hastalik', 'semptom', 'tani', 'tedavi')
 CIKTI = Path('evaluation/reports/sonuc_baglanti_fark')
-# Bu karşılaştırmanın beklediği sözlük değişikliği (iliski_sozluk_kararlar.json, 5 Aralık 2026).
-BEKLENEN_FARK = [{'tur': 'tedavi', 'id': 34, 'alan': 'yuzey_bicimleri', 'eklenen': ['empagliflozin'], 'cikan': []},
-                 {'tur': 'tedavi', 'id': 37, 'alan': 'yuzey_bicimleri', 'eklenen': [], 'cikan': ['exercise']}]
+# Bu karşılaştırmanın beklediği sözlük değişikliği: 34 / 37 yüzey biçimleri (iliski_sozluk_kararlar.json, 5 Aralık
+# 2026) ve hastalık 40 icd10 = J82 (kayıt defteri, 6 Aralık 2026; bağlantı çözümünü etkilemez).
+YUZEY_FARKI = [{'tur': 'tedavi', 'id': 34, 'alan': 'yuzey_bicimleri', 'eklenen': ['empagliflozin'], 'cikan': []},
+               {'tur': 'tedavi', 'id': 37, 'alan': 'yuzey_bicimleri', 'eklenen': [], 'cikan': ['exercise']}]
+BEKLENEN_FARK = [{'tur': 'hastalik', 'id': 40, 'alan': 'icd10', 'onceki': None, 'guncel': 'J82'}, *YUZEY_FARKI]
 EXERCISE_ID = 37
 EXERCISE_RE = re.compile(r'\bexercise\b', re.I)
 INT_TIP = re.compile(r'^(tiny|small|medium|big)?int\b', re.I)

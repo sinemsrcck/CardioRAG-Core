@@ -7,6 +7,16 @@ Kimlikler kayıt defterinde (data/clinical/normal_sozluk_kayit.json) tutulur; ya
 Kullanım:
     python -m src.normal_sozluk kur --adaylar <dosya> --cikti-dizini data/review/normal [--terimler <json>]
                                     [--kayit-guncelle] [--nihai]
+    python -m src.normal_sozluk kurtar --adaylar ... --sozluk ... --onceki-iliski ... --kararlar ... --cikti-dizini ...
+    python -m src.normal_sozluk ek-esitle --sozluk <json> --cikti <json> [--kayit <kayit_defteri>]
+
+ek-esitle: sözlüğün kayıt defterinden gelen ek sütunlarını (hastalik.icd10, tani.tur, tedavi.tur) kayıttaki aynı
+id'li varlıktan yeniden yazar; başka alan, sıra, varlık değişmez. Önce kayit_denetle, sonra normal_sema.sozluk_dogrula;
+hata varsa hiçbir şey yazılmaz. Çıktı iliski_normalize --sozluk-cikti ile aynı biçimde (indent=1, LF, sonda satır sonu
+yok).
+data/normal/sozluk_guncel.json üretim zinciri: kur --nihai -> iliski_normalize --sozluk-cikti -> ek-esitle (kayıt
+defterinde elle girilen icd10 / tur değişikliği, ör. hastalık 40 J82, taban sözlüğe yansımadığı için son adım
+gereklidir).
 """
 import copy
 import json
@@ -280,6 +290,45 @@ def baglanti(a, tanimlar, birlestir=None, olumsuz_degil=frozenset(), kendi_adi=f
     if gerekce:
         return 'inceleme', gerekce, uzun
     return 'bagli', anahtar(uzun), uzun, aranacak
+
+
+def ek_sutunlari_esitle(sozluk, kayit):
+    """Sözlüğün EK_SUTUNLAR değerlerini kayıt defterindeki aynı id'li varlıktan alır (kopya; girdi değişmez).
+    Dönüş: (yeni sözlük, [{'tur', 'id', 'alan', 'onceki', 'yeni'}]). Sözlükte olup kayıtta olmayan id -> SozlukHatasi."""
+    yeni = copy.deepcopy(sozluk)
+    degisiklikler = []
+    for tur, sutunlar in EK_SUTUNLAR.items():
+        if not sutunlar:
+            continue
+        kayittaki = {e['id']: e for e in kayit[tur]['varliklar']}
+        for v in yeni.get(tur, []):
+            vid = v[f'{tur}_id']
+            if vid not in kayittaki:
+                raise SozlukHatasi(f'{tur} id={vid}: kayıt defterinde yok')
+            for c in sutunlar:
+                deger = kayittaki[vid].get(c)
+                if v.get(c) != deger:
+                    degisiklikler.append({'tur': tur, 'id': vid, 'alan': c, 'onceki': v.get(c), 'yeni': deger})
+                    v[c] = deger
+    return yeni, degisiklikler
+
+
+def ek_esitle(sozluk_yolu, cikti_yolu, kayit_yolu=KAYIT_YOLU, log=print):
+    """ek-esitle komutu. Dönüş kodu: 0 yazıldı, 3 sozluk_dogrula hatası (yazılmaz). Kayıt geçersizse SozlukHatasi."""
+    kayit, icd10_kodlari = kayit_oku(kayit_yolu), referans_icd10()
+    hatalar = kayit_denetle(kayit, icd10_kodlari)
+    if hatalar:
+        raise SozlukHatasi('kayıt defteri geçersiz:\n' + '\n'.join(hatalar))
+    sozluk = json.loads(Path(sozluk_yolu).read_text(encoding='utf-8'))
+    yeni, degisiklikler = ek_sutunlari_esitle(sozluk, kayit)
+    hatalar = sozluk_dogrula(yeni, icd10_kodlari)
+    if hatalar:
+        for h in hatalar:
+            log(f'sozluk_dogrula: {h}')
+        return 3
+    Path(cikti_yolu).write_text(json.dumps(yeni, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')
+    log(json.dumps({'sozluk_dogrula': 'hatasiz', 'degisiklik': degisiklikler}, ensure_ascii=False))
+    return 0
 
 
 def kayit_denetle(kayit, icd10_kodlari):
@@ -700,8 +749,14 @@ def main(argv=None):
     for ad in ('adaylar', 'sozluk', 'onceki-iliski', 'kararlar', 'cikti-dizini'):
         r.add_argument(f'--{ad}', required=True)
     r.add_argument('--kayit', default=str(KAYIT_YOLU))
+    e = sub.add_parser('ek-esitle', help='sözlüğün icd10 / tur sütunlarını kayıt defterinden eşitle (denetimli)')
+    e.add_argument('--sozluk', required=True)
+    e.add_argument('--cikti', required=True)
+    e.add_argument('--kayit', default=str(KAYIT_YOLU))
     args = p.parse_args(argv)
     try:
+        if args.komut == 'ek-esitle':
+            return ek_esitle(args.sozluk, args.cikti, args.kayit)
         if args.komut == 'kurtar':
             import pymupdf
 
