@@ -231,7 +231,7 @@ class UctanUca(unittest.TestCase):
         self.args = SimpleNamespace(rag=str(k / 'rag'), sql=str(k / 'dump.sql'), onceki_sozluk=str(k / 'onceki.json'),
                                     guncel_sozluk=str(k / 'guncel.json'), sozluk_kayit=None,
                                     iliski=str(k / 'iliski.json'), aktarim_disi=str(k / 'disi.json'),
-                                    pdf_klasoru=None, beklenen_fark=F.BEKLENEN_FARK, sayfalar={DOC: {}})
+                                    pdf_klasoru=None, beklenen_fark=F.YUZEY_FARKI, sayfalar={DOC: {}})
 
     def tearDown(self):
         self.tmp.cleanup()

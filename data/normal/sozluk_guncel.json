@@ -539,7 +539,7 @@
    "hastalik_id": 40,
    "ad_tr": "Eozinofilik astım",
    "ad_en": "Eosinophilic asthma",
-   "icd10": null,
+   "icd10": "J82",
    "kaynak_adaylar": [
     "1918d3a09cdb6da8f0667a6de2c91c16ad63146857f1669351f9c491a734480e"
    ],
