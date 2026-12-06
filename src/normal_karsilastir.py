@@ -40,19 +40,80 @@ def bos():
 # Okuyucular
 # ---------------------------------------------------------------------------
 
+_DUMP_CREATE = re.compile(r'^CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?(\w+)`?\s*\((.*)\)[^)]*$', re.S | re.I)
+_DUMP_INSERT = re.compile(r'^INSERT\s+(?:IGNORE\s+)?INTO\s+`?(\w+)`?\s*(?:\(([^)]*)\))?\s*VALUES\s*(.*)$', re.S | re.I)
+_KISIT = re.compile(r'^(PRIMARY|UNIQUE|KEY|INDEX|CONSTRAINT|FOREIGN|CHECK|FULLTEXT|SPATIAL)\b', re.I)
+_SUTUN = re.compile(r'^`?(\w+)`?\s+(\w+)')
+
+
+def _isimler(s):
+    return tuple(c.strip(' `') for c in s.split(','))
+
+
+def dump_semasi(stmt):
+    """CREATE TABLE -> {'sutunlar': [ad], 'tipler': {ad: tip}, 'not_null': {ad}, 'pk': (..), 'fk': [(cols, tablo,
+    cols)]}. Biçimden bağımsız: backtick isteğe bağlı, sütun özellikleri (CHARACTER SET, COLLATE, DEFAULT …) yok
+    sayılır, kısıt satırları sütun sayılmaz. normal_sema.tablo_semasi'nın katı denetimi burada aranmaz."""
+    m = _DUMP_CREATE.match(stmt)
+    sema = {'ad': m.group(1), 'sutunlar': [], 'tipler': {}, 'not_null': set(), 'pk': (), 'fk': []}
+    for parca in NS._ust_duzey_bol(m.group(2)):
+        p = parca.strip()
+        if _KISIT.match(p):
+            if re.match(r'PRIMARY\s+KEY', p, re.I):
+                sema['pk'] = _isimler(re.search(r'\((.*?)\)', p).group(1))
+            fm = re.search(r'FOREIGN\s+KEY\s*\((.*?)\)\s*REFERENCES\s+`?(\w+)`?\s*\((.*?)\)', p, re.I)
+            if fm:
+                sema['fk'].append((_isimler(fm.group(1)), fm.group(2), _isimler(fm.group(3))))
+            continue
+        cm = _SUTUN.match(p)
+        if not cm:
+            continue
+        ad, tip = cm.group(1), cm.group(2).lower()
+        sema['sutunlar'].append(ad)
+        sema['tipler'][ad] = tip
+        if re.search(r'\bNOT\s+NULL\b', p, re.I):
+            sema['not_null'].add(ad)
+        if re.search(r'\bPRIMARY\s+KEY\b', p, re.I):
+            sema['pk'] = (ad,)
+    sema['not_null'] |= set(sema['pk'])
+    return sema
+
+
+def dump_oku(yol, tablolar=None):
+    """Bir SQL dosyasındaki tablolar ve satırlar: (şemalar {tablo: dump_semasi}, satırlar {tablo: [dict]}).
+    mysqldump (sütun listesiz INSERT, sütun özellikli DDL) ve el yazımı dosya (sütun listeli INSERT, backtick'siz DDL)
+    aynı okunur. Sütun listesiz INSERT'te sıra tablonun CREATE TABLE'ından gelir; değer sayısı tutmazsa hata.
+    Tamsayı sütunlar int olur. tablolar verilirse yalnız onlar."""
+    semalar, satirlar = {}, defaultdict(list)
+    for st in NS.ifadeler(Path(yol).read_text(encoding='utf-8')):
+        if m := _DUMP_CREATE.match(st):
+            semalar[m.group(1)] = dump_semasi(st)
+            continue
+        m = _DUMP_INSERT.match(st)
+        if not m or (tablolar is not None and m.group(1) not in tablolar):
+            continue
+        tablo = m.group(1)
+        sema = semalar.get(tablo) or {'sutunlar': [], 'tipler': {}}
+        cols = _isimler(m.group(2)) if m.group(2) else tuple(sema['sutunlar'])
+        if not cols:
+            raise NS.NormalSemaHatasi(f'{yol}: {tablo} INSERT sütun listesiz ve CREATE TABLE önce gelmiyor')
+        for row in NS._degerler(m.group(3)):
+            if len(row) != len(cols):
+                raise NS.NormalSemaHatasi(f'{yol}: {tablo} {len(cols)} sütun, {len(row)} değer')
+            satirlar[tablo].append({c: (int(v) if v is not None and INT_TIP.match(sema['tipler'].get(c, '')) else v)
+                                    for c, v in zip(cols, row)})
+    if not semalar:
+        raise NS.NormalSemaHatasi(f'{yol}: CREATE TABLE bulunamadı')
+    return semalar, dict(satirlar)
+
+
 def sql_dosyasindan(yol):
-    """Diğer sistemin SQL dump'ındaki INSERT'ler. Tamsayı sütunlar dump'ın kendi CREATE TABLE tiplerine göre int olur."""
-    kaynak = NS.kaynak_oku(yol)
-    sema = {t: NS.tablo_semasi(st) for t, st in kaynak['tablolar']}
+    """SQL dump'ındaki karşılaştırma tabloları (TABLOLAR). Tamsayı sütunlar dump'ın kendi CREATE TABLE tiplerine göre
+    int olur; mysqldump ve sütun listeli el yazımı dosyalar aynı okunur (dump_oku)."""
+    _, satirlar = dump_oku(yol, set(TABLOLAR))
     out = bos()
     for tablo in TABLOLAR:
-        tipler = {c['ad']: c['tip'] for c in (sema.get(tablo) or {}).get('sutunlar', [])}
-        for st in kaynak['insertler'].get(tablo, []):
-            m = NS.INSERT_RE.match(st)
-            cols = [c.strip(' `') for c in m.group(2).split(',')]
-            for row in NS._degerler(m.group(3)):
-                out[tablo].append({c: (int(v) if v is not None and INT_TIP.match(tipler.get(c, '')) else v)
-                                   for c, v in zip(cols, row)})
+        out[tablo] = satirlar.get(tablo, [])
     return out
 
 
