@@ -962,7 +962,7 @@
   },
   {
    "hastalik_id": 72,
-   "ad_tr": "ST segment yükselmesiz miyokart enfarktüsü",
+   "ad_tr": "ST yükselmesiz miyokart enfarktüsü",
    "ad_en": "Non–ST-segment elevation myocardial infarction",
    "icd10": "I21.4",
    "kaynak_adaylar": [
@@ -1185,7 +1185,7 @@
   },
   {
    "hastalik_id": 90,
-   "ad_tr": "ST segment yükselmeli miyokart enfarktüsü",
+   "ad_tr": "ST yükselmeli miyokart enfarktüsü",
    "ad_en": "ST-segment elevation myocardial infarction",
    "icd10": null,
    "kaynak_adaylar": [

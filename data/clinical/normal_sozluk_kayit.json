@@ -574,7 +574,7 @@
     "id": 72,
     "anahtar": "non st segment elevation myocardial infarction",
     "ad_en": "Non–ST-segment elevation myocardial infarction",
-    "ad_tr": "ST segment yükselmesiz miyokart enfarktüsü",
+    "ad_tr": "ST yükselmesiz miyokart enfarktüsü",
     "icd10": "I21.4",
     "tur": null
    },
@@ -718,7 +718,7 @@
     "id": 90,
     "anahtar": "st segment elevation myocardial infarction",
     "ad_en": "ST-segment elevation myocardial infarction",
-    "ad_tr": "ST segment yükselmeli miyokart enfarktüsü",
+    "ad_tr": "ST yükselmeli miyokart enfarktüsü",
     "icd10": null,
     "tur": null
    },

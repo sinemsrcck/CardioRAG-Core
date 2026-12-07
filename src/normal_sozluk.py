@@ -10,13 +10,13 @@ Kullanım:
     python -m src.normal_sozluk kurtar --adaylar ... --sozluk ... --onceki-iliski ... --kararlar ... --cikti-dizini ...
     python -m src.normal_sozluk ek-esitle --sozluk <json> --cikti <json> [--kayit <kayit_defteri>]
 
-ek-esitle: sözlüğün kayıt defterinden gelen ek sütunlarını (hastalik.icd10, tani.tur, tedavi.tur) kayıttaki aynı
-id'li varlıktan yeniden yazar; başka alan, sıra, varlık değişmez. Önce kayit_denetle, sonra normal_sema.sozluk_dogrula;
+ek-esitle: sözlüğün kayıt defterinden gelen ek sütunlarını (hastalik.icd10, tani.tur, tedavi.tur) ve kayıtta dolu
+olan ad_tr'yi kayıttaki aynı id'li varlıktan yeniden yazar; başka alan, sıra, varlık değişmez. Önce kayit_denetle, sonra normal_sema.sozluk_dogrula;
 hata varsa hiçbir şey yazılmaz. Çıktı iliski_normalize --sozluk-cikti ile aynı biçimde (indent=1, LF, sonda satır sonu
 yok).
 data/normal/sozluk_guncel.json üretim zinciri: kur --nihai -> iliski_normalize --sozluk-cikti -> ek-esitle (kayıt
-defterinde elle girilen icd10 / tur değişikliği, ör. hastalık 40 J82, taban sözlüğe yansımadığı için son adım
-gereklidir).
+defterinde elle girilen icd10 / tur / ad_tr değişikliği, ör. hastalık 40 J82, hastalık 72 / 90 TKD adları, taban
+sözlüğe yansımadığı için son adım gereklidir).
 """
 import copy
 import json
@@ -40,6 +40,9 @@ TERIM_TURLERI = ('tani', 'tedavi')                    # adı LLM terim seçimind
 SONUC_BILGI_TURLERI = ('klinik_sonuc', 'olcum')       # tani / tedavi varlıklarına sonuç bağlama
 SONUC_ALANLARI = ('kanit_cumle', 'klinik_bilgi_en', 'mudahale_en', 'sonuc_olcutu_tr')
 EK_SUTUNLAR = {'hastalik': ('icd10',), 'semptom': (), 'tani': ('tur',), 'tedavi': ('tur',)}   # kayıt defterinden; yoksa NULL
+# Kayıt defterindeki ad (kur zinciri ad_tr'yi kayıttan alır): ek-esitle yalnız kayıtta dolu olanı yazar (boş ad_tr
+# çevrilmemiş demektir, sözlükteki ad silinmez). Bağlantıda kullanılmaz (eşleme yuzey_bicimleri ile).
+KAYIT_ADLARI = ('ad_tr',)
 TUR_DEGERLERI = {'tani': NS.TANI_TUR, 'tedavi': NS.TEDAVI_TUR}
 
 
@@ -293,19 +296,19 @@ def baglanti(a, tanimlar, birlestir=None, olumsuz_degil=frozenset(), kendi_adi=f
 
 
 def ek_sutunlari_esitle(sozluk, kayit):
-    """Sözlüğün EK_SUTUNLAR değerlerini kayıt defterindeki aynı id'li varlıktan alır (kopya; girdi değişmez).
+    """Sözlüğün EK_SUTUNLAR değerlerini ve kayıtta dolu KAYIT_ADLARI'nı kayıt defterindeki aynı id'li varlıktan alır
+    (kopya; girdi değişmez).
     Dönüş: (yeni sözlük, [{'tur', 'id', 'alan', 'onceki', 'yeni'}]). Sözlükte olup kayıtta olmayan id -> SozlukHatasi."""
     yeni = copy.deepcopy(sozluk)
     degisiklikler = []
     for tur, sutunlar in EK_SUTUNLAR.items():
-        if not sutunlar:
-            continue
         kayittaki = {e['id']: e for e in kayit[tur]['varliklar']}
         for v in yeni.get(tur, []):
             vid = v[f'{tur}_id']
             if vid not in kayittaki:
                 raise SozlukHatasi(f'{tur} id={vid}: kayıt defterinde yok')
-            for c in sutunlar:
+            adlar = tuple(c for c in KAYIT_ADLARI if kayittaki[vid].get(c))
+            for c in (*sutunlar, *adlar):
                 deger = kayittaki[vid].get(c)
                 if v.get(c) != deger:
                     degisiklikler.append({'tur': tur, 'id': vid, 'alan': c, 'onceki': v.get(c), 'yeni': deger})

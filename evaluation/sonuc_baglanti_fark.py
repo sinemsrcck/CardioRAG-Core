@@ -32,7 +32,13 @@ CIKTI = Path('evaluation/reports/sonuc_baglanti_fark')
 # 2026) ve hastalık 40 icd10 = J82 (kayıt defteri, 6 Aralık 2026; bağlantı çözümünü etkilemez).
 YUZEY_FARKI = [{'tur': 'tedavi', 'id': 34, 'alan': 'yuzey_bicimleri', 'eklenen': ['empagliflozin'], 'cikan': []},
                {'tur': 'tedavi', 'id': 37, 'alan': 'yuzey_bicimleri', 'eklenen': [], 'cikan': ['exercise']}]
-BEKLENEN_FARK = [{'tur': 'hastalik', 'id': 40, 'alan': 'icd10', 'onceki': None, 'guncel': 'J82'}, *YUZEY_FARKI]
+# TKD ad düzeltmesi (7 Aralık 2026, görev 20): yalnız ad_tr; bağlantı çözümü ad_tr kullanmaz.
+TKD_AD_FARKI = [{'tur': 'hastalik', 'id': 72, 'alan': 'ad_tr', 'onceki': 'ST segment yükselmesiz miyokart enfarktüsü',
+                 'guncel': 'ST yükselmesiz miyokart enfarktüsü'},
+                {'tur': 'hastalik', 'id': 90, 'alan': 'ad_tr', 'onceki': 'ST segment yükselmeli miyokart enfarktüsü',
+                 'guncel': 'ST yükselmeli miyokart enfarktüsü'}]
+BEKLENEN_FARK = [{'tur': 'hastalik', 'id': 40, 'alan': 'icd10', 'onceki': None, 'guncel': 'J82'}, *TKD_AD_FARKI,
+                 *YUZEY_FARKI]
 EXERCISE_ID = 37
 EXERCISE_RE = re.compile(r'\bexercise\b', re.I)
 INT_TIP = re.compile(r'^(tiny|small|medium|big)?int\b', re.I)

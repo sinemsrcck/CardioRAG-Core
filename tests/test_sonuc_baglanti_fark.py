@@ -77,7 +77,7 @@ class SozlukFarki(unittest.TestCase):
 
     def test_depodaki_onceki_ve_guncel_sozluk_yalniz_beklenen_farkla_ayrilir(self):
         """Regresyon: ID'ler, sayılar ve diğer içerik aynı; farklar yalnız 34 +empagliflozin, 37 -exercise ve
-        hastalık 40 icd10 = J82."""
+        hastalık 40 icd10 = J82, hastalık 72 / 90 ad_tr (TKD)."""
         onceki = json.loads(Path(B.ONCEKI_SOZLUK).read_text(encoding='utf-8'))
         guncel = json.loads(Path(B.GUNCEL_SOZLUK).read_text(encoding='utf-8'))
         self.assertEqual(F.sozluk_farki(onceki, guncel), F.BEKLENEN_FARK)
