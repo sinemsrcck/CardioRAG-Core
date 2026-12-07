@@ -154,6 +154,11 @@ class CikisKodu(unittest.TestCase):
         r = {'senaryolar': [{'belirleyici': False, 'durumlar': {'kapali': kirli}, 'izleme': []},
                             {'belirleyici': True, 'durumlar': {'kapali': temiz}, 'izleme': []}]}
         self.assertEqual(K.cikis_kodu(r), 0)
+        r['senaryolar'][1]['durumlar'] = {'kapali': kirli, 'acik': temiz}    # kapalı yalnız bilgi
+        self.assertEqual(K.cikis_kodu(r), 0)
+        r['senaryolar'][1]['durumlar'] = {'kapali': temiz, 'acik': kirli}
+        self.assertEqual(K.cikis_kodu(r), 3)
+        r['senaryolar'][1]['durumlar'] = {'kapali': temiz, 'acik': temiz}
         r['senaryolar'][1]['izleme'] = [{'ihlaller': [1]}]
         self.assertEqual(K.cikis_kodu(r), 3)
 

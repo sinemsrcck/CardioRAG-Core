@@ -37,7 +37,8 @@ Senaryolar: girdi {971, 1311} × bağlantı {sakli, guncel} × karar {acik, kapa
 1311-sakli, 1311-guncel. 971-sakli (donmuş, yenileme öncesi) ve birleşik 971+1311 / 1311+971 (gerçek aktarım tek kök
 okur; sonuç sıraya bağlı) yalnız bilgi.
 
-Çıkış kodları: 0 temiz; 2 girdi / kimlik / karar tutarsız; 3 belirleyici senaryoda ihlal, uyarı ya da izleme ihlali.
+Çıkış kodları: 0 temiz; 2 girdi / kimlik / karar tutarsız; 3 belirleyici senaryoda kararlar AÇIKKEN ihlal / uyarı
+ya da izleme ihlali (kapalı durum yalnız raporlanır: gerçek aktarım karar dosyasını her zaman uygular).
 """
 import argparse
 import contextlib
@@ -98,9 +99,13 @@ def izlenen_alanlar(kararlar, aktarim_disi, satirlar, kilitli=frozenset()):
     for x in kararlar['dokunulmayacak']:
         if x['korunan_deger'] is None:
             ekle(x['makale_id'], x['satir_no'], x['alan'], x['reddedilen_oneri'], x['neden_kodu'])
+    gorulen = {(z['makale_id'], z['satir_no'], z['alan']) for z in out}
     for x in aktarim_disi:
         r = satir.get((x['makale_id'], int(x['satir_no'])))
-        if r is not None and r.get(x['alan']) is None:
+        # Karar dosyasında zaten izlenen alan (ör. Phase 1 reddi + aktarım dışı karar) bir kez izlenir; korumasında
+        # aktarim_disi görünür.
+        if r is not None and r.get(x['alan']) is None \
+                and (x['makale_id'], int(x['satir_no']), x['alan']) not in gorulen:
             ekle(x['makale_id'], x['satir_no'], x['alan'], x['onerilen_id'], 'aktarim_disi_karar')
     return out
 
@@ -350,9 +355,11 @@ def cikis_kodu(rapor):
     for s in rapor['senaryolar']:
         if not s['belirleyici']:
             continue
-        for d in s['durumlar'].values():
-            if d['ihlal'] or d['uyari']:
-                return 3
+        # Belirleyici durum 'acik': gerçek aktarım (sonuc_aktarim.main) karar dosyasını her zaman uygular. 'kapali'
+        # yalnız bilgi (kararların neyi süzdüğü; ör. 1311/sakli'de 15 alan).
+        d = s['durumlar'].get('acik')
+        if d and (d['ihlal'] or d['uyari']):
+            return 3
         if any(z['ihlaller'] for z in s['izleme']):
             return 3
     return 0
