@@ -44,6 +44,16 @@ class EkSutunlariEsitle(unittest.TestCase):
         self.assertEqual(yeni, beklenen)
         self.assertEqual(list(yeni['hastalik'][0]), list(once['hastalik'][0]))   # alan sırası korunur
 
+    def test_kayittaki_dolu_ad_tr_yazilir_bos_ad_silinmez(self):
+        sozluk, kayit = _ornek()
+        kayit['hastalik']['varliklar'][0]['icd10'] = None
+        kayit['hastalik']['varliklar'][1]['ad_tr'] = 'B yeni'           # TKD ad düzeltmesi gibi
+        kayit['tani']['varliklar'][0]['ad_tr'] = ''                     # çevrilmemiş: sözlükteki ad kalır
+        yeni, degisiklik = N.ek_sutunlari_esitle(sozluk, kayit)
+        self.assertEqual(degisiklik, [{'tur': 'hastalik', 'id': 2, 'alan': 'ad_tr', 'onceki': 'B', 'yeni': 'B yeni'}])
+        self.assertEqual(yeni['tani'][0]['ad_tr'], 'T')
+        self.assertEqual(yeni['hastalik'][1]['ad_en'], 'B')             # ad_en kayıttan yazılmaz
+
     def test_kayitta_olmayan_id_hata(self):
         sozluk, kayit = _ornek()
         kayit['hastalik']['varliklar'].pop()
@@ -99,6 +109,17 @@ class DepoRegresyonu(unittest.TestCase):
         self.assertEqual([e['icd10'] for e in self.kayit['hastalik']['varliklar'] if e['id'] == 40], ['J82'])
         self.assertEqual([e['icd10'] for e in self.sozluk['hastalik'] if e['hastalik_id'] == 40], ['J82'])
         self.assertIn('J82', NS.referans_icd10())
+
+    def test_tkd_st_adlari_72_90(self):
+        beklenen = {72: ('ST yükselmesiz miyokart enfarktüsü', 'Non–ST-segment elevation myocardial infarction'),
+                    90: ('ST yükselmeli miyokart enfarktüsü', 'ST-segment elevation myocardial infarction')}
+        kayit = {e['id']: (e['ad_tr'], e['ad_en']) for e in self.kayit['hastalik']['varliklar'] if e['id'] in beklenen}
+        sozluk = {e['hastalik_id']: (e['ad_tr'], e['ad_en']) for e in self.sozluk['hastalik']
+                  if e['hastalik_id'] in beklenen}
+        self.assertEqual(kayit, beklenen)
+        self.assertEqual(sozluk, beklenen)
+        tedavi = [e['ad_tr'] for e in self.sozluk['tedavi'] if e['tedavi_id'] == 108]
+        self.assertEqual(tedavi, ['İntraaortik balon pompası'])          # 108'e dokunulmadı
 
     def test_sozluk_kayitla_ek_sutunlarda_tutarli_ve_gecerli(self):
         yeni, degisiklik = N.ek_sutunlari_esitle(self.sozluk, self.kayit)
