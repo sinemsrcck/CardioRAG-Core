@@ -134,7 +134,7 @@ class TamamlamaYolu(unittest.TestCase):
 
     def test_guncel_sozlukle_kararlar_etkisiz(self):
         haric = A.aktarim_disi_oku()
-        self.assertEqual(set(haric), set(YASAK))                 # kararlar kaldırılmadı
+        self.assertLessEqual(set(YASAK), set(haric))             # üç karar kaldırılmadı (7 Aralık: +15 başka alan)
         _, acik = plan(R.KAYITLAR, R.SQL, B.GUNCEL_SOZLUK, haric=haric)
         _, kapali = plan(R.KAYITLAR, R.SQL, B.GUNCEL_SOZLUK)
         self.assertEqual(acik['aktarim_disi'], [])               # süzülecek bir şey kalmadı
